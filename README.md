@@ -29,11 +29,13 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - acties met deadlines;
   - contactpersonen, links en bijlagen;
   - een logboek.
+- **Overzichtelijke activiteitenkaart.** Links staat waar je mee werkt: omschrijving, acties en logboek. Rechts staat een zijpaneel met status, prioriteit, data en alles wat je koppelt. Lange logboeken tonen de vijf nieuwste notities; de rest klap je open. Een verlopen deadline staat in rood.
 - **PDF's ondertekenen en samenvoegen.** Open een PDF-bijlage met één klik in de [PDF-tool](https://mmulder82.github.io/pdf-tool/). Onderteken, vul in of voeg samen. Met **Terugzetten** komt het resultaat als nieuwe bijlage terug bij de activiteit. Alles blijft in je browser.
-- **Word omzetten naar Markdown.** Zet een Word-bijlage (.docx) met één klik om in [Markdown Studio](https://mmulder82.github.io/markdown-studio/), handig om een document aan een AI-chat te geven. Het .md-bestand komt als nieuwe bijlage terug. Daarna opent een klik op het document dat .md-bestand; wijzigingen schrijf je met **Opslaan en terug** naar hetzelfde bestand. Het Word-document zelf open je altijd met de knop **Openen in Word**; Excel- en PowerPoint-bijlagen hebben een eigen knop. Met het SharePoint-adres bij Instellingen openen ze online. Alles blijft in je browser.
-- **Rustige bijlagenlijst.** Bij meer dan drie bijlagen toont de kaart de laatste drie; een .md uit een Word-document staat als regeltje onder zijn bron.
+- **Word of PDF omzetten naar Markdown.** Zet een Word-bijlage (.docx) of een PDF met één klik om in [Markdown Studio](https://mmulder82.github.io/markdown-studio/), handig om een document aan een AI-chat te geven. Het .md-bestand komt als nieuwe bijlage terug, onder het origineel. Bij een Word-document opent een klik op de naam daarna dat .md-bestand; wijzigingen schrijf je met **Opslaan en terug** naar hetzelfde bestand. Een PDF opent bij een klik gewoon zelf. Het Word-document zelf open je altijd met de knop **Openen in Word**; Excel- en PowerPoint-bijlagen hebben een eigen knop. Met het SharePoint-adres bij Instellingen openen ze online. Alles blijft in je browser.
+- **Rustige bijlagenlijst.** Bij meer dan drie bijlagen toont de kaart de laatste drie; een .md uit een Word-document of PDF staat als regeltje onder zijn bron.
 
 ![De bestanden van een activiteit: de laatste bijlagen in beeld, met een Word-bijlage, het bijbehorende .md-bestand eronder en oudere bijlagen ingeklapt](screenshots/bijlagen.png)
+
 - **Logboek en Snel vastleggen.** Leg notities en gespreksverslagen vast met eenvoudige opmaak (Markdown).
   - Plakken uit Outlook, Word, OneNote of Excel behoudt koppen, lijsten, links en tabellen.
   - Een doorgestuurde mail krijgt automatisch Van, Onderwerp en Datum bovenaan.
@@ -46,9 +48,9 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Meldingen.** Het belletje waarschuwt voor acties die te laat zijn, aflopende contracten en komende bijeenkomsten. Desgewenst krijg je ook een systeemmelding.
 - **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, standaarden, eisen en meer.
 
-![Een afdeling met een opengeklapte activiteit: status, prioriteit, tags en acties](screenshots/afdeling.png)
+![Een afdeling met een opengeklapte activiteit: links de omschrijving en acties, rechts een zijpaneel met status, prioriteit, data, tags en contactpersonen](screenshots/afdeling.png)
 
-![Contactpersonen, links, bestanden en het logboek van een activiteit](screenshots/logboek.png)
+![Het logboek van een activiteit met de nieuwste notities, en ernaast in het zijpaneel de contactpersonen, links en bestanden](screenshots/logboek.png)
 
 ![Het Activiteiten-overzicht over alle afdelingen heen, met filters](screenshots/activiteiten.png)
 
@@ -181,7 +183,7 @@ Installatie en uitleg vind je in [`contacten-sync/LEES-MIJ.md`](contacten-sync/L
 | Map koppelen, back-ups en bijlagen | ✓ | – |
 | Markdown-bestanden per activiteit | ✓ | – |
 | PDF-bijlagen openen in de PDF-tool | ✓ | – |
-| Word-bijlagen omzetten in Markdown Studio | ✓ | – |
+| Word- en PDF-bijlagen omzetten in Markdown Studio | ✓ | – |
 | Contacten synchroniseren met iPhone/Mac | ✓ | – |
 
 Map koppelen gebruikt de *File System Access API*, die alleen Chrome en Edge ondersteunen.

@@ -711,6 +711,139 @@
   .project-body{display:none;padding:18px 20px 20px}
   .project.open .project-body{display:block}
 
+  /* ---- Activiteitenkaart: werkruimte links, zijpaneel met eigenschappen rechts ---- */
+  .project.open{border-color:var(--border-strong);box-shadow:0 1px 3px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05)}
+  @media (hover:hover){
+    .project:not(.open) .project-head .move-act-btn,.project:not(.open) .project-head .danger-btn{opacity:0;transition:opacity .12s}
+    .project:not(.open):hover .project-head .move-act-btn,.project:not(.open):hover .project-head .danger-btn,
+    .project-head:focus-within .move-act-btn,.project-head:focus-within .danger-btn{opacity:1}
+  }
+  .project-body{container-type:inline-size}
+  .pb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:28px;align-items:start}
+  .pb-main{min-width:0}
+  .pb-aside{min-width:0;background:var(--panel-soft);border-radius:12px;padding:2px 16px}
+  .pb-leeg{font-size:12px;color:var(--muted)}
+
+  /* Werkruimte */
+  .pb-title{
+    display:block;width:calc(100% + 8px);margin:0 0 12px -8px;padding:4px 8px;
+    font:inherit;font-size:18px;font-weight:600;letter-spacing:-0.015em;color:var(--text);
+    border:1px solid transparent;border-radius:8px;background:transparent;transition:background .12s,border-color .12s,box-shadow .12s;
+  }
+  .pb-title::placeholder{color:#9ca3af;font-weight:500}
+  .pb-title:hover{background:var(--panel-soft)}
+  .pb-title:focus{outline:none;background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .pb-omschr textarea{min-height:44px;line-height:1.5}
+  .pb-main .section{margin-top:26px}
+  .pb-main .section h4{font-size:14px;margin-bottom:10px}
+  .md-help{margin:-4px 0 12px}
+  .md-help > summary{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;list-style:none;padding:2px 5px;margin-left:-5px;border-radius:5px}
+  .md-help > summary::-webkit-details-marker{display:none}
+  .md-help > summary::before{content:"▸";font-size:9px;transition:transform .15s}
+  .md-help[open] > summary::before{transform:rotate(90deg)}
+  .md-help > summary:hover{color:var(--text);background:var(--panel-soft)}
+  .md-help .md-hint{margin:6px 0 0}
+  .log-more{align-self:flex-start;border:0;background:transparent;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;padding:4px 6px;margin-left:-6px;border-radius:6px}
+  .log-more:hover{background:var(--accent-soft)}
+
+  /* Zijpaneel: eigenschappen */
+  .pb-props{display:flex;flex-direction:column;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .pb-props .lbl{margin-bottom:6px}
+  .pb-props .pick{gap:5px}
+  .pb-props .pick button{padding:4px 10px 4px 8px;font-size:12px;gap:6px}
+  .pb-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .pb-std-meta{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2fr);gap:10px}
+  .pb-props input.full{padding:6px 8px;font-size:12.5px}
+  .pb-props input.te-laat{color:var(--danger);border-color:rgba(197,15,31,.35)}
+
+  /* Zijpaneel: gekoppelde zaken */
+  .pb-side .section{margin:0;padding:12px 0;border-top:1px solid var(--border)}
+  .pb-side > .section:first-child{border-top:0}
+  .pb-side .section h4{font-size:12.5px;margin:0 0 8px;min-height:24px}
+  .pb-side .section h4 .count{font-size:11.5px}
+  .pb-side .ghost-btn{font-size:12px;padding:3px 8px}
+  .pb-h-acts{display:inline-flex;gap:2px}
+  .pb-icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px !important}
+  .pb-icon-btn .fa{font-size:12.5px}
+  .pb-meta{font-size:11px;color:var(--muted);padding:10px 0 12px;border-top:1px solid var(--border);cursor:default}
+  .tag-quick[hidden]{display:none}
+  .pb-side .tag-quick{margin-top:8px;padding:8px;background:#fff;border:1px solid var(--border);border-radius:10px;gap:5px;align-items:center}
+  .pb-side .tag-quick .tq-lbl{width:100%;margin:0 0 1px}
+  .pb-side .tq-chip.tq-s3{font-size:12.5px;padding:3px 10px}
+  .pb-side .tq-chip.tq-s4{font-size:13px;padding:3px 11px}
+  .tq-nieuw{font-weight:500}
+  .pb-row-btn{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:11.5px}
+  .pb-row-btn:hover{background:var(--accent-soft);color:var(--accent)}
+  .pb-row-btn.del:hover{background:rgba(197,15,31,.08);color:var(--danger)}
+  /* contactpersonen */
+  .pb-side .contacts{gap:8px}
+  .pb-side .contact{grid-template-columns:minmax(0,1fr) auto;gap:0 4px;align-items:center;padding:3px 4px 4px;background:#fff;border:1px solid var(--border);border-radius:10px}
+  .pb-side .contact .contact-pick{grid-column:1 / -1;min-width:0}
+  .pb-side .contact .contact-pick > div{border-color:transparent !important;padding:4px 2px 2px 4px !important}
+  .pb-side .contact .contact-pick > input{border-color:var(--border-strong);margin:2px 0 4px}
+  .pb-side .contact .contact-rol{font-size:12px;padding:4px 6px;margin-left:34px;width:calc(100% - 34px);color:#4b5563;background:transparent}
+  .pb-side .contact .contact-rol:hover{background:var(--panel-soft);border-color:transparent}
+  .pb-side .contact .contact-rol:focus{color:var(--text);background:#fff}
+  .pb-side .contact .del{font-size:11.5px;width:24px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+  @media (hover:hover){
+    .pb-side .contact .contact-pick .ghost-btn,.pb-side .contact .del{opacity:0;transition:opacity .12s}
+    .pb-side .contact:hover .contact-pick .ghost-btn,.pb-side .contact:hover .del,
+    .pb-side .contact:focus-within .contact-pick .ghost-btn,.pb-side .contact:focus-within .del{opacity:1}
+  }
+  .project-head .chev .fa{font-size:10px;display:block}
+  /* links */
+  .link-row.is-view{display:flex;align-items:center;gap:8px;padding:6px 4px 6px 9px;background:#fff;border:1px solid var(--border);border-radius:8px}
+  .link-row .link-ic{display:inline-flex;color:var(--muted);font-size:12px}
+  .link-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+  .link-naam{font-size:12.5px;font-weight:500;color:var(--accent);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  a.link-naam:hover{text-decoration:underline}
+  .link-naam.is-leeg{color:var(--text)}
+  .link-url{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .link-row.is-edit{display:flex;flex-direction:column;gap:6px;padding:8px;background:#fff;border:1px solid var(--accent);border-radius:8px;box-shadow:0 0 0 3px var(--accent-soft)}
+  .link-row.is-edit input{width:100%}
+  .link-edit-acts{display:flex;justify-content:space-between;align-items:center}
+  .link-edit-acts .ghost-btn{font-weight:600}
+  @media (hover:hover){
+    .link-row.is-view .pb-row-btn{opacity:0;transition:opacity .12s}
+    .link-row.is-view:hover .pb-row-btn,.link-row.is-view:focus-within .pb-row-btn{opacity:1}
+  }
+  /* bestanden */
+  .pb-side .dropzone{padding:10px 12px;font-size:12px;background:rgba(255,255,255,.55)}
+  .pb-side .att-row{grid-template-columns:auto minmax(0,1fr) auto;gap:1px 8px;padding:7px 6px 7px 9px;background:#fff;border:1px solid var(--border)}
+  .pb-side .att-row > .ic{grid-row:1;grid-column:1;font-size:13px}
+  .pb-side .att-row > .name{grid-row:1;grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pb-side .att-row > .del{grid-row:1;grid-column:3}
+  .pb-side .att-row > .meta{grid-row:2;grid-column:2 / -1}
+  .pb-side .att-row > .att-acts{grid-row:3;grid-column:2 / -1;justify-content:flex-start;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .pb-side .att-row > .att-acts:empty{display:none}
+  .pb-side .att-row .att-sub{flex-wrap:wrap;row-gap:3px;min-width:0;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
+  .pb-side .att-row .att-sub .name{flex:1 1 calc(100% - 26px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pb-side .att-row .att-sub .meta{margin-left:20px}
+  .pb-side [data-action="pdf-merge"]{color:var(--accent);margin:6px 0 0 -4px}
+  .pb-side .att-row.nieuw{animation-name:attNieuwWit}
+  @keyframes attNieuwWit{from{background:var(--accent-soft)}to{background:#fff}}
+  .pb-side [data-role="procs"] > div:not(.pb-leeg){background:#fff}
+  /* financiën */
+  .pb-begr-tot{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;padding:7px 10px;background:#fff;border:1px solid var(--border);border-radius:8px}
+  .pb-begr-tot > div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .pb-begr-tot span{font-size:12px;color:var(--muted)}
+  .pb-begr-tot b{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pb-begr-tot > div:last-child{padding-top:3px;border-top:1px solid var(--border)}
+  .pb-begr-rij{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12.5px;color:var(--text);text-align:left;cursor:pointer}
+  .pb-begr-rij:hover{background:#fff}
+  .pb-begr-naam{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pb-begr-jaar{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+  .pb-begr-bedrag{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pb-begr-tot .is-neg,.pb-begr-bedrag.is-neg{color:var(--danger)}
+
+  /* Smalle kaart: eigenschappen bovenaan, werkruimte, dan de rest */
+  @container (max-width: 720px){
+    .pb-grid{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+    .pb-aside{display:contents}
+    .pb-props{order:-1;padding:12px 14px;background:var(--panel-soft);border-radius:12px;border-bottom:0}
+    .pb-side{padding:2px 14px;background:var(--panel-soft);border-radius:12px}
+  }
+
   /* ---- Form fields ---- */
   .field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 16px;margin-bottom:14px}
   .field-grid.fg-main{grid-template-columns:minmax(0,2fr) minmax(150px,1fr) minmax(150px,1fr)}
@@ -812,17 +945,19 @@
 
   /* ---- Log ---- */
   .log{display:flex;flex-direction:column;gap:6px}
-  .log-entry{
-    background:var(--panel-soft);border-radius:8px;padding:8px 12px;font-size:12.5px;
-    display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;
-  }
+  .log-entry{background:var(--panel-soft);border-radius:10px;padding:8px 12px 10px;font-size:13px}
+  .log-meta{display:flex;align-items:center;gap:8px;min-height:22px;margin-bottom:2px}
   .log-entry time{color:var(--muted);font-size:11px;white-space:nowrap}
   .log-entry time .edited{cursor:default}
-  .log-entry .text{line-height:1.45}
-  .log-entry .actions{display:flex;gap:2px}
-  .log-entry .edit,.log-entry .del{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
-  .log-entry .edit:hover{color:var(--accent)}
-  .log-entry .del:hover{color:var(--danger)}
+  .log-entry .text{line-height:1.5}
+  .log-entry .actions{display:flex;gap:2px;margin-left:auto}
+  .log-entry .edit,.log-entry .del{display:inline-flex;align-items:center;justify-content:center;width:24px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:11.5px}
+  .log-entry .edit:hover{color:var(--accent);background:var(--accent-soft)}
+  .log-entry .del:hover{color:var(--danger);background:rgba(197,15,31,.08)}
+  @media (hover:hover){
+    .log-entry .actions{opacity:0;transition:opacity .12s}
+    .log-entry:hover .actions,.log-entry:focus-within .actions{opacity:1}
+  }
   .log-edit{display:flex;flex-direction:column;gap:6px}
   .log-edit textarea{width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;overflow:hidden;resize:none;font:inherit}
   .log-edit-actions{display:flex;gap:6px}
@@ -1971,8 +2106,23 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.50.0";
+const APP_VERSION = "4.52.0";
 const CHANGELOG = [
+  { version: "4.52.0", datum: "2026-12-01", items: [
+    "Een opengeklapte activiteit is overzichtelijker en veel minder lang. Links staat waar je mee werkt: titel, omschrijving, acties en logboek. Rechts staat een zijpaneel met status, prioriteit, data, tags, contactpersonen, links, bestanden, processen en financiën.",
+    "Op een smal scherm staan status, prioriteit en data bovenaan, en de rest onder de acties en het logboek.",
+    "Het logboek toont de vijf nieuwste notities. Met Toon oudere notities zie je de rest. Bewerken en verwijderen verschijnen als je over een notitie beweegt.",
+    "De uitleg over opmaak en plakken bij het logboek is ingeklapt onder Opmaak en plakken.",
+    "Eerder gebruikte tags staan niet meer altijd in beeld: klik op + Tag om ze te tonen en met één klik toe te voegen.",
+    "Links staan als nette, klikbare regel met naam en adres. Met het potlood pas je ze aan; een nieuwe link opent meteen in bewerken.",
+    "Financiën in de activiteit toont nu de totalen (begroot, uitgegeven, restant) en per regel het restant. Klik op een regel voor alle details.",
+    "Een verlopen deadline staat in rood, zolang de activiteit niet is afgerond.",
+    "Verplaatsen en verwijderen in de kop van een dichtgeklapte activiteit verschijnen als je eroverheen beweegt, zodat de lijst rustiger oogt.",
+  ]},
+  { version: "4.51.0", datum: "2026-12-01", items: [
+    "PDF-bijlagen bij een activiteit hebben nu ook de knop Naar Markdown. Markdown Studio zet de PDF om naar Markdown, bijvoorbeeld om aan een AI-chat te geven. Met Terugzetten komt het .md-bestand als nieuwe bijlage onder de PDF.",
+    "Een klik op de naam van een PDF opent gewoon de PDF, ook als er al een .md van is gemaakt. Het .md-bestand open je met de knop Openen in Markdown Studio eronder.",
+  ]},
   { version: "4.50.0", datum: "2026-11-24", items: [
     "Excel- en PowerPoint-bijlagen hebben nu ook een knop: Openen in Excel en Openen in PowerPoint. Staat het SharePoint-adres bij Instellingen, dan openen ze in Excel of PowerPoint voor het web, anders op je computer.",
     "De instelling heet nu SharePoint-adres voor Office Online en geldt voor Word, Excel en PowerPoint.",
@@ -15148,7 +15298,7 @@ const HELP_SECTIES = [
   "icon": "activiteiten",
   "views": [],
   "nav": "",
-  "tekst": "Een activiteit is alles waar je mee bezig bent bij een afdeling, een congres of het College B&W: een project, een vraag, een traject. Een activiteit maak je aan met **+ Nieuwe activiteit** op het tabblad Activiteiten van een afdeling. Klik op een activiteitskaart om hem open of dicht te klappen.\n\n# Basisgegevens\n- **Titel, startdatum en einddatum** staan samen op één regel.\n- **Status**: één klik op *lopend*, *on hold*, *afgerond* of *gearchiveerd*.\n- **Prioriteit**: *hoog*, *midden* of *laag*.\n- **Tags**: eerder gebruikte tags staan als knoppen, de meest gebruikte eerst en groter. Eén klik voegt een tag toe. Een nieuwe tag maak je via **+ Nieuwe of andere tag**.\n- **Omschrijving**: vrije tekst.\n\n# Acties\nConcrete to-do's bij de activiteit, met een optionele deadline. Afgevinkte acties verhuizen naar een ingeklapt archief op de kaart. Alle acties samen zie je in het scherm **Acties**.\n\n# Contactpersonen\n- Koppel mensen uit je contactenregister. Typ een naam en kies een suggestie.\n- Je vindt hier ook managers, collegeleden en control-personen die nog niet in Contacten staan; die worden dan automatisch toegevoegd.\n- De **rol** stel je per activiteit in, omdat iemands rol per verband kan verschillen. Naam, e-mail en telefoon komen uit het centrale contact.\n\n# Links\nHandige webadressen bij de activiteit, zoals een SharePoint-map, een Topdesk-melding of een document.\n\n# Logboek\nJe verslag van wat er is gebeurd: notities, mails en gesprekken. Zie **Logboek, opmaak en Snel vastleggen**.\n\n# Bijlagen\n- Sleep bestanden naar het vak, of klik om te bladeren. Ze worden opgeslagen in een eigen submap van je gekoppelde map; klik op een bijlage om hem te openen.\n- Bestanden die je zelf buiten de app in die map zet, worden automatisch herkend als je de activiteit opent. Bestanden die je uit die map hebt verwijderd (of verplaatst of hernoemd), verdwijnen dan ook uit de lijst. Met **Vernieuwen** laat je de map op elk moment opnieuw uitlezen; de knop meldt kort hoeveel bestanden er zijn toegevoegd en verwijderd.\n- Een bestand met dezelfde naam als een bestaande bijlage krijgt automatisch een unieke naam, bijvoorbeeld *rapport (2).pdf*.\n\n# PDF's ondertekenen, invullen en samenvoegen\n- Achter elke PDF-bijlage staat de knop **Openen in PDF-tool**. Die opent de PDF in de PDF-tool, in een nieuw tabblad. Daar kun je ondertekenen, tekst toevoegen, formulieren invullen, pagina's draaien of verwijderen en andere PDF's toevoegen.\n- Heeft een activiteit twee of meer PDF's, dan opent **PDF's samenvoegen** ze allemaal tegelijk.\n- Klaar? Klik in de PDF-tool op **Terugzetten**. Het resultaat komt als **nieuwe bijlage** bij de activiteit. Het origineel blijft ongewijzigd.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en de PDF-tool op hetzelfde websiteadres staat, in de map *pdf-tool*.\n\n# Word omzetten naar Markdown\n- Achter elke Word-bijlage (.docx) staat de knop **Naar Markdown**. Die opent het document in Markdown Studio, in een nieuw tabblad. Daar wordt het omgezet naar Markdown, handig om het aan een AI-chat te geven. Oude .doc-bestanden sla je eerst in Word op als .docx.\n- Klaar? Klik in Markdown Studio op **Terugzetten**. Het .md-bestand komt als **nieuwe bijlage** bij de activiteit, als klein regeltje onder het Word-document. Het origineel blijft ongewijzigd.\n- Is er een .md van het document gemaakt, dan opent een klik op de naam van het Word-document voortaan dat **.md-bestand** in Markdown Studio. Pas het aan en klik op **Opslaan en terug**: de wijzigingen gaan naar hetzelfde .md-bestand, er komt geen kopie bij. Is het bestand intussen op een andere plek gewijzigd, bijvoorbeeld door OneDrive, dan overschrijft de tool niets en krijg je een melding. Daarna sluit Markdown Studio zichzelf en kom je terug in deze tool.\n- Het Word-document zelf open je altijd met de knop **Openen in Word**, ook als er nog geen .md van is gemaakt.\n- Excel- en PowerPoint-bijlagen hebben op dezelfde manier de knop **Openen in Excel** of **Openen in PowerPoint**. Heb je bij Instellingen het **SharePoint-adres** van de gekoppelde map ingevuld, dan opent het in Word Online; anders op je computer.\n- Elk .md-bestand bij een activiteit heeft de knop **Openen in Markdown Studio**.\n- Heb je het **SharePoint-adres** ingevuld, dan opent **Open map** direct de bijlagen-map van de activiteit in SharePoint. Zonder adres toont de knop het pad naar de map.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en Markdown Studio op hetzelfde websiteadres staat, in de map *markdown-studio*.\n\n# Bijlagen overzichtelijk houden\nHeeft een activiteit meer dan drie bijlagen, dan zie je standaard alleen de laatste drie. Met **Toon oudere bijlagen** klap je de rest open, met **Toon alleen de laatste 3** klap je de lijst weer in.\n\n# Processen\nStart vanuit de activiteit een proces met werkinstructies, bijvoorbeeld *Aanschaf nieuwe software*. Het onderwerp wordt de titel van de activiteit. Gekoppelde processen staan op de kaart met hun voortgang; klik erop om het stappenplan te openen. Rond je het proces af, dan komt er automatisch een samenvatting in het logboek. Zie **Weekstart & processen**.\n\n# Verplaatsen, verwijderen en volgorde\n- **↔** verplaatst de activiteit naar een andere afdeling of een congres.\n- **×** verwijdert de activiteit.\n- Activiteiten staan in een vaste logische volgorde: eerst op status (lopend, on hold, afgerond, gearchiveerd), dan op prioriteit, dan op de eerstvolgende deadline en tot slot op titel.\n- Je kunt slepen om de volgorde aan te passen, binnen dezelfde status en prioriteit. **Standaardvolgorde** zet die handmatige volgorde weer terug.\n- Met de knoppen **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke activiteiten je ziet. Afgeronde en gearchiveerde activiteiten zijn standaard verborgen.\n\n# Financiën\nIn een activiteit staat het blok **Financiën** met de begrotingsregels die aan de activiteit gekoppeld zijn, met begroot, uitgegeven en restant. Klik op een regel om hem te openen. Met **+ Begrotingsregel** maak je direct een regel aan voor deze activiteit. Heb je meer programma's, dan kies je in het venster bij welk programma (welke begroting) de regel hoort; standaard staat het programma klaar waar de activiteit al regels in heeft. Zie **Begroting**."
+  "tekst": "Een activiteit is alles waar je mee bezig bent bij een afdeling, een congres of het College B&W: een project, een vraag, een traject. Een activiteit maak je aan met **+ Nieuwe activiteit** op het tabblad Activiteiten van een afdeling. Klik op een activiteitskaart om hem open of dicht te klappen.\n\n# Opbouw van de kaart\nEen opengeklapte activiteit bestaat uit twee delen:\n- **Links** staat waar je mee werkt: de titel, de omschrijving, de acties en het logboek.\n- **Rechts** staat een zijpaneel met de eigenschappen (status, prioriteit, startdatum en deadline) en alles wat je aan de activiteit koppelt: tags, contactpersonen, links, bestanden, processen en financiën. Onderaan zie je wanneer de activiteit is aangemaakt en voor het laatst is gewijzigd.\n- Op een smal scherm staan de eigenschappen bovenaan en de rest onder het logboek.\n\n# Basisgegevens\n- **Titel**: klik op de titel bovenaan om hem aan te passen.\n- **Omschrijving**: vrije tekst. Het veld groeit mee met je tekst.\n- **Status**: één klik op *lopend*, *on hold*, *afgerond* of *gearchiveerd*.\n- **Prioriteit**: *hoog*, *midden* of *laag*.\n- **Startdatum en deadline**: een verlopen deadline staat in rood, zolang de activiteit niet is afgerond of gearchiveerd.\n- **Tags**: klik op **+ Tag**. Dan verschijnen je eerder gebruikte tags, de meest gebruikte eerst en groter. Eén klik voegt een tag toe; met **Klaar** sluit je de lijst. Een nieuwe tag maak je via **Nieuwe of andere tag…**.\n\n# Acties\nConcrete to-do's bij de activiteit, met een optionele deadline. Afgevinkte acties verhuizen naar een ingeklapt archief op de kaart. Alle acties samen zie je in het scherm **Acties**.\n\n# Contactpersonen\n- Koppel mensen uit je contactenregister. Typ een naam en kies een suggestie.\n- Je vindt hier ook managers, collegeleden en control-personen die nog niet in Contacten staan; die worden dan automatisch toegevoegd.\n- De **rol** stel je per activiteit in, omdat iemands rol per verband kan verschillen. Naam, e-mail en telefoon komen uit het centrale contact.\n- Met het prullenbakje haal je iemand weg bij deze activiteit; het contact zelf blijft bestaan. Met × in de contactregel koppel je het contact los, zodat je een ander kunt kiezen.\n\n# Links\nHandige webadressen bij de activiteit, zoals een SharePoint-map, een Topdesk-melding of een document.\n- Een link staat als klikbare regel, met de naam en daaronder het adres.\n- Met het potlood pas je de naam of het adres aan; **Klaar** of Enter sluit het bewerken. Met het prullenbakje verwijder je de link.\n- Typ je een adres zonder *https://*, dan vult de app dat zelf aan.\n\n# Logboek\nJe verslag van wat er is gebeurd: notities, mails en gesprekken. Zie **Logboek, opmaak en Snel vastleggen**.\n- Het logboek toont de vijf nieuwste notities. Met **Toon oudere notities** zie je de rest.\n- Bewerken (potlood) en verwijderen (prullenbakje) verschijnen als je met de muis over een notitie beweegt.\n- De uitleg over opmaak en plakken staat ingeklapt onder **Opmaak en plakken**.\n\n# Bijlagen\n- Sleep bestanden naar het vak, of klik om te bladeren. Ze worden opgeslagen in een eigen submap van je gekoppelde map; klik op een bijlage om hem te openen.\n- Bestanden die je zelf buiten de app in die map zet, worden automatisch herkend als je de activiteit opent. Bestanden die je uit die map hebt verwijderd (of verplaatst of hernoemd), verdwijnen dan ook uit de lijst. Met **Vernieuwen** (de twee pijltjes naast *Bestanden*) laat je de map op elk moment opnieuw uitlezen; de knop meldt kort hoeveel bestanden er zijn toegevoegd en verwijderd. Het mapje ernaast is **Open map**.\n- Een bestand met dezelfde naam als een bestaande bijlage krijgt automatisch een unieke naam, bijvoorbeeld *rapport (2).pdf*.\n\n# PDF's ondertekenen, invullen en samenvoegen\n- Achter elke PDF-bijlage staat de knop **Openen in PDF-tool**. Die opent de PDF in de PDF-tool, in een nieuw tabblad. Daar kun je ondertekenen, tekst toevoegen, formulieren invullen, pagina's draaien of verwijderen en andere PDF's toevoegen.\n- Heeft een activiteit twee of meer PDF's, dan opent **PDF's samenvoegen** ze allemaal tegelijk.\n- Klaar? Klik in de PDF-tool op **Terugzetten**. Het resultaat komt als **nieuwe bijlage** bij de activiteit. Het origineel blijft ongewijzigd.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en de PDF-tool op hetzelfde websiteadres staat, in de map *pdf-tool*.\n\n# Word of PDF omzetten naar Markdown\n- Achter elke Word-bijlage (.docx) en elke PDF staat de knop **Naar Markdown**. Die opent het document in Markdown Studio, in een nieuw tabblad. Daar wordt het omgezet naar Markdown, handig om het aan een AI-chat te geven. Oude .doc-bestanden sla je eerst in Word op als .docx.\n- Bij een PDF haalt Markdown Studio de tekst eruit. Is de PDF toegankelijk gemaakt (bijvoorbeeld in Word opgeslagen met toegankelijkheidslabels), dan komen koppen, lijsten en tabellen precies mee. Anders leidt Markdown Studio ze af uit de opmaak; kijk ze dan even na. Een gescande PDF zonder echte tekst kan niet worden omgezet.\n- Klaar? Klik in Markdown Studio op **Terugzetten**. Het .md-bestand komt als **nieuwe bijlage** bij de activiteit, als klein regeltje onder het Word-document of de PDF. Het origineel blijft ongewijzigd.\n- Is er een .md van een Word-document gemaakt, dan opent een klik op de naam van het Word-document voortaan dat **.md-bestand** in Markdown Studio. Een PDF opent bij een klik gewoon zelf; de .md eronder open je met **Openen in Markdown Studio**. Pas het aan en klik op **Opslaan en terug**: de wijzigingen gaan naar hetzelfde .md-bestand, er komt geen kopie bij. Is het bestand intussen op een andere plek gewijzigd, bijvoorbeeld door OneDrive, dan overschrijft de tool niets en krijg je een melding. Daarna sluit Markdown Studio zichzelf en kom je terug in deze tool.\n- Het Word-document zelf open je altijd met de knop **Openen in Word**, ook als er nog geen .md van is gemaakt.\n- Excel- en PowerPoint-bijlagen hebben op dezelfde manier de knop **Openen in Excel** of **Openen in PowerPoint**. Heb je bij Instellingen het **SharePoint-adres** van de gekoppelde map ingevuld, dan opent het in Word Online; anders op je computer.\n- Elk .md-bestand bij een activiteit heeft de knop **Openen in Markdown Studio**.\n- Heb je het **SharePoint-adres** ingevuld, dan opent **Open map** direct de bijlagen-map van de activiteit in SharePoint. Zonder adres toont de knop het pad naar de map.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en Markdown Studio op hetzelfde websiteadres staat, in de map *markdown-studio*.\n\n# Bijlagen overzichtelijk houden\nHeeft een activiteit meer dan drie bijlagen, dan zie je standaard alleen de laatste drie. Met **Toon oudere bijlagen** klap je de rest open, met **Toon alleen de laatste 3** klap je de lijst weer in.\n\n# Processen\nStart vanuit de activiteit een proces met werkinstructies, bijvoorbeeld *Aanschaf nieuwe software*. Het onderwerp wordt de titel van de activiteit. Gekoppelde processen staan op de kaart met hun voortgang; klik erop om het stappenplan te openen. Rond je het proces af, dan komt er automatisch een samenvatting in het logboek. Zie **Weekstart & processen**.\n\n# Verplaatsen, verwijderen en volgorde\n- **↔** verplaatst de activiteit naar een andere afdeling of een congres.\n- **×** verwijdert de activiteit.\n- Bij een dichtgeklapte activiteit verschijnen deze knoppen als je met de muis over de kop beweegt.\n- Activiteiten staan in een vaste logische volgorde: eerst op status (lopend, on hold, afgerond, gearchiveerd), dan op prioriteit, dan op de eerstvolgende deadline en tot slot op titel.\n- Je kunt slepen om de volgorde aan te passen, binnen dezelfde status en prioriteit. **Standaardvolgorde** zet die handmatige volgorde weer terug.\n- Met de knoppen **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke activiteiten je ziet. Afgeronde en gearchiveerde activiteiten zijn standaard verborgen.\n\n# Financiën\nIn het zijpaneel van een activiteit staat het blok **Financiën**: de totalen begroot, uitgegeven en restant van de gekoppelde begrotingsregels, en daaronder per regel het jaar, de naam en het restant. Klik op een regel om alle details te zien en hem te bewerken. Met **+ Regel** maak je direct een regel aan voor deze activiteit. Heb je meer programma's, dan kies je in het venster bij welk programma (welke begroting) de regel hoort; standaard staat het programma klaar waar de activiteit al regels in heeft. Zie **Begroting**."
  },
  {
   "id": "logboek",
@@ -15348,7 +15498,7 @@ const HELP_SECTIES = [
    "standaarden"
   ],
   "nav": "standaarden",
-  "tekst": "Onder **Kennis → Standaarden** leg je de open- en informatiestandaarden vast waar de gemeente mee werkt, zoals ZGW API's, NEN 2082, StUF of DigiD.\n\nKlik op **+ Nieuwe standaard**. Elke standaard is een kaart in dezelfde stijl als een activiteit. Klik op de kop om hem open en dicht te klappen.\n\n# Wat leg je vast?\n- **Naam**, **versie** en **beheerorganisatie** (bijvoorbeeld VNG Realisatie of Logius).\n- **Gebruik bij ons**: *in gebruik*, *in invoering*, *gepland* of *n.v.t.*\n- **Forum Standaardisatie**: *verplicht* (pas toe of leg uit), *aanbevolen* of *geen*. Verplicht en aanbevolen zie je ook in de kop van de kaart.\n- **Korte uitleg**: waar de standaard over gaat en waarom hij voor ons van belang is.\n- **Tags**: standaarden hebben hun eigen tags, los van de activiteiten. Beheer ze onder Instellingen → **Tags & statussen**.\n- **Software** en **Wet- en regelgeving**: koppel software uit de catalogus en wetten die bij afdelingen zijn vastgelegd. Staat iets er nog niet tussen, typ dan onderin een naam. Nieuwe software komt dan ook in de catalogus. Andersom zie je in het **Software**-overzicht en bij **Wet- en regelgeving** blauwe labels met de gekoppelde standaarden.\n- **Wie weet hier meer van?**: koppel collega's of externe experts uit je contacten en noteer hun rol of expertise. Zoek je op iemands naam, dan zie je de standaarden waar die persoon meer van weet.\n- **Eisen (PvE)**: onderaan de kaart zie je welke eisen uit deze standaard komen. Klik op een eis om hem te openen, of maak er direct een nieuwe aan. Eisen leg je vast onder **Kennis → Eisen (PvE)**.\n- **Links en documentatie**: verwijzingen naar de officiële pagina, specificaties of SharePoint.\n- **Documenten**: sleep bestanden op de kaart. Ze komen in je gekoppelde map onder *Bijlagen/Standaarden/*.\n- **Acties** en **Logboek** werken net als bij een activiteit. Acties verschijnen ook in het Acties-overzicht en op het dashboard.\n\n# Zoeken en filteren\nMet het zoekveld zoek je op naam, uitleg, versie, beheerorganisatie, tag, software, wet of persoon. Met de knoppen filter je op gebruik, en met de tags daaronder op één of meer tags. De zoekbalk bovenin de app vindt standaarden ook."
+  "tekst": "Onder **Kennis → Standaarden** leg je de open- en informatiestandaarden vast waar de gemeente mee werkt, zoals ZGW API's, NEN 2082, StUF of DigiD.\n\nKlik op **+ Nieuwe standaard**. Elke standaard is een kaart in dezelfde stijl als een activiteit. Klik op de kop om hem open en dicht te klappen. Links staan de naam, de uitleg, de eisen, de acties en het logboek; rechts versie, beheerorganisatie, gebruik, Forum Standaardisatie en alles wat je koppelt.\n\n# Wat leg je vast?\n- **Naam**, **versie** en **beheerorganisatie** (bijvoorbeeld VNG Realisatie of Logius).\n- **Gebruik bij ons**: *in gebruik*, *in invoering*, *gepland* of *n.v.t.*\n- **Forum Standaardisatie**: *verplicht* (pas toe of leg uit), *aanbevolen* of *geen*. Verplicht en aanbevolen zie je ook in de kop van de kaart.\n- **Korte uitleg**: waar de standaard over gaat en waarom hij voor ons van belang is.\n- **Tags**: standaarden hebben hun eigen tags, los van de activiteiten. Beheer ze onder Instellingen → **Tags & statussen**.\n- **Software** en **Wet- en regelgeving**: koppel software uit de catalogus en wetten die bij afdelingen zijn vastgelegd. Staat iets er nog niet tussen, typ dan onderin een naam. Nieuwe software komt dan ook in de catalogus. Andersom zie je in het **Software**-overzicht en bij **Wet- en regelgeving** blauwe labels met de gekoppelde standaarden.\n- **Wie weet hier meer van?**: koppel collega's of externe experts uit je contacten en noteer hun rol of expertise. Zoek je op iemands naam, dan zie je de standaarden waar die persoon meer van weet.\n- **Eisen (PvE)**: onder de korte uitleg zie je welke eisen uit deze standaard komen. Klik op een eis om hem te openen, of maak er direct een nieuwe aan. Eisen leg je vast onder **Kennis → Eisen (PvE)**.\n- **Links en documentatie**: verwijzingen naar de officiële pagina, specificaties of SharePoint.\n- **Documenten**: sleep bestanden op de kaart. Ze komen in je gekoppelde map onder *Bijlagen/Standaarden/*.\n- **Acties** en **Logboek** werken net als bij een activiteit. Acties verschijnen ook in het Acties-overzicht en op het dashboard.\n\n# Zoeken en filteren\nMet het zoekveld zoek je op naam, uitleg, versie, beheerorganisatie, tag, software, wet of persoon. Met de knoppen filter je op gebruik, en met de tags daaronder op één of meer tags. De zoekbalk bovenin de app vindt standaarden ook."
  },
  {
   "id": "eisen",
@@ -18517,7 +18667,7 @@ function renderProject(afdNaam, p, srcArr, opts={}){
   const moreTags = tags.length - visibleTags.length;
   el.innerHTML = `
     <div class="project-head">
-      <span class="chev">▸</span>
+      <span class="chev">${faIcon("chev")}</span>
       <span class="title">${escapeHTML(p.titel || (isStd ? "(naamloze standaard)" : "(zonder titel)"))}</span>
       ${isStd && (p.versie||p.beheerorganisatie) ? `<span class="std-head-sub">${escapeHTML([p.versie && "v" + String(p.versie).replace(/^v/i,""), p.beheerorganisatie].filter(Boolean).join(" · "))}</span>` : ``}
       ${isCongres ? "" : `<span class="pill ${statusCls}" data-head="status">${escapeHTML(p.status)}</span>`}
@@ -18579,134 +18729,138 @@ function renderProjectBody(afdNaam, p, opts={}){
   const tagPool = isStd ? "standaarden" : "activiteiten";
   const verberg = isStd ? ` style="display:none"` : "";
   const body = document.createElement("div");
+  // Opbouw (sinds 4.51.0): links de werkruimte (titel, omschrijving, acties, logboek),
+  // rechts een zijpaneel met eigenschappen en alles wat je erbij koppelt. Op een smalle kaart
+  // komen de eigenschappen bovenaan en de rest onder de werkruimte (zie @container in de CSS).
+  const pickGroep = (label, k, opties, huidig, titels)=> `<div class="pb-prop">
+        <label class="lbl">${label}</label>
+        <div class="pick" role="radiogroup" aria-label="${label}">${opties.map(([v, cls]) =>
+          `<button type="button" role="radio" data-pick="${k}" data-val="${v}"${titels ? ` title="${escapeHTML(titels[v]||"")}"` : ""} class="${cls} ${huidig===v?"on":""}" aria-checked="${huidig===v}"><span class="dot"></span>${v}</button>`).join("")}</div>
+      </div>`;
+  const isTeLaat = (d)=> !!d && d < todayISO() && !["afgerond","gearchiveerd"].includes(p.status);
+  const fmtDag = (iso)=>{ const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleDateString("nl-NL", { day:"numeric", month:"short", year:"numeric" }) : "onbekend"; };
+  const fmtTijd = (iso)=>{ const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleString("nl-NL") : "onbekend"; };
+  const props = isCongres ? "" : isStd ? `
+      <div class="pb-std-meta">
+        <div><label class="lbl">Versie</label><input class="full" data-k="versie" value="${escapeHTML(p.versie||"")}" placeholder="Bijv. 1.5"></div>
+        <div><label class="lbl">Beheerorganisatie</label><input class="full" data-k="beheerorganisatie" value="${escapeHTML(p.beheerorganisatie||"")}" placeholder="Bijv. VNG Realisatie"></div>
+      </div>
+      ${pickGroep("Gebruik bij ons", "status", STD_STATUSES, p.status||"in gebruik")}
+      ${pickGroep("Forum Standaardisatie", "forumStatus", STD_FORUM, p.forumStatus||"geen", STD_FORUM_TITEL)}` : `
+      ${pickGroep("Status", "status", ACT_STATUSES, p.status||"lopend")}
+      ${pickGroep("Prioriteit", "prioriteit", ACT_PRIOS, p.prioriteit||"midden")}
+      <div class="pb-dates">
+        <div><label class="lbl">Startdatum</label><input class="full" type="date" data-k="startdatum" value="${escapeHTML(p.startdatum)}"></div>
+        <div><label class="lbl">Deadline</label><input class="full${isTeLaat(p.einddatum) ? " te-laat" : ""}" type="date" data-k="einddatum" value="${escapeHTML(p.einddatum)}" title="Einddatum of deadline"></div>
+      </div>`;
+  body.className = "pb-grid" + (isCongres ? " pb-geen-props" : "");
   body.innerHTML = `
-    ${isStd ? `<div class="field-grid fg-main">
-      ${field("Naam van de standaard", `<input data-k="titel" value="${escapeHTML(p.titel)}" placeholder="Bijv. ZGW API's">`)}
-      ${field("Versie", `<input data-k="versie" value="${escapeHTML(p.versie||"")}" placeholder="Bijv. 1.5">`)}
-      ${field("Beheerorganisatie", `<input data-k="beheerorganisatie" value="${escapeHTML(p.beheerorganisatie||"")}" placeholder="Bijv. VNG Realisatie">`)}
-    </div>
-    <div class="pick-row">
-      <div>
-        <label class="lbl">Gebruik bij ons</label>
-        <div class="pick" role="radiogroup" aria-label="Gebruik bij ons">${STD_STATUSES.map(([v, cls]) =>
-          `<button type="button" role="radio" data-pick="status" data-val="${v}" class="${cls} ${(p.status||"in gebruik")===v?"on":""}" aria-checked="${(p.status||"in gebruik")===v}"><span class="dot"></span>${v}</button>`).join("")}</div>
-      </div>
-      <div>
-        <label class="lbl">Forum Standaardisatie</label>
-        <div class="pick" role="radiogroup" aria-label="Forum Standaardisatie">${STD_FORUM.map(([v, cls]) =>
-          `<button type="button" role="radio" data-pick="forumStatus" data-val="${v}" title="${escapeHTML(STD_FORUM_TITEL[v])}" class="${cls} ${(p.forumStatus||"geen")===v?"on":""}" aria-checked="${(p.forumStatus||"geen")===v}"><span class="dot"></span>${v}</button>`).join("")}</div>
-      </div>
-    </div>` : `<div class="field-grid ${isCongres ? "" : "fg-main"}">
-      ${field("Titel", `<input data-k="titel" value="${escapeHTML(p.titel)}">`)}
-      ${isCongres ? "" : field("Startdatum", `<input type="date" data-k="startdatum" value="${escapeHTML(p.startdatum)}">`)}
-      ${isCongres ? "" : field("Einddatum / deadline", `<input type="date" data-k="einddatum" value="${escapeHTML(p.einddatum)}">`)}
-    </div>`}
-    ${(isCongres || isStd) ? "" : `<div class="pick-row">
-      <div>
-        <label class="lbl">Status</label>
-        <div class="pick" role="radiogroup" aria-label="Status">${ACT_STATUSES.map(([v, cls]) =>
-          `<button type="button" role="radio" data-pick="status" data-val="${v}" class="${cls} ${(p.status||"lopend")===v?"on":""}" aria-checked="${(p.status||"lopend")===v}"><span class="dot"></span>${v}</button>`).join("")}</div>
-      </div>
-      <div>
-        <label class="lbl">Prioriteit</label>
-        <div class="pick" role="radiogroup" aria-label="Prioriteit">${ACT_PRIOS.map(([v, cls]) =>
-          `<button type="button" role="radio" data-pick="prioriteit" data-val="${v}" class="${cls} ${(p.prioriteit||"midden")===v?"on":""}" aria-checked="${(p.prioriteit||"midden")===v}"><span class="dot"></span>${v}</button>`).join("")}</div>
-      </div>
-    </div>`}
-    <div>
+  <div class="pb-main">
+    <input class="pb-title" data-k="titel" value="${escapeHTML(p.titel)}" placeholder="${isStd ? "Naam van de standaard, bijv. ZGW API's" : "Titel van de activiteit"}" aria-label="${isStd ? "Naam van de standaard" : "Titel"}">
+    <div class="pb-omschr">
       <label class="lbl">${isStd ? "Korte uitleg" : "Omschrijving"}</label>
-      <textarea class="full" data-k="omschrijving" rows="3"${isStd ? ` placeholder="Waar gaat deze standaard over en waarom is hij voor ons van belang?"` : ""}>${escapeHTML(p.omschrijving)}</textarea>
-    </div>
-
-    <div class="section">
-      <h4>Tags <button class="ghost-btn" data-action="add-tag">+ Nieuwe of andere tag</button></h4>
-      <div class="teams-list" data-role="tags"></div>
-      <div class="tag-quick" data-role="tag-quick"></div>
+      <textarea class="full autogrow" data-k="omschrijving" rows="2" placeholder="${isStd ? "Waar gaat deze standaard over en waarom is hij voor ons van belang?" : "Waar gaat deze activiteit over?"}">${escapeHTML(p.omschrijving)}</textarea>
     </div>
 ${isStd ? `
-    <div class="section std-koppel">
-      <div>
-        <h4>Software <button class="ghost-btn" data-action="std-koppel" data-soort="software">+ Koppel software</button></h4>
-        <div class="teams-list" data-role="std-software"></div>
-      </div>
-      <div>
-        <h4>Wet- en regelgeving <button class="ghost-btn" data-action="std-koppel" data-soort="wetten">+ Koppel wet</button></h4>
-        <div class="teams-list" data-role="std-wetten"></div>
-      </div>
-    </div>
     <div class="section">
-      <h4><span>Eisen (PvE) uit deze standaard <span class="count" data-role="std-eisen-n" style="font-size:12px;color:var(--muted);font-weight:400;margin-left:6px"></span></span> <button class="ghost-btn" data-action="std-eisen-nieuw">+ Nieuwe eis</button></h4>
+      <h4><span class="text">Eisen (PvE) uit deze standaard <span class="count" data-role="std-eisen-n"></span></span> <button class="ghost-btn" data-action="std-eisen-nieuw">+ Nieuwe eis</button></h4>
       <div data-role="std-eisen"></div>
     </div>` : ""}
 
     <div class="section">
-      <h4>Acties <span class="count" data-role="act-count" style="font-size:12px;color:var(--muted);font-weight:400;margin-left:6px"></span></h4>
+      <h4><span class="text">Acties <span class="count" data-role="act-count"></span></span></h4>
       <div class="act-list" data-role="acties"></div>
       <div class="act-add">
-        <input data-role="new-actie" placeholder="Nieuwe actie…">
+        <input data-role="new-actie" placeholder="Nieuwe actie… (Enter om toe te voegen)">
         <button data-action="add-actie">Toevoegen</button>
       </div>
     </div>
 
-    <div class="section"${verberg}>
-      <h4>Processen <button class="ghost-btn" data-action="start-proces" title="Start een proces-checklist (bijv. aanschaf nieuwe software) gekoppeld aan deze activiteit">▶ Start proces</button></h4>
-      <div data-role="procs"></div>
-    </div>
-
-    <div class="section" data-role="begr-sectie"${verberg}>
-      <h4>Financiën <button class="ghost-btn" data-action="add-begr" title="Begrotingsregel voor deze activiteit toevoegen">+ Begrotingsregel</button></h4>
-      <div data-role="begr"></div>
-    </div>
-
     <div class="section">
-      <h4>${isStd ? "Wie weet hier meer van?" : "Contactpersonen"} <button class="ghost-btn" data-action="add-contact">${isStd ? "+ Persoon" : "+ Contact"}</button></h4>
-      <div class="contacts" data-role="contacts"></div>
-    </div>
-
-    <div class="section">
-      <h4>${isStd ? "Links en documentatie" : "Links"} <button class="ghost-btn" data-action="add-link">+ Link</button></h4>
-      <div class="links" data-role="links"></div>
-    </div>
-
-    <div class="section">
-      <h4>
-        <span>${isStd ? "Documenten" : "Bestanden"} <span class="count" data-role="att-count" style="font-size:12px;color:var(--muted);font-weight:400;margin-left:6px"></span></span>
-        ${folderHandle ? `<button class="ghost-btn" data-action="refresh-atts" title="Map opnieuw uitlezen — voegt bestanden toe die je zelf (buiten de app om) in de map hebt gezet en haalt bestanden uit de lijst die uit de map zijn verwijderd">🔄 Vernieuwen</button>` : ``}
-        ${folderHandle ? `<button class="ghost-btn" data-action="open-folder" title="${state.wordOnlineBasis ? "Open de map met bijlagen in SharePoint" : "Toon het pad naar de map met bijlagen"}">📂 Open map</button>` : ``}
-        ${folderHandle ? `<button class="ghost-btn" data-action="pdf-merge" hidden title="Open alle PDF-bijlagen samen in de PDF-tool. Het resultaat komt terug als nieuwe bijlage.">PDF's samenvoegen</button>` : ``}
-      </h4>
-      <div class="dropzone" data-role="dropzone">
-        ${folderHandle
-          ? `Sleep bestanden hierheen of <u>klik om te bladeren</u><div style="font-size:11px;margin-top:3px;color:var(--muted)">Opgeslagen in <code>Bijlagen/${escapeHTML(sanitizePath(afdNaam))}/${escapeHTML(activityFolderName(p))}/</code></div>`
-          : `Koppel eerst een map (knop rechtsboven) om bijlagen op te slaan in SharePoint`}
-        <input type="file" multiple style="display:none" data-role="filepicker">
-      </div>
-      <div class="att-list" data-role="atts"></div>
-    </div>
-
-    <div class="section">
-      <h4>Logboek / notities <button class="ghost-btn log-capture-btn" data-action="quick-log" title="Plak een mail of gesprek — Van, Onderwerp en Datum worden automatisch herkend">${faIcon("capture")} Mail of gesprek vastleggen</button></h4>
+      <h4><span class="text">Logboek <span class="count" data-role="log-count"></span></span> <button class="ghost-btn log-capture-btn" data-action="quick-log" title="Plak een mail of gesprek — Van, Onderwerp en Datum worden automatisch herkend">${faIcon("capture")} Mail of gesprek vastleggen</button></h4>
       <div class="log-add">
         <textarea data-role="newlog" placeholder="Nieuwe notitie of gespreksverslag…">${escapeHTML(p.logboekDraft || "")}</textarea>
         <button data-action="add-log">Toevoegen</button>
       </div>
-      <div class="md-hint">Markdown ondersteund: <code># kop</code> · <code>**vet**</code> · <code>*cursief*</code> · <code>\`code\`</code> · <code>[tekst](url)</code> · <code>- lijst</code> · <code>1. lijst</code> · <code>&gt; citaat</code> · <code>| tabel |</code></div>
-      <div class="md-hint">Plak je iets vanuit OneNote, Word of Outlook — de opmaak (vet, cursief, koppen, lijsten, links) wordt automatisch omgezet naar Markdown. Plak je een doorgestuurde mail, dan komen Van, Onderwerp en Datum er netjes bovenaan.</div>
+      <details class="md-help"><summary>Opmaak en plakken</summary>
+        <div class="md-hint">Markdown: <code># kop</code> · <code>**vet**</code> · <code>*cursief*</code> · <code>\`code\`</code> · <code>[tekst](url)</code> · <code>- lijst</code> · <code>1. lijst</code> · <code>&gt; citaat</code> · <code>| tabel |</code></div>
+        <div class="md-hint">Plak je iets vanuit OneNote, Word of Outlook, dan wordt de opmaak (vet, cursief, koppen, lijsten, links) automatisch omgezet naar Markdown. Plak je een doorgestuurde mail, dan komen Van, Onderwerp en Datum er netjes bovenaan.</div>
+      </details>
       <div class="log" data-role="log"></div>
     </div>
+  </div>
 
-    <details><summary>Metadata</summary>
-      <div style="font-size:12px;color:var(--muted);padding:4px 0">
-        Aangemaakt: ${new Date(p.aangemaakt).toLocaleString("nl-NL")} · Laatst gewijzigd: ${new Date(p.gewijzigd).toLocaleString("nl-NL")} · ID: ${p.id}
+  <div class="pb-aside">
+    ${props ? `<div class="pb-props">${props}</div>` : ""}
+    <div class="pb-side">
+      <div class="section">
+        <h4>Tags <button class="ghost-btn" data-action="add-tag" aria-expanded="false">+ Tag</button></h4>
+        <div class="teams-list" data-role="tags"></div>
+        <div class="tag-quick" data-role="tag-quick" hidden></div>
       </div>
-    </details>
+${isStd ? `
+      <div class="section">
+        <h4>Software <button class="ghost-btn" data-action="std-koppel" data-soort="software">+ Koppel</button></h4>
+        <div class="teams-list" data-role="std-software"></div>
+      </div>
+      <div class="section">
+        <h4>Wet- en regelgeving <button class="ghost-btn" data-action="std-koppel" data-soort="wetten">+ Koppel</button></h4>
+        <div class="teams-list" data-role="std-wetten"></div>
+      </div>` : ""}
+
+      <div class="section">
+        <h4><span class="text">${isStd ? "Wie weet hier meer van?" : "Contactpersonen"} <span class="count" data-role="contact-count"></span></span> <button class="ghost-btn" data-action="add-contact">${isStd ? "+ Persoon" : "+ Contact"}</button></h4>
+        <div class="contacts" data-role="contacts"></div>
+      </div>
+
+      <div class="section">
+        <h4><span class="text">${isStd ? "Links en documentatie" : "Links"} <span class="count" data-role="link-count"></span></span> <button class="ghost-btn" data-action="add-link">+ Link</button></h4>
+        <div class="links" data-role="links"></div>
+      </div>
+
+      <div class="section">
+        <h4>
+          <span class="text">${isStd ? "Documenten" : "Bestanden"} <span class="count" data-role="att-count"></span></span>
+          <span class="pb-h-acts">
+            ${folderHandle ? `<button class="ghost-btn pb-icon-btn" data-action="refresh-atts" aria-label="Vernieuwen" title="Map opnieuw uitlezen — voegt bestanden toe die je zelf (buiten de app om) in de map hebt gezet en haalt bestanden uit de lijst die uit de map zijn verwijderd">${faIcon("sync")}</button>` : ``}
+            ${folderHandle ? `<button class="ghost-btn pb-icon-btn" data-action="open-folder" aria-label="Open map" title="${state.wordOnlineBasis ? "Open de map met bijlagen in SharePoint" : "Toon het pad naar de map met bijlagen"}">${faIcon("folder")}</button>` : ``}
+          </span>
+        </h4>
+        <div class="dropzone" data-role="dropzone"${folderHandle ? ` title="Opgeslagen in Bijlagen/${escapeHTML(sanitizePath(afdNaam))}/${escapeHTML(activityFolderName(p))}/"` : ""}>
+          ${folderHandle
+            ? `Sleep bestanden hierheen of <u>klik om te bladeren</u>`
+            : `Koppel eerst een map (knop rechtsboven) om bijlagen op te slaan`}
+          <input type="file" multiple style="display:none" data-role="filepicker">
+        </div>
+        <div class="att-list" data-role="atts"></div>
+        ${folderHandle ? `<button class="att-more" data-action="pdf-merge" hidden title="Open alle PDF-bijlagen samen in de PDF-tool. Het resultaat komt terug als nieuwe bijlage.">PDF's samenvoegen</button>` : ``}
+      </div>
+
+      <div class="section"${verberg}>
+        <h4>Processen <button class="ghost-btn" data-action="start-proces" title="Start een proces-checklist (bijv. aanschaf nieuwe software) gekoppeld aan deze activiteit">▶ Start proces</button></h4>
+        <div data-role="procs"></div>
+      </div>
+
+      <div class="section" data-role="begr-sectie"${verberg}>
+        <h4>Financiën <button class="ghost-btn" data-action="add-begr" title="Begrotingsregel voor deze activiteit toevoegen">+ Regel</button></h4>
+        <div data-role="begr"></div>
+      </div>
+
+      <div class="pb-meta" title="Aangemaakt: ${escapeHTML(fmtTijd(p.aangemaakt))}&#10;Laatst gewijzigd: ${escapeHTML(fmtTijd(p.gewijzigd))}&#10;ID: ${escapeHTML(p.id||"")}">Aangemaakt ${escapeHTML(fmtDag(p.aangemaakt))} · gewijzigd ${escapeHTML(relativeTime(p.gewijzigd) || "onbekend")}</div>
+    </div>
+  </div>
   `;
+
+  initAutoResize(body.querySelector('textarea[data-k="omschrijving"]'));
+  // De hoogte kan pas kloppen als de kaart in de pagina staat
+  requestAnimationFrame(()=>{ const ta = body.querySelector('textarea[data-k="omschrijving"]'); if (ta && ta.isConnected) autoResize(ta); });
 
   body.querySelectorAll("[data-k]").forEach(inp=>{
     inp.addEventListener("input", ()=>{
       p[inp.dataset.k] = inp.value;
       p.gewijzigd = new Date().toISOString();
       markDirty();
+      if (inp.dataset.k==="einddatum") inp.classList.toggle("te-laat", isTeLaat(p.einddatum));
       if (inp.dataset.k==="titel"){
         const head = inp.closest(".project").querySelector(".title");
         if (head) head.textContent = p.titel || (isStd ? "(naamloze standaard)" : "(zonder titel)");
@@ -18740,17 +18894,28 @@ ${isStd ? `
         headPill.className = "pill " + (pickCls(k, v) || (k === "prioriteit" ? "prio-midden" : "lopend"));
         if (k === "forumStatus"){ headPill.style.display = v === "geen" ? "none" : ""; headPill.title = STD_FORUM_TITEL[v] || ""; }
       }
-      if (k === "status") renderSidebar();
+      if (k === "status"){
+        const eind = body.querySelector('input[data-k="einddatum"]');
+        if (eind) eind.classList.toggle("te-laat", isTeLaat(p.einddatum));
+        renderSidebar();
+      }
     };
   });
 
   // Tags
   const tagsEl = body.querySelector('[data-role="tags"]');
   const tagQuickEl = body.querySelector('[data-role="tag-quick"]');
+  const addTagBtn = body.querySelector('[data-action="add-tag"]');
+  // Eerder gebruikte tags staan in een paneel dat pas opengaat met '+ Tag', zodat de kaart rustig blijft.
+  let tagPaneelOpen = false;
+  const andereTags = ()=>{
+    const heeft = new Set((p.tags||[]).map(t => (t||"").toLowerCase().trim()));
+    return allTagsWithUsage(tagPool).filter(t => !heeft.has((t.display||"").toLowerCase().trim()));
+  };
   function renderTags(){
     tagsEl.innerHTML = "";
     if (!(p.tags||[]).length){
-      tagsEl.innerHTML = `<span style="font-size:12px;color:var(--muted)">Nog geen tags. Klik hieronder een bestaande tag aan of maak een nieuwe.</span>`;
+      tagsEl.innerHTML = `<span class="pb-leeg">Nog geen tags.</span>`;
     }
     for (const t of (p.tags||[])){
       const span = document.createElement("span");
@@ -18764,14 +18929,22 @@ ${isStd ? `
       tagsEl.appendChild(span);
     }
     // Bestaande tags uit andere activiteiten: één klik om toe te voegen
-    const heeft = new Set((p.tags||[]).map(t => (t||"").toLowerCase().trim()));
-    const alle = allTagsWithUsage(tagPool).filter(t => !heeft.has((t.display||"").toLowerCase().trim()));
+    const alle = andereTags();
     const TOON = 14;
+    addTagBtn.textContent = tagPaneelOpen ? "Klaar" : "+ Tag";
+    addTagBtn.setAttribute("aria-expanded", String(tagPaneelOpen));
+    tagQuickEl.hidden = !tagPaneelOpen;
     tagQuickEl.innerHTML = "";
-    if (!alle.length) return;
+    if (!tagPaneelOpen) return;
+    const nieuwTag = document.createElement("button");
+    nieuwTag.type = "button";
+    nieuwTag.className = "tq-more tq-nieuw";
+    nieuwTag.textContent = "Nieuwe of andere tag…";
+    nieuwTag.onclick = ()=> openTagPicker(p, ()=>{ renderTags(); }, tagPool);
+    if (!alle.length){ tagQuickEl.appendChild(nieuwTag); return; }
     const lbl = document.createElement("span");
     lbl.className = "tq-lbl";
-    lbl.textContent = "Snel toevoegen:";
+    lbl.textContent = "Eerder gebruikt:";
     tagQuickEl.appendChild(lbl);
     const expanded = tagQuickEl.dataset.all === "1";
     // Grootte naar gebruik (tag-cloud): 4 niveaus, logaritmisch t.o.v. de meest gebruikte tag
@@ -18803,10 +18976,14 @@ ${isStd ? `
       more.onclick = ()=>{ tagQuickEl.dataset.all = expanded ? "" : "1"; renderTags(); };
       tagQuickEl.appendChild(more);
     }
+    tagQuickEl.appendChild(nieuwTag);
   }
   renderTags();
-  body.querySelector('[data-action="add-tag"]').onclick = ()=>{
-    openTagPicker(p, ()=>{ renderTags(); }, tagPool);
+  addTagBtn.onclick = ()=>{
+    // Nog geen andere tags om uit te kiezen: dan meteen het venster voor een nieuwe tag
+    if (!tagPaneelOpen && !andereTags().length){ openTagPicker(p, ()=>{ renderTags(); }, tagPool); return; }
+    tagPaneelOpen = !tagPaneelOpen;
+    renderTags();
   };
 
   // Standaarden: gekoppelde software en wet- en regelgeving
@@ -18816,7 +18993,7 @@ ${isStd ? `
       host.innerHTML = "";
       const namen = p[soort] || [];
       if (!namen.length){
-        host.innerHTML = `<span style="font-size:12px;color:var(--muted)">${soort === "software" ? "Nog geen software gekoppeld." : "Nog geen wet- of regelgeving gekoppeld."}</span>`;
+        host.innerHTML = `<span class="pb-leeg">${soort === "software" ? "Nog geen software gekoppeld." : "Nog geen wet- of regelgeving gekoppeld."}</span>`;
         return;
       }
       for (const n of namen){
@@ -18836,7 +19013,7 @@ ${isStd ? `
     const renderStdEisen = ()=>{
       const host = body.querySelector('[data-role="std-eisen"]');
       const lijst = getEisen().filter(x => x.standaardId === p.id).sort(eisSorteer);
-      body.querySelector('[data-role="std-eisen-n"]').textContent = lijst.length ? `(${lijst.length})` : "";
+      body.querySelector('[data-role="std-eisen-n"]').textContent = lijst.length ? String(lijst.length) : "";
       host.innerHTML = "";
       if (!lijst.length){
         host.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:2px 0">Nog geen eisen met deze standaard als bron.</div>`;
@@ -18874,7 +19051,7 @@ ${isStd ? `
     procsEl.innerHTML = "";
     const runs = getChecklistRuns().filter(r => r.projectId === p.id);
     if (!runs.length){
-      procsEl.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:2px 0">Nog geen processen gestart vanuit deze activiteit.</div>`;
+      procsEl.innerHTML = `<div class="pb-leeg">Nog geen processen.</div>`;
       return;
     }
     for (const run of runs){
@@ -18900,13 +19077,18 @@ ${isStd ? `
   const contactsEl = body.querySelector('[data-role="contacts"]');
   function renderContacts(){
     contactsEl.innerHTML = "";
+    const n = (p.contacten||[]).length;
+    body.querySelector('[data-role="contact-count"]').textContent = n ? String(n) : "";
     for (const c of (p.contacten||[])){
       const row = document.createElement("div");
       row.className = "contact";
       const pickerDiv = document.createElement("div");
+      pickerDiv.className = "contact-pick";
       row.appendChild(pickerDiv);
       const rolInp = document.createElement("input");
-      rolInp.placeholder = isStd ? "Rol of expertise, bijv. architect, leverancier" : "Rol in dit verband";
+      rolInp.className = "contact-rol";
+      rolInp.setAttribute("aria-label", isStd ? "Rol of expertise" : "Rol in dit verband");
+      rolInp.placeholder = isStd ? "Rol of expertise, bijv. architect" : "Rol in dit verband";
       rolInp.value = c.rol || "";
       rolInp.addEventListener("input", ()=>{
         c.rol = rolInp.value;
@@ -18916,8 +19098,9 @@ ${isStd ? `
       row.appendChild(rolInp);
       const delBtn = document.createElement("button");
       delBtn.className = "del";
-      delBtn.title = "Verwijder";
-      delBtn.textContent = "×";
+      delBtn.title = isStd ? "Weghalen bij deze standaard" : "Weghalen bij deze activiteit";
+      delBtn.setAttribute("aria-label", delBtn.title);
+      delBtn.innerHTML = faIcon("trash");
       delBtn.onclick = ()=>{
         p.contacten = p.contacten.filter(x=>x!==c);
         p.gewijzigd = new Date().toISOString();
@@ -18935,8 +19118,8 @@ ${isStd ? `
     }
     if (!(p.contacten||[]).length){
       const e = document.createElement("div");
-      e.style.cssText = "font-size:12px;color:var(--muted);padding:4px 2px";
-      e.textContent = isStd ? "Nog niemand gekoppeld. Voeg collega's of externe experts toe die deze standaard kennen." : "Nog geen contactpersonen.";
+      e.className = "pb-leeg";
+      e.textContent = isStd ? "Nog niemand. Voeg collega's of experts toe die deze standaard kennen." : "Nog geen contactpersonen.";
       contactsEl.appendChild(e);
     }
   }
@@ -18945,67 +19128,106 @@ ${isStd ? `
     p.contacten = p.contacten || [];
     p.contacten.push({ id: uid(), contactId: null, rol: "" });
     markDirty(); renderContacts();
+    const inps = contactsEl.querySelectorAll(".contact-pick input");
+    if (inps.length) inps[inps.length - 1].focus();
   };
 
-  // Links
+  // Links: standaard als nette, klikbare regel; met het potlood (of bij een nieuwe link) als invulvelden.
   const linksEl = body.querySelector('[data-role="links"]');
+  const linkInBewerking = new Set();
+  const linkWeergave = (url)=>{
+    try{ const u = new URL(url); return /^https?:$/.test(u.protocol) ? (u.host + u.pathname).replace(/\/$/, "") : url; }catch(_){ return url; }
+  };
+  // Adres zonder schema krijgt https://; mailto:, file: e.d. blijven zoals ze zijn (javascript: nooit)
+  const linkHref = (url)=> /^javascript:/i.test(url) ? "" : (/^[a-z][a-z0-9+.-]*:/i.test(url) ? url : "https://" + url);
   function renderLinks(){
     linksEl.innerHTML = "";
+    const n = (p.links||[]).length;
+    body.querySelector('[data-role="link-count"]').textContent = n ? String(n) : "";
     for (const l of (p.links||[])){
       const row = document.createElement("div");
-      row.className = "link-row";
-      row.innerHTML = `
-        <input placeholder="Label (bijv. 'Projectmap SP')" value="${escapeHTML(l.label||"")}" data-lf="label">
-        <input placeholder="https://… of SharePoint-URL" value="${escapeHTML(l.url||"")}" data-lf="url">
-        <button class="del" title="Verwijder">×</button>
-      `;
-      row.querySelectorAll("input").forEach(inp=>{
-        inp.addEventListener("input", ()=>{
-          l[inp.dataset.lf] = inp.value;
-          p.gewijzigd = new Date().toISOString();
-          markDirty();
-        });
-      });
-      row.querySelector(".del").onclick = ()=>{
+      const verwijder = ()=>{
         p.links = p.links.filter(x=>x!==l);
+        linkInBewerking.delete(l);
+        p.gewijzigd = new Date().toISOString();
         markDirty(); renderLinks();
       };
-      if (l.url){
-        const open = document.createElement("a");
-        open.href = l.url; open.target = "_blank"; open.rel = "noopener";
-        open.textContent = " ↗";
-        open.style.cssText = "margin-left:4px;color:var(--accent);text-decoration:none";
-        row.insertBefore(open, row.lastElementChild);
+      if (linkInBewerking.has(l)){
+        row.className = "link-row is-edit";
+        row.innerHTML = `
+          <input placeholder="Naam, bijv. Projectmap" value="${escapeHTML(l.label||"")}" data-lf="label" aria-label="Naam van de link">
+          <input placeholder="https://… of SharePoint-adres" value="${escapeHTML(l.url||"")}" data-lf="url" aria-label="Webadres">
+          <div class="link-edit-acts">
+            <button type="button" class="ghost-btn" data-act="klaar">Klaar</button>
+            <button type="button" class="pb-row-btn del" title="Verwijder link" aria-label="Verwijder link">${faIcon("trash")}</button>
+          </div>
+        `;
+        row.querySelectorAll("input").forEach(inp=>{
+          inp.addEventListener("input", ()=>{
+            l[inp.dataset.lf] = inp.value;
+            p.gewijzigd = new Date().toISOString();
+            markDirty();
+          });
+          inp.addEventListener("keydown", (e)=>{ if (e.key === "Enter"){ e.preventDefault(); row.querySelector('[data-act="klaar"]').click(); } });
+        });
+        row.querySelector('[data-act="klaar"]').onclick = ()=>{ linkInBewerking.delete(l); renderLinks(); };
+        row.querySelector(".del").onclick = verwijder;
+      } else {
+        row.className = "link-row is-view";
+        const url = (l.url||"").trim();
+        const href = url ? linkHref(url) : "";
+        row.innerHTML = `
+          <span class="link-ic">${faIcon("link")}</span>
+          <div class="link-txt">
+            ${href ? `<a href="${escapeHTML(href)}" target="_blank" rel="noopener" class="link-naam" title="${escapeHTML(url)}">${escapeHTML(l.label || linkWeergave(url))}</a>`
+                   : `<span class="link-naam is-leeg">${escapeHTML(l.label || "Naamloze link")}</span>`}
+            <span class="link-url">${href ? escapeHTML(l.label ? linkWeergave(url) : "") : "Nog geen webadres"}</span>
+          </div>
+          <button type="button" class="pb-row-btn" data-act="bewerk" title="Link bewerken" aria-label="Link bewerken">${faIcon("pen")}</button>
+          <button type="button" class="pb-row-btn del" title="Verwijder link" aria-label="Verwijder link">${faIcon("trash")}</button>
+        `;
+        if (!row.querySelector(".link-url").textContent) row.querySelector(".link-url").remove();
+        row.querySelector('[data-act="bewerk"]').onclick = ()=>{ linkInBewerking.add(l); renderLinks(); };
+        row.querySelector(".del").onclick = verwijder;
       }
       linksEl.appendChild(row);
     }
     if (!(p.links||[]).length){
       const e = document.createElement("div");
-      e.style.cssText = "font-size:12px;color:var(--muted);padding:4px 2px";
-      e.textContent = "Nog geen links toegevoegd.";
+      e.className = "pb-leeg";
+      e.textContent = "Nog geen links.";
       linksEl.appendChild(e);
     }
   }
   renderLinks();
   body.querySelector('[data-action="add-link"]').onclick = ()=>{
     p.links = p.links || [];
-    p.links.push({ label:"", url:"" });
+    const l = { label:"", url:"" };
+    p.links.push(l);
+    linkInBewerking.add(l);
     markDirty(); renderLinks();
+    const rows = linksEl.querySelectorAll(".link-row.is-edit");
+    rows[rows.length - 1]?.querySelector("input")?.focus();
   };
 
   // Logboek
   const logEl = body.querySelector('[data-role="log"]');
   let editingLogId = null;
+  // Lange logboeken blijven overzichtelijk: standaard alleen de nieuwste notities in beeld.
+  const LOG_ZICHTBAAR = 5;
+  let logAlles = false;
   function renderLog(){
     logEl.innerHTML = "";
-    const entries = (p.logboek||[]).slice().sort((a,b)=> b.ts.localeCompare(a.ts));
+    const alleEntries = (p.logboek||[]).slice().sort((a,b)=> b.ts.localeCompare(a.ts));
+    body.querySelector('[data-role="log-count"]').textContent = alleEntries.length ? String(alleEntries.length) : "";
+    const entries = (!logAlles && alleEntries.length > LOG_ZICHTBAAR) ? alleEntries.slice(0, LOG_ZICHTBAAR) : alleEntries;
     for (const entry of entries){
       const row = document.createElement("div");
       row.className = "log-entry";
       if (entry.id === editingLogId){
         row.innerHTML = `
-          <time>${new Date(entry.ts).toLocaleString("nl-NL")}</time>
-          <div class="log-edit" style="grid-column:2 / span 2">
+          <div class="log-meta"><time>${new Date(entry.ts).toLocaleString("nl-NL")}</time></div>
+          <div class="log-edit">
             <textarea data-role="editlog">${escapeHTML(entry.text)}</textarea>
             <div class="log-edit-actions">
               <button class="ghost-btn" data-act="save-log">Opslaan</button>
@@ -19031,12 +19253,14 @@ ${isStd ? `
         };
       } else {
         row.innerHTML = `
-          <time>${new Date(entry.ts).toLocaleString("nl-NL")}${entry.bewerkt ? ` <span class="edited" title="Bewerkt op ${new Date(entry.bewerkt).toLocaleString("nl-NL")}">(bewerkt)</span>` : ""}</time>
-          <div class="text md-content">${renderMarkdown(entry.text)}</div>
-          <div class="actions">
-            <button class="edit" title="Bewerken">✎</button>
-            <button class="del" title="Verwijder">×</button>
+          <div class="log-meta">
+            <time>${new Date(entry.ts).toLocaleString("nl-NL")}${entry.bewerkt ? ` <span class="edited" title="Bewerkt op ${new Date(entry.bewerkt).toLocaleString("nl-NL")}">(bewerkt)</span>` : ""}</time>
+            <div class="actions">
+              <button class="edit" title="Bewerken" aria-label="Notitie bewerken">${faIcon("pen")}</button>
+              <button class="del" title="Verwijder" aria-label="Notitie verwijderen">${faIcon("trash")}</button>
+            </div>
           </div>
+          <div class="text md-content">${renderMarkdown(entry.text)}</div>
         `;
         row.querySelector(".edit").onclick = ()=>{
           editingLogId = entry.id;
@@ -19056,9 +19280,20 @@ ${isStd ? `
         editTa.setSelectionRange(editTa.value.length, editTa.value.length);
       }
     }
-    if (!entries.length){
+    if (alleEntries.length > LOG_ZICHTBAAR){
+      const meer = document.createElement("button");
+      meer.type = "button";
+      meer.className = "log-more";
+      const verborgen = alleEntries.length - entries.length;
+      meer.textContent = verborgen > 0
+        ? `Toon ${verborgen} oudere notitie${verborgen === 1 ? "" : "s"}`
+        : `Toon alleen de nieuwste ${LOG_ZICHTBAAR}`;
+      meer.onclick = ()=>{ logAlles = !logAlles; renderLog(); };
+      logEl.appendChild(meer);
+    }
+    if (!alleEntries.length){
       const e = document.createElement("div");
-      e.style.cssText = "font-size:12px;color:var(--muted);padding:4px 2px";
+      e.className = "pb-leeg";
       e.textContent = "Nog geen notities.";
       logEl.appendChild(e);
     }
@@ -19248,9 +19483,10 @@ ${isStd ? `
       const kanPdf = isPdfBijlage(at) && folderHandle;
       const isWord = isWordBijlage(at);
       const officeNaam = officeApp(at);
-      const kanNaarMd = isWord && !heeftMd && folderHandle;   // nog geen .md: eerst omzetten
+      const kanNaarMd = (isWord || isPdfBijlage(at)) && !heeftMd && folderHandle;   // nog geen .md: eerst omzetten
+      const opentMd = heeftMd && isWord;   // Word kan de browser niet tonen: de naam opent dan de .md; een PDF opent gewoon zelf
       const kanBewerken = isMdBijlage(at) && folderHandle;
-      const naamTitel = heeftMd ? "Opent het Markdown-bestand in Markdown Studio" : (kanBewerken ? "Opent in Markdown Studio" : "");
+      const naamTitel = opentMd ? "Opent het Markdown-bestand in Markdown Studio" : (kanBewerken ? "Opent in Markdown Studio" : "");
       const officeTitel = officeNaam ? (state.wordOnlineBasis ? `Het bestand openen in ${officeNaam} Online` : `Het bestand openen op je computer in ${officeNaam}`) : "";
       const knoppen = [
         kanPdf ? `<button class="pdfbtn" data-act="pdf" title="Openen in de PDF-tool om te ondertekenen, in te vullen of samen te voegen. Het resultaat komt terug als nieuwe bijlage.">Openen in PDF-tool</button>` : "",
@@ -19270,14 +19506,14 @@ ${isStd ? `
       if (knop("pdf")) knop("pdf").onclick = ()=> openInPdfTool({ afdNaam, p, filenames: [at.filename], onDone: renderAttachments });
       if (knop("naarmd")) knop("naarmd").onclick = ()=> openInMarkdownStudio({
         afdNaam, p, filenames: [at.filename],
-        // een net teruggezet .md hoort bij een mogelijk ingeklapt Word-document: klap de lijst dan open
+        // een net teruggezet .md hoort bij een mogelijk ingeklapt Word-document of PDF: klap de lijst dan open
         onDone: (meta)=>{ if (meta && meta.bron) attAlles = true; renderAttachments(); },
       });
       if (knop("word")) knop("word").onclick = ()=> openInOffice(at);
       if (knop("bewerk")) knop("bewerk").onclick = ()=> openMdBewerk(at);
       // Een Word-document met een .md erbij opent zijn .md; los .md-bestanden openen in Markdown Studio.
       row.querySelector(".name").onclick = ()=>{
-        if (heeftMd) openMdBewerk(kinderen[kinderen.length - 1]);
+        if (opentMd) openMdBewerk(kinderen[kinderen.length - 1]);
         else if (kanBewerken) openMdBewerk(at);
         else openBijlage(at);
       };
@@ -19328,8 +19564,9 @@ ${isStd ? `
     refreshAttsBtn.disabled = true;
     const { toegevoegd, verwijderd } = await syncAttachmentsFromDisk();
     refreshAttsBtn.disabled = false;
+    const icoon = refreshAttsBtn.innerHTML;
     refreshAttsBtn.textContent = syncKnopTekst(toegevoegd, verwijderd);
-    setTimeout(()=>{ if (refreshAttsBtn.isConnected) refreshAttsBtn.textContent = "🔄 Vernieuwen"; }, 1800);
+    setTimeout(()=>{ if (refreshAttsBtn.isConnected) refreshAttsBtn.innerHTML = icoon; }, 1800);
   };
 
   async function handleFiles(fileList){
@@ -19375,11 +19612,32 @@ ${isStd ? `
 
   // Financiën: begrotingsregels die aan deze activiteit gekoppeld zijn
   {
+    // Compact in het zijpaneel: totalen en per regel het begrote bedrag. Klik op een regel voor alle details.
     const begrEl = body.querySelector('[data-role="begr"]');
     const lijst = begrRegelsVoorActiviteiten([p.id]);
-    begrEl.innerHTML = lijst.length ? begrRegelsTabelHTML(lijst, false)
-      : `<div class="cat-empty" style="padding:4px 0">Nog geen begrotingsregels gekoppeld aan deze activiteit.</div>`;
-    begrRegelsTabelKoppelen(begrEl);
+    if (lijst.length){
+      const b = begrSom(lijst, x => x.r.begroot), u = begrSom(lijst, x => x.r.uitgegeven);
+      const meerProg = getBegrProgrammas().length > 1;
+      begrEl.innerHTML = `
+        <div class="pb-begr-tot">
+          <div><span>Begroot</span><b>${begrEuro(b)}</b></div>
+          <div><span>Uitgegeven</span><b>${begrEuro(u)}</b></div>
+          <div><span>Restant</span><b class="${b - u < 0 ? "is-neg" : ""}">${begrEuro(b - u)}</b></div>
+        </div>
+        ${lijst.map(({ prog, r }) => {
+          const rest = (Number(r.begroot) || 0) - (Number(r.uitgegeven) || 0);
+          return `<button type="button" class="pb-begr-rij" data-begr-regel="${escapeHTML(r.id)}" data-begr-prog="${escapeHTML(prog.id)}" title="Klik om de begrotingsregel te openen${meerProg ? ` (${escapeHTML(prog.naam)})` : ""}">
+            <span class="pb-begr-naam"><span class="pb-begr-jaar">${r.jaar}</span>${escapeHTML(r.projectnaam || r.tag || "(naamloos)")}</span>
+            <span class="pb-begr-bedrag${rest < 0 ? " is-neg" : ""}" title="Restant">${begrEuro(rest)}</span>
+          </button>`;
+        }).join("")}`;
+      begrEl.querySelectorAll("[data-begr-regel]").forEach(knop => knop.onclick = ()=>{
+        const prog = getBegrProgrammas().find(x => x.id === knop.dataset.begrProg);
+        if (prog){ ensureBegrProgramma(prog); begrProgId = prog.id; openBegrRegelEditor(prog, knop.dataset.begrRegel); }
+      });
+    } else {
+      begrEl.innerHTML = `<div class="pb-leeg">Nog geen begrotingsregels.</div>`;
+    }
     body.querySelector('[data-action="add-begr"]').onclick = ()=>{
       const eerder = begrRegelsVoorActiviteiten([p.id])[0];
       const prog = eerder ? ensureBegrProgramma(eerder.prog) : actieveBegrProgramma();
@@ -19657,10 +19915,10 @@ async function uniqueFileNameInDir(dir, desiredName){
   return candidate;
 }
 /* ---- Koppeling met de PDF-tool en Markdown Studio ----
-   De PDF-tool (samenvoegen, invullen, ondertekenen) en Markdown Studio (Word naar Markdown) staan als
+   De PDF-tool (samenvoegen, invullen, ondertekenen) en Markdown Studio (Word en PDF naar Markdown) staan als
    losse tools naast deze tool op hetzelfde websiteadres, in de mappen pdf-tool/ en markdown-studio/.
-   Deze tool opent de gekozen tool in een nieuw tabblad en stuurt het bestand (de PDF's of het
-   Word-document) mee; met Terugzetten komt het resultaat terug als nieuwe bijlage. Berichten gaan
+   Deze tool opent de gekozen tool in een nieuw tabblad en stuurt het bestand (de PDF's, het
+   Word-document of de PDF die naar Markdown moet) mee; met Terugzetten komt het resultaat terug als nieuwe bijlage. Berichten gaan
    alleen tussen vensters op precies hetzelfde websiteadres; al het andere wordt genegeerd.
    Bestanden gaan nergens anders heen: alles blijft in de browser. */
 const BIJLAGE_TOOLS = {
@@ -19797,7 +20055,7 @@ window.addEventListener("message", async (ev)=>{
       const act = pdfToolActiviteit(s);
       const file = new File([d.bytes], naam, { type: cfg.mime });
       const meta = await writeAttachmentFile(s.afdNaam, ensureActivityFolderName(act), file);
-      if (s.tool === "md" && s.bron) meta.bron = s.bron;   // bron? = bestandsnaam van het Word-document waaruit dit .md komt
+      if (s.tool === "md" && s.bron) meta.bron = s.bron;   // bron? = bestandsnaam van het Word-document of de PDF waaruit dit .md komt
       act.attachments = act.attachments || [];
       act.attachments.push(meta);
       act.gewijzigd = new Date().toISOString();
