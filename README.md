@@ -45,8 +45,8 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Elke stap kan een werkinstructie, een uitvoerder uit je contacten, een fase en een deadline hebben.
   - Een bestaande werkinstructie uit Word of Markdown zet je met één import om in een sjabloon.
 - **Congressen, opleidingen en landelijke overleggen.** Per congres, opleiding of overleg houd je activiteiten, acties en verslagen bij.
-- **Meldingen.** Het belletje waarschuwt voor acties die te laat zijn, aflopende contracten en komende bijeenkomsten. Desgewenst krijg je ook een systeemmelding.
-- **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, standaarden, eisen en meer.
+- **Meldingen.** Het belletje waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
+- **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen en meer.
 
 ![Een afdeling met een opengeklapte activiteit: links de omschrijving en acties, rechts een zijpaneel met status, prioriteit, data, tags en contactpersonen](screenshots/afdeling.png)
 
@@ -111,6 +111,9 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Filters tonen bijvoorbeeld applicaties zonder Middel-ID, zonder beheerder of met een hoge BIV.
   - Je kunt importeren uit een Topdesk-export (Excel), dubbele applicaties opsporen en samenvoegen, en een deelbaar applicatie-overzicht maken.
 - **Processen en wet- en regelgeving.** Je ziet welke processen en wetten bij meerdere afdelingen terugkomen.
+- **Beleid.** Leg je beleidsstukken vast, zoals het informatiebeveiligingsbeleid of het privacybeleid. Per stuk bewaar je een korte uitleg, de documenten, links (bijvoorbeeld naar de openbare versie), tags en wie er meer van weet.
+  - Je noteert de status, de versie, de eigenaar en wanneer en door wie het beleid is vastgesteld.
+  - Vul je een herzieningsdatum in, dan krijg je op tijd een seintje op het dashboard en bij de meldingen.
 - **Standaarden.** Leg vast met welke open standaarden je werkt (zoals ZGW API's, NEN 2082, StUF en DigiD). Je ziet de status bij de gemeente en of de standaard volgens Forum Standaardisatie verplicht of aanbevolen is. Op de kaart van een standaard zie je ook welke eisen (PvE) eruit komen.
 - **Eisen (PvE).** Leg standaardeisen voor een Programma van Eisen vast, elke eis apart. Per eis noteer je de eistekst, een toelichting, het soort, de categorie en de prioriteit (MoSCoW). Koppel elke eis aan één standaard uit je lijst met standaarden, zodat duidelijk is waar de eis vandaan komt. Ook koppelen aan software en activiteiten kan.
   - Vink eisen aan en exporteer ze naar Excel, Word of CSV als startpunt voor een PvE. De eisnummers worden bij het exporteren automatisch toegekend.
