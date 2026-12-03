@@ -2106,8 +2106,14 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.54.0";
+const APP_VERSION = "4.54.1";
 const CHANGELOG = [
+  { version: "4.54.1", datum: "2026-12-03", items: [
+    "Hernoem je een overleg, congres of afdeling, dan verhuizen de bestanden van de activiteiten nu mee naar de map met de nieuwe naam. Voorheen bleven ze in de oude map staan en kon de tool ze niet meer openen.",
+    "Verplaats je een activiteit naar een andere afdeling, een ander congres of overleg, dan verhuizen de bestanden ook mee.",
+    "Staan de bestanden van een activiteit nog in een map met een oude naam, dan zet de tool ze vanzelf terug op de goede plek zodra je de activiteit openklapt.",
+    "Hernoem map bij een activiteit is veilig als alleen een hoofdletter in de titel verandert. Eerder konden de bestanden daarbij verdwijnen.",
+  ]},
   { version: "4.54.0", datum: "2026-12-03", items: [
     "Bij beleid vul je nu ook het zaaknummer in: het nummer waaronder het stuk in het zaaksysteem staat.",
     "Je kunt op het zaaknummer zoeken, in het Beleid-scherm en in de zoekbalk bovenin.",
@@ -8626,6 +8632,21 @@ function renderCongressenView(main, soort){
     }
     refreshActs();
 
+    // Naam gewijzigd: de bijlagenmappen van de activiteiten verhuizen mee naar de nieuwe naam
+    const naamInp = card.querySelector('[data-ck="naam"]');
+    if (naamInp){
+      let naamVoor = c.naam;
+      naamInp.addEventListener("focus", ()=>{ naamVoor = c.naam; });
+      naamInp.addEventListener("change", async ()=>{
+        const oud = naamVoor;
+        naamVoor = c.naam;
+        if (!folderHandle || !oud || sanitizePath(oud) === sanitizePath(c.naam)) return;
+        const r = await verplaatsBijlagenGroep(oud, c.naam, c.projects);
+        if (r.fout) alert(`Niet alle bestanden konden mee naar de map "${sanitizePath(c.naam)}". Ze staan nog in Bijlagen/${sanitizePath(oud)}/.\n\nKlap de activiteit open om het opnieuw te proberen.`);
+        if (r.n || r.fout) refreshActs();
+      });
+    }
+
     // Nieuwe activiteit toevoegen
     card.querySelector("[data-add-act]").onclick = ()=>{
       const p = newProject();
@@ -8818,7 +8839,7 @@ function openMoveActivityModal(bronLabel, p, srcArr){
   backdrop.querySelector("#moveCancelBtn").onclick = ()=> backdrop.remove();
   backdrop.onclick = (e)=>{ if (e.target===backdrop) backdrop.remove(); };
 
-  backdrop.querySelector("#moveConfirmBtn").onclick = ()=>{
+  backdrop.querySelector("#moveConfirmBtn").onclick = async ()=>{
     const val = sel.value;
     if (!val){ alert("Kies eerst een bestemming."); return; }
     const [destType, destId] = val.split("|");
@@ -8844,6 +8865,17 @@ function openMoveActivityModal(bronLabel, p, srcArr){
 
     // Voeg toe aan bestemming
     destArr.push(p);
+
+    // De bijlagenmap verhuist mee naar de map van de nieuwe afdeling of het nieuwe congres/overleg
+    const doelGroep = destType === "afdeling" ? destId : (getCongressen().find(c => c.id === destId)?.naam || "");
+    if (folderHandle && doelGroep && ((p.attachments||[]).length || p.folderName)){
+      const knop = backdrop.querySelector("#moveConfirmBtn");
+      knop.disabled = true; knop.textContent = "Verplaatsen…";
+      try{
+        if (await verplaatsActiviteitMap(bronLabel, doelGroep, activityFolderName(p)) < 0)
+          alert("Niet alle bestanden konden mee naar de nieuwe plek. Klap de activiteit daar open om het opnieuw te proberen.");
+      }catch(e){ console.warn("Bijlagenmap verhuizen mislukt:", e); }
+    }
 
     // Navigeer naar bestemming
     if (destType === "afdeling"){
@@ -14542,9 +14574,14 @@ function renderOrgBeheerView(main){
           if (!nieuw || !nieuw.trim() || nieuw.trim() === a.naam) return;
           const n = nieuw.trim();
           if (alleAfdelingsNamen().has(n)){ alert("Er bestaat al een afdeling met deze naam."); return; }
-          renameAfdelingOveral(a.naam, n);
+          const oudeNaam = a.naam;
+          renameAfdelingOveral(oudeNaam, n);
           a.naam = n;
           markDirty(); refresh(); renderSidebar();
+          // De bijlagenmappen van de activiteiten verhuizen mee naar de nieuwe naam
+          if (folderHandle) verplaatsBijlagenGroep(oudeNaam, n, state.afdelingen[n]?.projects).then(r => {
+            if (r.fout) alert(`Niet alle bestanden konden mee naar de map "${sanitizePath(n)}". Ze staan nog in Bijlagen/${sanitizePath(oudeNaam)}/.\n\nKlap de activiteit open om het opnieuw te proberen.`);
+          }).catch(e => console.warn(e));
         };
         row.querySelector('[data-act="afd-del"]').onclick = ()=>{
           const msg = nProj
@@ -15559,7 +15596,7 @@ const HELP_SECTIES = [
   "icon": "activiteiten",
   "views": [],
   "nav": "",
-  "tekst": "Een activiteit is alles waar je mee bezig bent bij een afdeling, een congres of het College B&W: een project, een vraag, een traject. Een activiteit maak je aan met **+ Nieuwe activiteit** op het tabblad Activiteiten van een afdeling. Klik op een activiteitskaart om hem open of dicht te klappen.\n\n# Opbouw van de kaart\nEen opengeklapte activiteit bestaat uit twee delen:\n- **Links** staat waar je mee werkt: de titel, de omschrijving, de acties en het logboek.\n- **Rechts** staat een zijpaneel met de eigenschappen (status, prioriteit, startdatum en deadline) en alles wat je aan de activiteit koppelt: tags, contactpersonen, links, bestanden, processen en financiën. Onderaan zie je wanneer de activiteit is aangemaakt en voor het laatst is gewijzigd.\n- Op een smal scherm staan de eigenschappen bovenaan en de rest onder het logboek.\n\n# Basisgegevens\n- **Titel**: klik op de titel bovenaan om hem aan te passen.\n- **Omschrijving**: vrije tekst. Het veld groeit mee met je tekst.\n- **Status**: één klik op *lopend*, *on hold*, *afgerond* of *gearchiveerd*.\n- **Prioriteit**: *hoog*, *midden* of *laag*.\n- **Startdatum en deadline**: een verlopen deadline staat in rood, zolang de activiteit niet is afgerond of gearchiveerd.\n- **Tags**: klik op **+ Tag**. Dan verschijnen je eerder gebruikte tags, de meest gebruikte eerst en groter. Eén klik voegt een tag toe; met **Klaar** sluit je de lijst. Een nieuwe tag maak je via **Nieuwe of andere tag…**.\n\n# Acties\nConcrete to-do's bij de activiteit, met een optionele deadline. Afgevinkte acties verhuizen naar een ingeklapt archief op de kaart. Alle acties samen zie je in het scherm **Acties**.\n\n# Contactpersonen\n- Koppel mensen uit je contactenregister. Typ een naam en kies een suggestie.\n- Je vindt hier ook managers, collegeleden en control-personen die nog niet in Contacten staan; die worden dan automatisch toegevoegd.\n- De **rol** stel je per activiteit in, omdat iemands rol per verband kan verschillen. Naam, e-mail en telefoon komen uit het centrale contact.\n- Met het prullenbakje haal je iemand weg bij deze activiteit; het contact zelf blijft bestaan. Met × in de contactregel koppel je het contact los, zodat je een ander kunt kiezen.\n\n# Links\nHandige webadressen bij de activiteit, zoals een SharePoint-map, een Topdesk-melding of een document.\n- Een link staat als klikbare regel, met de naam en daaronder het adres.\n- Met het potlood pas je de naam of het adres aan; **Klaar** of Enter sluit het bewerken. Met het prullenbakje verwijder je de link.\n- Typ je een adres zonder *https://*, dan vult de app dat zelf aan.\n\n# Logboek\nJe verslag van wat er is gebeurd: notities, mails en gesprekken. Zie **Logboek, opmaak en Snel vastleggen**.\n- Het logboek toont de vijf nieuwste notities. Met **Toon oudere notities** zie je de rest.\n- Bewerken (potlood) en verwijderen (prullenbakje) verschijnen als je met de muis over een notitie beweegt.\n- De uitleg over opmaak en plakken staat ingeklapt onder **Opmaak en plakken**.\n\n# Bijlagen\n- Sleep bestanden naar het vak, of klik om te bladeren. Ze worden opgeslagen in een eigen submap van je gekoppelde map; klik op een bijlage om hem te openen.\n- Bestanden die je zelf buiten de app in die map zet, worden automatisch herkend als je de activiteit opent. Bestanden die je uit die map hebt verwijderd (of verplaatst of hernoemd), verdwijnen dan ook uit de lijst. Met **Vernieuwen** (de twee pijltjes naast *Bestanden*) laat je de map op elk moment opnieuw uitlezen; de knop meldt kort hoeveel bestanden er zijn toegevoegd en verwijderd. Het mapje ernaast is **Open map**.\n- Een bestand met dezelfde naam als een bestaande bijlage krijgt automatisch een unieke naam, bijvoorbeeld *rapport (2).pdf*.\n\n# PDF's ondertekenen, invullen en samenvoegen\n- Achter elke PDF-bijlage staat de knop **Openen in PDF-tool**. Die opent de PDF in de PDF-tool, in een nieuw tabblad. Daar kun je ondertekenen, tekst toevoegen, formulieren invullen, pagina's draaien of verwijderen en andere PDF's toevoegen.\n- Heeft een activiteit twee of meer PDF's, dan opent **PDF's samenvoegen** ze allemaal tegelijk.\n- Klaar? Klik in de PDF-tool op **Terugzetten**. Het resultaat komt als **nieuwe bijlage** bij de activiteit. Het origineel blijft ongewijzigd.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en de PDF-tool op hetzelfde websiteadres staat, in de map *pdf-tool*.\n\n# Word of PDF omzetten naar Markdown\n- Achter elke Word-bijlage (.docx) en elke PDF staat de knop **Naar Markdown**. Die opent het document in Markdown Studio, in een nieuw tabblad. Daar wordt het omgezet naar Markdown, handig om het aan een AI-chat te geven. Oude .doc-bestanden sla je eerst in Word op als .docx.\n- Bij een PDF haalt Markdown Studio de tekst eruit. Is de PDF toegankelijk gemaakt (bijvoorbeeld in Word opgeslagen met toegankelijkheidslabels), dan komen koppen, lijsten en tabellen precies mee. Anders leidt Markdown Studio ze af uit de opmaak; kijk ze dan even na. Een gescande PDF zonder echte tekst kan niet worden omgezet.\n- Klaar? Klik in Markdown Studio op **Terugzetten**. Het .md-bestand komt als **nieuwe bijlage** bij de activiteit, als klein regeltje onder het Word-document of de PDF. Het origineel blijft ongewijzigd.\n- Is er een .md van een Word-document gemaakt, dan opent een klik op de naam van het Word-document voortaan dat **.md-bestand** in Markdown Studio. Een PDF opent bij een klik gewoon zelf; de .md eronder open je met **Openen in Markdown Studio**. Pas het aan en klik op **Opslaan en terug**: de wijzigingen gaan naar hetzelfde .md-bestand, er komt geen kopie bij. Is het bestand intussen op een andere plek gewijzigd, bijvoorbeeld door OneDrive, dan overschrijft de tool niets en krijg je een melding. Daarna sluit Markdown Studio zichzelf en kom je terug in deze tool.\n- Het Word-document zelf open je altijd met de knop **Openen in Word**, ook als er nog geen .md van is gemaakt.\n- Excel- en PowerPoint-bijlagen hebben op dezelfde manier de knop **Openen in Excel** of **Openen in PowerPoint**. Heb je bij Instellingen het **SharePoint-adres** van de gekoppelde map ingevuld, dan opent het in Word Online; anders op je computer.\n- Elk .md-bestand bij een activiteit heeft de knop **Openen in Markdown Studio**.\n- Heb je het **SharePoint-adres** ingevuld, dan opent **Open map** direct de bijlagen-map van de activiteit in SharePoint. Zonder adres toont de knop het pad naar de map.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en Markdown Studio op hetzelfde websiteadres staat, in de map *markdown-studio*.\n\n# Bijlagen overzichtelijk houden\nHeeft een activiteit meer dan drie bijlagen, dan zie je standaard alleen de laatste drie. Met **Toon oudere bijlagen** klap je de rest open, met **Toon alleen de laatste 3** klap je de lijst weer in.\n\n# Processen\nStart vanuit de activiteit een proces met werkinstructies, bijvoorbeeld *Aanschaf nieuwe software*. Het onderwerp wordt de titel van de activiteit. Gekoppelde processen staan op de kaart met hun voortgang; klik erop om het stappenplan te openen. Rond je het proces af, dan komt er automatisch een samenvatting in het logboek. Zie **Weekstart & processen**.\n\n# Verplaatsen, verwijderen en volgorde\n- **↔** verplaatst de activiteit naar een andere afdeling of een congres.\n- **×** verwijdert de activiteit.\n- Bij een dichtgeklapte activiteit verschijnen deze knoppen als je met de muis over de kop beweegt.\n- Activiteiten staan in een vaste logische volgorde: eerst op status (lopend, on hold, afgerond, gearchiveerd), dan op prioriteit, dan op de eerstvolgende deadline en tot slot op titel.\n- Je kunt slepen om de volgorde aan te passen, binnen dezelfde status en prioriteit. **Standaardvolgorde** zet die handmatige volgorde weer terug.\n- Met de knoppen **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke activiteiten je ziet. Afgeronde en gearchiveerde activiteiten zijn standaard verborgen.\n\n# Financiën\nIn het zijpaneel van een activiteit staat het blok **Financiën**: de totalen begroot, uitgegeven en restant van de gekoppelde begrotingsregels, en daaronder per regel het jaar, de naam en het restant. Klik op een regel om alle details te zien en hem te bewerken. Met **+ Regel** maak je direct een regel aan voor deze activiteit. Heb je meer programma's, dan kies je in het venster bij welk programma (welke begroting) de regel hoort; standaard staat het programma klaar waar de activiteit al regels in heeft. Zie **Begroting**."
+  "tekst": "Een activiteit is alles waar je mee bezig bent bij een afdeling, een congres of het College B&W: een project, een vraag, een traject. Een activiteit maak je aan met **+ Nieuwe activiteit** op het tabblad Activiteiten van een afdeling. Klik op een activiteitskaart om hem open of dicht te klappen.\n\n# Opbouw van de kaart\nEen opengeklapte activiteit bestaat uit twee delen:\n- **Links** staat waar je mee werkt: de titel, de omschrijving, de acties en het logboek.\n- **Rechts** staat een zijpaneel met de eigenschappen (status, prioriteit, startdatum en deadline) en alles wat je aan de activiteit koppelt: tags, contactpersonen, links, bestanden, processen en financiën. Onderaan zie je wanneer de activiteit is aangemaakt en voor het laatst is gewijzigd.\n- Op een smal scherm staan de eigenschappen bovenaan en de rest onder het logboek.\n\n# Basisgegevens\n- **Titel**: klik op de titel bovenaan om hem aan te passen.\n- **Omschrijving**: vrije tekst. Het veld groeit mee met je tekst.\n- **Status**: één klik op *lopend*, *on hold*, *afgerond* of *gearchiveerd*.\n- **Prioriteit**: *hoog*, *midden* of *laag*.\n- **Startdatum en deadline**: een verlopen deadline staat in rood, zolang de activiteit niet is afgerond of gearchiveerd.\n- **Tags**: klik op **+ Tag**. Dan verschijnen je eerder gebruikte tags, de meest gebruikte eerst en groter. Eén klik voegt een tag toe; met **Klaar** sluit je de lijst. Een nieuwe tag maak je via **Nieuwe of andere tag…**.\n\n# Acties\nConcrete to-do's bij de activiteit, met een optionele deadline. Afgevinkte acties verhuizen naar een ingeklapt archief op de kaart. Alle acties samen zie je in het scherm **Acties**.\n\n# Contactpersonen\n- Koppel mensen uit je contactenregister. Typ een naam en kies een suggestie.\n- Je vindt hier ook managers, collegeleden en control-personen die nog niet in Contacten staan; die worden dan automatisch toegevoegd.\n- De **rol** stel je per activiteit in, omdat iemands rol per verband kan verschillen. Naam, e-mail en telefoon komen uit het centrale contact.\n- Met het prullenbakje haal je iemand weg bij deze activiteit; het contact zelf blijft bestaan. Met × in de contactregel koppel je het contact los, zodat je een ander kunt kiezen.\n\n# Links\nHandige webadressen bij de activiteit, zoals een SharePoint-map, een Topdesk-melding of een document.\n- Een link staat als klikbare regel, met de naam en daaronder het adres.\n- Met het potlood pas je de naam of het adres aan; **Klaar** of Enter sluit het bewerken. Met het prullenbakje verwijder je de link.\n- Typ je een adres zonder *https://*, dan vult de app dat zelf aan.\n\n# Logboek\nJe verslag van wat er is gebeurd: notities, mails en gesprekken. Zie **Logboek, opmaak en Snel vastleggen**.\n- Het logboek toont de vijf nieuwste notities. Met **Toon oudere notities** zie je de rest.\n- Bewerken (potlood) en verwijderen (prullenbakje) verschijnen als je met de muis over een notitie beweegt.\n- De uitleg over opmaak en plakken staat ingeklapt onder **Opmaak en plakken**.\n\n# Bijlagen\n- Sleep bestanden naar het vak, of klik om te bladeren. Ze worden opgeslagen in een eigen submap van je gekoppelde map; klik op een bijlage om hem te openen.\n- Bestanden die je zelf buiten de app in die map zet, worden automatisch herkend als je de activiteit opent. Bestanden die je uit die map hebt verwijderd (of verplaatst of hernoemd), verdwijnen dan ook uit de lijst. Met **Vernieuwen** (de twee pijltjes naast *Bestanden*) laat je de map op elk moment opnieuw uitlezen; de knop meldt kort hoeveel bestanden er zijn toegevoegd en verwijderd. Het mapje ernaast is **Open map**.\n- Krijgt de afdeling, het congres of het overleg een andere naam, of verplaats je de activiteit, dan verhuist de map met bestanden mee. Staat een map toch nog onder een oude naam, dan zet de app hem terug zodra je de activiteit openklapt.\n- Een bestand met dezelfde naam als een bestaande bijlage krijgt automatisch een unieke naam, bijvoorbeeld *rapport (2).pdf*.\n\n# PDF's ondertekenen, invullen en samenvoegen\n- Achter elke PDF-bijlage staat de knop **Openen in PDF-tool**. Die opent de PDF in de PDF-tool, in een nieuw tabblad. Daar kun je ondertekenen, tekst toevoegen, formulieren invullen, pagina's draaien of verwijderen en andere PDF's toevoegen.\n- Heeft een activiteit twee of meer PDF's, dan opent **PDF's samenvoegen** ze allemaal tegelijk.\n- Klaar? Klik in de PDF-tool op **Terugzetten**. Het resultaat komt als **nieuwe bijlage** bij de activiteit. Het origineel blijft ongewijzigd.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en de PDF-tool op hetzelfde websiteadres staat, in de map *pdf-tool*.\n\n# Word of PDF omzetten naar Markdown\n- Achter elke Word-bijlage (.docx) en elke PDF staat de knop **Naar Markdown**. Die opent het document in Markdown Studio, in een nieuw tabblad. Daar wordt het omgezet naar Markdown, handig om het aan een AI-chat te geven. Oude .doc-bestanden sla je eerst in Word op als .docx.\n- Bij een PDF haalt Markdown Studio de tekst eruit. Is de PDF toegankelijk gemaakt (bijvoorbeeld in Word opgeslagen met toegankelijkheidslabels), dan komen koppen, lijsten en tabellen precies mee. Anders leidt Markdown Studio ze af uit de opmaak; kijk ze dan even na. Een gescande PDF zonder echte tekst kan niet worden omgezet.\n- Klaar? Klik in Markdown Studio op **Terugzetten**. Het .md-bestand komt als **nieuwe bijlage** bij de activiteit, als klein regeltje onder het Word-document of de PDF. Het origineel blijft ongewijzigd.\n- Is er een .md van een Word-document gemaakt, dan opent een klik op de naam van het Word-document voortaan dat **.md-bestand** in Markdown Studio. Een PDF opent bij een klik gewoon zelf; de .md eronder open je met **Openen in Markdown Studio**. Pas het aan en klik op **Opslaan en terug**: de wijzigingen gaan naar hetzelfde .md-bestand, er komt geen kopie bij. Is het bestand intussen op een andere plek gewijzigd, bijvoorbeeld door OneDrive, dan overschrijft de tool niets en krijg je een melding. Daarna sluit Markdown Studio zichzelf en kom je terug in deze tool.\n- Het Word-document zelf open je altijd met de knop **Openen in Word**, ook als er nog geen .md van is gemaakt.\n- Excel- en PowerPoint-bijlagen hebben op dezelfde manier de knop **Openen in Excel** of **Openen in PowerPoint**. Heb je bij Instellingen het **SharePoint-adres** van de gekoppelde map ingevuld, dan opent het in Word Online; anders op je computer.\n- Elk .md-bestand bij een activiteit heeft de knop **Openen in Markdown Studio**.\n- Heb je het **SharePoint-adres** ingevuld, dan opent **Open map** direct de bijlagen-map van de activiteit in SharePoint. Zonder adres toont de knop het pad naar de map.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en Markdown Studio op hetzelfde websiteadres staat, in de map *markdown-studio*.\n\n# Bijlagen overzichtelijk houden\nHeeft een activiteit meer dan drie bijlagen, dan zie je standaard alleen de laatste drie. Met **Toon oudere bijlagen** klap je de rest open, met **Toon alleen de laatste 3** klap je de lijst weer in.\n\n# Processen\nStart vanuit de activiteit een proces met werkinstructies, bijvoorbeeld *Aanschaf nieuwe software*. Het onderwerp wordt de titel van de activiteit. Gekoppelde processen staan op de kaart met hun voortgang; klik erop om het stappenplan te openen. Rond je het proces af, dan komt er automatisch een samenvatting in het logboek. Zie **Weekstart & processen**.\n\n# Verplaatsen, verwijderen en volgorde\n- **↔** verplaatst de activiteit naar een andere afdeling of een congres. De bestanden verhuizen mee.\n- **×** verwijdert de activiteit.\n- Bij een dichtgeklapte activiteit verschijnen deze knoppen als je met de muis over de kop beweegt.\n- Activiteiten staan in een vaste logische volgorde: eerst op status (lopend, on hold, afgerond, gearchiveerd), dan op prioriteit, dan op de eerstvolgende deadline en tot slot op titel.\n- Je kunt slepen om de volgorde aan te passen, binnen dezelfde status en prioriteit. **Standaardvolgorde** zet die handmatige volgorde weer terug.\n- Met de knoppen **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke activiteiten je ziet. Afgeronde en gearchiveerde activiteiten zijn standaard verborgen.\n\n# Financiën\nIn het zijpaneel van een activiteit staat het blok **Financiën**: de totalen begroot, uitgegeven en restant van de gekoppelde begrotingsregels, en daaronder per regel het jaar, de naam en het restant. Klik op een regel om alle details te zien en hem te bewerken. Met **+ Regel** maak je direct een regel aan voor deze activiteit. Heb je meer programma's, dan kies je in het venster bij welk programma (welke begroting) de regel hoort; standaard staat het programma klaar waar de activiteit al regels in heeft. Zie **Begroting**."
  },
  {
   "id": "logboek",
@@ -15814,7 +15851,7 @@ const HELP_SECTIES = [
    "organisatie-beheer"
   ],
   "nav": "organisatie-beheer",
-  "tekst": "Hier beheer je de organisatiestructuur. De app bevat geen ingebouwde indeling: je voert sectoren en afdelingen zelf in, of importeert ze met basisdata.\n- **+ Nieuwe sector** en per sector **+ Afdeling**.\n- Met ✎ hernoem je, met ↑ en ↓ wijzig je de volgorde, met × verwijder je.\n- Hernoem je een afdeling, dan verhuizen alle gegevens mee: activiteiten, teams, software en de koppelingen met functioneel beheerders, externe inhuur en contacten. Verwijder je een afdeling, dan verdwijnen die koppelingen ook.\n- **Exporteren** zet de sectoren en afdelingen in Excel, CSV of PDF."
+  "tekst": "Hier beheer je de organisatiestructuur. De app bevat geen ingebouwde indeling: je voert sectoren en afdelingen zelf in, of importeert ze met basisdata.\n- **+ Nieuwe sector** en per sector **+ Afdeling**.\n- Met ✎ hernoem je, met ↑ en ↓ wijzig je de volgorde, met × verwijder je.\n- Hernoem je een afdeling, dan verhuizen alle gegevens mee: activiteiten, teams, software en de koppelingen met functioneel beheerders, externe inhuur en contacten. Ook de mappen met bestanden van de activiteiten verhuizen mee. Verwijder je een afdeling, dan verdwijnen die koppelingen ook.\n- **Exporteren** zet de sectoren en afdelingen in Excel, CSV of PDF."
  },
  {
   "id": "meldingen",
@@ -19848,8 +19885,14 @@ ${isStd ? `
     if (!folderHandle || attScanBusy) return resultaat;
     attScanBusy = true;
     try{
-      const dir = await getActivityDir(afdNaam, activityFolderName(p));
-      const { nieuw, ontbrekend } = await scanDirForChanges(dir, p.attachments);
+      let dir = await getActivityDir(afdNaam, activityFolderName(p));
+      let { nieuw, ontbrekend } = await scanDirForChanges(dir, p.attachments);
+      // Map niet gevonden of bestanden kwijt? Misschien staat de map nog onder een oude naam van de
+      // afdeling, het congres of het overleg. Zet hem terug en kijk opnieuw.
+      if ((p.attachments||[]).length && (!dir || ontbrekend.length) && await herstelVerdwaaldeBijlagenMap(afdNaam, p) > 0){
+        dir = await getActivityDir(afdNaam, activityFolderName(p));
+        ({ nieuw, ontbrekend } = await scanDirForChanges(dir, p.attachments));
+      }
       if (ontbrekend.length){
         p.attachments = (p.attachments || []).filter(a => !ontbrekend.includes(a.id));
         resultaat.verwijderd = ontbrekend.length;
@@ -20060,20 +20103,123 @@ async function renameActivityFolder(afdNaam, p, newName){
     throw e;
   }
   const newDir = await afd.getDirectoryHandle(newName, { create:true });
-  // Kopieer alle bestanden
-  for await (const [name, handle] of oldDir.entries()){
-    if (handle.kind !== "file") continue;
-    const f = await handle.getFile();
-    const newFh = await newDir.getFileHandle(name, { create:true });
-    const w = await newFh.createWritable();
-    await w.write(f);
-    await w.close();
+  // Alleen een hoofdletter anders? Op Mac en Windows is dat dezelfde map. Dan niets kopiëren en
+  // zeker niet de 'oude' map weggooien: dat zou de bestanden zelf verwijderen.
+  if (await oldDir.isSameEntry(newDir)){
+    p.folderName = newName;
+    p.gewijzigd = new Date().toISOString();
+    markDirty();
+    return;
   }
-  // Verwijder de oude map
+  // Kopieer alle bestanden (ook submappen); de oude map gaat pas weg als alles is overgezet
+  const r = await kopieerMapInhoud(oldDir, newDir);
+  if (!r.ok) throw new Error("niet alle bestanden konden worden gekopieerd. De oude map blijft staan.");
   try{ await afd.removeEntry(oldName, { recursive:true }); }catch(_){}
   p.folderName = newName;
   p.gewijzigd = new Date().toISOString();
   markDirty();
+}
+
+/* ---------- Bijlagenmappen verhuizen en herstellen ----------
+   Bijlagen staan in Bijlagen/<afdeling, congres of overleg>/<map van de activiteit>/. Krijgt de
+   afdeling, het congres of het overleg een andere naam, of verhuist een activiteit naar een andere
+   plek, dan verhuist de map mee. Lukt dat niet meteen (bijvoorbeeld omdat er even geen map gekoppeld
+   was), dan zet herstelVerdwaaldeBijlagenMap de map terug zodra de activiteit wordt opengeklapt. */
+const MAP_SYSTEEMBESTANDEN = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
+async function mapIsLeeg(dir){
+  for await (const naam of dir.keys()) if (!MAP_SYSTEEMBESTANDEN.has(naam)) return false;
+  return true;
+}
+/* Kopieert de inhoud van `bron` (ook submappen) naar `doel`. Staat een bestand al in `doel` met
+   dezelfde grootte, dan wordt het overgeslagen; met een andere grootte blijft het staan en telt het
+   als niet gelukt, zodat de aanroeper de bron dan niet weggooit. Geeft { n, ok } terug. */
+async function kopieerMapInhoud(bron, doel){
+  const r = { n: 0, ok: true };
+  for await (const [naam, h] of bron.entries()){
+    try{
+      if (h.kind === "directory"){
+        const sub = await kopieerMapInhoud(h, await doel.getDirectoryHandle(naam, { create:true }));
+        r.n += sub.n;
+        if (!sub.ok) r.ok = false;
+        continue;
+      }
+      if (MAP_SYSTEEMBESTANDEN.has(naam)) continue;
+      const f = await h.getFile();
+      let bestaand = null;
+      try{ bestaand = await (await doel.getFileHandle(naam)).getFile(); }catch(_){}
+      if (bestaand){ if (bestaand.size !== f.size) r.ok = false; continue; }
+      const w = await (await doel.getFileHandle(naam, { create:true })).createWritable();
+      await w.write(f);
+      await w.close();
+      r.n++;
+    }catch(e){ console.warn("Kopiëren van bijlage mislukt:", naam, e); r.ok = false; }
+  }
+  return r;
+}
+/* Verhuist Bijlagen/<oudeGroep>/<mapNaam>/ naar Bijlagen/<nieuweGroep>/<mapNaam>/. De oude map, en
+   een groepsmap die daardoor leeg raakt, verdwijnen pas als alles is overgezet. Geeft het aantal
+   verplaatste bestanden terug, of -1 als niet alles mee kon. */
+async function verplaatsActiviteitMap(oudeGroep, nieuweGroep, mapNaam){
+  if (!folderHandle || !mapNaam) return 0;
+  const oud = sanitizePath(oudeGroep), nieuw = sanitizePath(nieuweGroep);
+  if (oud === nieuw) return 0;
+  let bijlagen, oudGroepDir, bron;
+  try{
+    bijlagen = await folderHandle.getDirectoryHandle("Bijlagen");
+    oudGroepDir = await bijlagen.getDirectoryHandle(oud);
+    bron = await oudGroepDir.getDirectoryHandle(mapNaam);
+  }catch(_){ return 0; }   // niets te verhuizen
+  const nieuwGroepDir = await bijlagen.getDirectoryHandle(nieuw, { create:true });
+  // Alleen een hoofdletter anders? Op Mac en Windows is dat dezelfde map: niets doen.
+  if (await oudGroepDir.isSameEntry(nieuwGroepDir)) return 0;
+  const doel = await nieuwGroepDir.getDirectoryHandle(mapNaam, { create:true });
+  const r = await kopieerMapInhoud(bron, doel);
+  if (!r.ok) return -1;
+  try{ await oudGroepDir.removeEntry(mapNaam, { recursive:true }); }catch(e){ console.warn(e); }
+  try{ if (await mapIsLeeg(oudGroepDir)) await bijlagen.removeEntry(oud, { recursive:true }); }catch(e){ console.warn(e); }
+  return r.n;
+}
+/* Verhuist de mappen van alle activiteiten in `projects` van de oude naar de nieuwe groepsnaam.
+   Alleen deze activiteiten: een andere afdeling of ander congres met toevallig dezelfde oude naam
+   blijft ongemoeid. */
+async function verplaatsBijlagenGroep(oudeGroep, nieuweGroep, projects){
+  const r = { n: 0, fout: false };
+  for (const p of (projects||[])){
+    if (!(p.attachments||[]).length && !p.folderName) continue;
+    try{
+      const n = await verplaatsActiviteitMap(oudeGroep, nieuweGroep, activityFolderName(p));
+      if (n < 0) r.fout = true; else r.n += n;
+    }catch(e){ console.warn("Bijlagenmap verhuizen mislukt:", e); r.fout = true; }
+  }
+  return r;
+}
+/* Staat de map van deze activiteit niet onder de verwachte groep, zoek hem dan onder de andere
+   groepen in Bijlagen/ (bijvoorbeeld na het hernoemen van een overleg of afdeling) en zet hem terug.
+   Alleen voor mapnamen die zeker bij deze activiteit horen: het id, of een naam die eindigt op
+   [laatste zes tekens van het id]. Geeft het aantal teruggezette bestanden terug. */
+async function herstelVerdwaaldeBijlagenMap(groep, p){
+  if (!folderHandle) return 0;
+  const mapNaam = activityFolderName(p);
+  const kort = (p.id||"").slice(-6);
+  if (!mapNaam || !(mapNaam === p.id || (kort && mapNaam.endsWith("[" + kort + "]")))) return 0;
+  let bijlagen;
+  try{ bijlagen = await folderHandle.getDirectoryHandle("Bijlagen"); }catch(_){ return 0; }
+  const eigen = sanitizePath(groep);
+  const kandidaten = [];
+  try{
+    for await (const [naam, h] of bijlagen.entries()){
+      if (h.kind !== "directory" || naam === eigen) continue;
+      try{ await h.getDirectoryHandle(mapNaam); kandidaten.push(naam); }catch(_){}
+    }
+  }catch(e){ console.warn("Kon de map Bijlagen niet doorzoeken:", e); return 0; }
+  let n = 0;
+  for (const andere of kandidaten){
+    try{
+      const r = await verplaatsActiviteitMap(andere, groep, mapNaam);
+      if (r > 0) n += r;
+    }catch(e){ console.warn("Herstellen van bijlagenmap mislukt:", e); }
+  }
+  return n;
 }
 
 /* ---------- Bijlagen-helpers (File System Access API) ---------- */
