@@ -112,7 +112,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Je kunt importeren uit een Topdesk-export (Excel), dubbele applicaties opsporen en samenvoegen, en een deelbaar applicatie-overzicht maken.
 - **Processen en wet- en regelgeving.** Je ziet welke processen en wetten bij meerdere afdelingen terugkomen.
 - **Beleid.** Leg je beleidsstukken vast, zoals het informatiebeveiligingsbeleid of het privacybeleid. Per stuk bewaar je een korte uitleg, de documenten, links (bijvoorbeeld naar de openbare versie), tags en wie er meer van weet.
-  - Je noteert de status, de versie, de eigenaar en wanneer en door wie het beleid is vastgesteld.
+  - Je noteert de status, de versie, de eigenaar, het zaaknummer uit het zaaksysteem en wanneer en door wie het beleid is vastgesteld.
   - Vul je een herzieningsdatum in, dan krijg je op tijd een seintje op het dashboard en bij de meldingen.
 - **Standaarden.** Leg vast met welke open standaarden je werkt (zoals ZGW API's, NEN 2082, StUF en DigiD). Je ziet de status bij de gemeente en of de standaard volgens Forum Standaardisatie verplicht of aanbevolen is. Op de kaart van een standaard zie je ook welke eisen (PvE) eruit komen.
 - **Eisen (PvE).** Leg standaardeisen voor een Programma van Eisen vast, elke eis apart. Per eis noteer je de eistekst, een toelichting, het soort, de categorie en de prioriteit (MoSCoW). Koppel elke eis aan één standaard uit je lijst met standaarden, zodat duidelijk is waar de eis vandaan komt. Ook koppelen aan software en activiteiten kan.

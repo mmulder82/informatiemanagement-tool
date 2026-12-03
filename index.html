@@ -2106,8 +2106,12 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.53.0";
+const APP_VERSION = "4.54.0";
 const CHANGELOG = [
+  { version: "4.54.0", datum: "2026-12-03", items: [
+    "Bij beleid vul je nu ook het zaaknummer in: het nummer waaronder het stuk in het zaaksysteem staat.",
+    "Je kunt op het zaaknummer zoeken, in het Beleid-scherm en in de zoekbalk bovenin.",
+  ]},
   { version: "4.53.0", datum: "2026-12-02", items: [
     "Nieuw onder Kennis: Beleid. Leg beleidsstukken vast, zoals het informatiebeveiligingsbeleid of het privacybeleid, met een korte uitleg, documenten, links, tags en wie er meer van weet.",
     "Per beleidsstuk noteer je de status (concept, vastgesteld, in herziening of vervallen), de versie, de eigenaar, wanneer en door wie het is vastgesteld, en wanneer het herzien moet worden.",
@@ -6738,10 +6742,10 @@ function runGlobalSearch(q){
 
   // Beleid
   add("beleid", "Beleid", "beleid", (state.beleid||[])
-    .filter(p => zoekMatch(terms, p.titel, p.omschrijving, p.versie, p.eigenaar, p.vastgesteldDoor, p.tags, stdPersoonNamen(p)))
+    .filter(p => zoekMatch(terms, p.titel, p.omschrijving, p.versie, p.eigenaar, p.vastgesteldDoor, p.zaaknummer, p.tags, stdPersoonNamen(p)))
     .sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"))
     .map(p => ({ titel: p.titel || "(naamloos beleidsstuk)", icon: "beleid",
-      bron: ["Beleid", p.status, p.eigenaar, (p.tags||[]).slice(0,3).join(", ")].filter(Boolean).join(" · "),
+      bron: ["Beleid", p.status, p.eigenaar, p.zaaknummer ? "zaak " + p.zaaknummer : "", (p.tags||[]).slice(0,3).join(", ")].filter(Boolean).join(" · "),
       go: ()=> gaNaarProject(p.id) })));
 
   // Eisen (PvE)
@@ -9820,7 +9824,7 @@ function renderStandaardenView(main){
    Een beleidsstuk heeft dezelfde vorm als een activiteit en een standaard, zodat renderProject/
    renderProjectBody met opts.isBeleid de kaart tekent (bijlagen in Bijlagen/Beleid/<stuk>/).
    Extra velden: versie?, eigenaar? (afdeling, vrije tekst), vastgesteldOp? (datum), vastgesteldDoor?
-   en herzieningsdatum? (datum). Tags van beleid vormen een eigen pool, los van activiteiten en standaarden. */
+   herzieningsdatum? (datum) en zaaknummer? (nummer in het zaaksysteem). Tags van beleid vormen een eigen pool, los van activiteiten en standaarden. */
 const BELEID_STATUSES = [["concept","onhold"],["vastgesteld","afgerond"],["in herziening","lopend"],["vervallen","gearchiveerd"]];
 const BELEID_ORGANEN = ["Gemeenteraad","College van B&W","Burgemeester","Directie","MT"];
 const BELEID_BIJLAGEN_MAP = "Beleid";   // bijlagen in Bijlagen/Beleid/<beleidsstuk>/
@@ -9839,6 +9843,7 @@ function newBeleid(){
   p.vastgesteldOp = "";
   p.vastgesteldDoor = "";
   p.herzieningsdatum = "";
+  p.zaaknummer = "";
   return p;
 }
 /* "verlopen", "binnenkort" of "". Vervallen beleid en beleid dat al in herziening is, krijgt geen seintje.
@@ -9912,7 +9917,7 @@ function renderBeleidView(main){
     <div class="std-filters">
       <div class="sw-search-field" style="max-width:340px;flex:1 1 220px">
         <span class="icon">${faIcon("search")}</span>
-        <input id="belSearch" placeholder="Zoek op naam, uitleg, eigenaar, tag of persoon…" value="${escapeHTML(belSearch)}">
+        <input id="belSearch" placeholder="Zoek op naam, uitleg, eigenaar, zaaknummer, tag of persoon…" value="${escapeHTML(belSearch)}">
       </div>
       <div class="pick" role="radiogroup" aria-label="Filter op status">
         <button type="button" data-bel-status="" class="${!belFilterStatus ? "on lopend" : ""}">alle</button>
@@ -9956,7 +9961,7 @@ function renderBeleidView(main){
       .filter(p => !belFilterStatus
         || (belFilterStatus === "_herzien" ? !!beleidHerziening(p) : (p.status || "concept") === belFilterStatus))
       .filter(p => [...belFilterTags].every(t => (p.tags||[]).includes(t)))
-      .filter(p => !terms.length || zoekMatch(terms, p.titel, p.omschrijving, p.versie, p.eigenaar, p.vastgesteldDoor, p.tags, stdPersoonNamen(p)))
+      .filter(p => !terms.length || zoekMatch(terms, p.titel, p.omschrijving, p.versie, p.eigenaar, p.vastgesteldDoor, p.zaaknummer, p.tags, stdPersoonNamen(p)))
       .sort((a,b)=> (!!a.titel === !!b.titel) ? (a.titel||"").localeCompare(b.titel||"", "nl") : (a.titel ? 1 : -1));
     if (!zicht.length){
       lijstEl.innerHTML = `<div class="cat-empty" style="padding:14px 4px">Geen beleid gevonden met deze zoekterm of filters.</div>`;
@@ -15754,7 +15759,7 @@ const HELP_SECTIES = [
    "beleid"
   ],
   "nav": "beleid",
-  "tekst": "Onder **Kennis → Beleid** leg je de beleidsstukken vast die voor je werk belangrijk zijn, zoals het informatiebeveiligingsbeleid, het privacybeleid of het archiefbeleid.\n\nKlik op **+ Nieuw beleidsstuk**. Elk beleidsstuk is een kaart in dezelfde stijl als een standaard. Klik op de kop om hem open en dicht te klappen. Links staan de naam, de uitleg, de acties en het logboek; rechts de eigenschappen, de documenten en de links.\n\n# Wat leg je vast?\n- **Naam**, **versie** en **eigenaar**: de afdeling die verantwoordelijk is. Kies een afdeling uit de lijst of typ zelf iets.\n- **Status**: *concept*, *vastgesteld*, *in herziening* of *vervallen*.\n- **Vastgesteld op** en **vastgesteld door**, bijvoorbeeld de gemeenteraad, het college van B&W of de directie.\n- **Herzieningsdatum**: wanneer het beleid opnieuw bekeken moet worden. Zie *Herziening* hieronder.\n- **Korte uitleg**: waar het beleid over gaat en wat het betekent voor je werk.\n- **Tags**: beleid heeft eigen tags, los van activiteiten en standaarden. Beheer ze onder Instellingen → **Tags & statussen**.\n- **Wie weet hier meer van?**: koppel collega's uit je contacten, zoals de opsteller of de beleidsadviseur.\n- **Links en documentatie**: bijvoorbeeld de openbare vindplaats op overheid.nl of de eigen website, of een pagina op SharePoint.\n- **Documenten**: sleep het beleidsdocument of het besluit op de kaart. De bestanden komen in je gekoppelde map onder *Bijlagen/Beleid/*. Zonder gekoppelde map kun je wel links vastleggen, maar geen bestanden.\n- **Acties** en **Logboek** werken net als bij een activiteit. Acties verschijnen ook in het Acties-overzicht en op het dashboard.\n\n# Herziening\nVul je een herzieningsdatum in, dan krijg je op tijd een seintje:\n- op de kaart: *herzien vóór …* in oranje, of *herziening verlopen* in rood;\n- op het dashboard, onder **Beleid — herziening nodig**;\n- bij het belletje, als melding **Herziening beleid**. Met de knop **In herziening** zet je de status meteen om.\n\nHoe ver van tevoren je het seintje krijgt, stel je in bij Instellingen → **Meldingen** (standaard 2 maanden). Beleid dat *in herziening* of *vervallen* is, geeft geen seintje.\n\n# Zoeken en filteren\nMet het zoekveld zoek je op naam, uitleg, versie, eigenaar, vastgesteld door, tag of persoon. Met de knoppen filter je op status, of op **te herzien**. Met de tags daaronder filter je op één of meer tags. De zoekbalk bovenin de app vindt beleid ook."
+  "tekst": "Onder **Kennis → Beleid** leg je de beleidsstukken vast die voor je werk belangrijk zijn, zoals het informatiebeveiligingsbeleid, het privacybeleid of het archiefbeleid.\n\nKlik op **+ Nieuw beleidsstuk**. Elk beleidsstuk is een kaart in dezelfde stijl als een standaard. Klik op de kop om hem open en dicht te klappen. Links staan de naam, de uitleg, de acties en het logboek; rechts de eigenschappen, de documenten en de links.\n\n# Wat leg je vast?\n- **Naam**, **versie** en **eigenaar**: de afdeling die verantwoordelijk is. Kies een afdeling uit de lijst of typ zelf iets.\n- **Status**: *concept*, *vastgesteld*, *in herziening* of *vervallen*.\n- **Vastgesteld op** en **vastgesteld door**, bijvoorbeeld de gemeenteraad, het college van B&W of de directie.\n- **Zaaknummer**: het nummer waaronder het beleid in het zaaksysteem staat.\n- **Herzieningsdatum**: wanneer het beleid opnieuw bekeken moet worden. Zie *Herziening* hieronder.\n- **Korte uitleg**: waar het beleid over gaat en wat het betekent voor je werk.\n- **Tags**: beleid heeft eigen tags, los van activiteiten en standaarden. Beheer ze onder Instellingen → **Tags & statussen**.\n- **Wie weet hier meer van?**: koppel collega's uit je contacten, zoals de opsteller of de beleidsadviseur.\n- **Links en documentatie**: bijvoorbeeld de openbare vindplaats op overheid.nl of de eigen website, of een pagina op SharePoint.\n- **Documenten**: sleep het beleidsdocument of het besluit op de kaart. De bestanden komen in je gekoppelde map onder *Bijlagen/Beleid/*. Zonder gekoppelde map kun je wel links vastleggen, maar geen bestanden.\n- **Acties** en **Logboek** werken net als bij een activiteit. Acties verschijnen ook in het Acties-overzicht en op het dashboard.\n\n# Herziening\nVul je een herzieningsdatum in, dan krijg je op tijd een seintje:\n- op de kaart: *herzien vóór …* in oranje, of *herziening verlopen* in rood;\n- op het dashboard, onder **Beleid — herziening nodig**;\n- bij het belletje, als melding **Herziening beleid**. Met de knop **In herziening** zet je de status meteen om.\n\nHoe ver van tevoren je het seintje krijgt, stel je in bij Instellingen → **Meldingen** (standaard 2 maanden). Beleid dat *in herziening* of *vervallen* is, geeft geen seintje.\n\n# Zoeken en filteren\nMet het zoekveld zoek je op naam, uitleg, versie, eigenaar, vastgesteld door, zaaknummer, tag of persoon. Met de knoppen filter je op status, of op **te herzien**. Met de tags daaronder filter je op één of meer tags. De zoekbalk bovenin de app vindt beleid ook."
  },
  {
   "id": "standaarden",
@@ -19026,6 +19031,7 @@ function renderProjectBody(afdNaam, p, opts={}){
         <div><label class="lbl">Herzieningsdatum</label><input class="full${beleidHerziening(p) === "verlopen" ? " te-laat" : ""}" type="date" data-k="herzieningsdatum" value="${escapeHTML(p.herzieningsdatum||"")}" title="Wanneer moet dit beleid opnieuw bekeken worden? Je krijgt een seintje op Start en bij de meldingen (${escapeHTML(meldingTermijnTekst("beleidHerziening"))})."></div>
       </div>
       <div><label class="lbl">Vastgesteld door</label><input class="full" data-k="vastgesteldDoor" value="${escapeHTML(p.vastgesteldDoor||"")}" list="${dlId}-org" placeholder="Bijv. College van B&amp;W"></div>
+      <div><label class="lbl">Zaaknummer</label><input class="full" data-k="zaaknummer" value="${escapeHTML(p.zaaknummer||"")}" placeholder="Bijv. Z-2024-00123" title="Het zaaknummer waaronder dit beleid in het zaaksysteem staat"></div>
       <datalist id="${dlId}-afd">${[...alleAfdelingsNamen()].sort((a,b)=> a.localeCompare(b, "nl")).map(n => `<option value="${escapeHTML(n)}"></option>`).join("")}</datalist>
       <datalist id="${dlId}-org">${BELEID_ORGANEN.map(n => `<option value="${escapeHTML(n)}"></option>`).join("")}</datalist>` : isStd ? `
       <div class="pb-std-meta">
