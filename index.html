@@ -2106,8 +2106,11 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.54.1";
+const APP_VERSION = "4.54.2";
 const CHANGELOG = [
+  { version: "4.54.2", datum: "2026-12-03", items: [
+    "De melding bij Open map dat de map van een activiteit nog een oude naam heeft, staat nu in rood, zodat hij beter opvalt.",
+  ]},
   { version: "4.54.1", datum: "2026-12-03", items: [
     "Hernoem je een overleg, congres of afdeling, dan verhuizen de bestanden van de activiteiten nu mee naar de map met de nieuwe naam. Voorheen bleven ze in de oude map staan en kon de tool ze niet meer openen.",
     "Verplaats je een activiteit naar een andere afdeling, een ander congres of overleg, dan verhuizen de bestanden ook mee.",
@@ -20025,9 +20028,9 @@ function showAttachmentFolderInfo(afdNaam, p){
         ${escapeHTML(fullPath)}
       </div>
       ${canRename ? `
-        <div style="background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#0a4d99">
-          De activiteit heet inmiddels <b>${escapeHTML(p.titel||"")}</b>, maar de map heet nog <code style="background:#fff;padding:1px 5px;border-radius:4px">${escapeHTML(folderName)}</code>.<br>
-          <button class="ghost-btn" id="afRename" style="padding:3px 10px;margin-top:6px">↻ Hernoem map naar <b>${escapeHTML(suggestedName)}</b></button>
+        <div role="alert" style="background:rgba(197,15,31,.08);border:1px solid rgba(197,15,31,.22);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#a3001a;line-height:1.5">
+          <span style="display:inline-flex;vertical-align:-2px;margin-right:4px">${faIcon("warning")}</span>De activiteit heet inmiddels <b>${escapeHTML(p.titel||"")}</b>, maar de map heet nog <code style="background:#fff;padding:1px 5px;border-radius:4px">${escapeHTML(folderName)}</code>.<br>
+          <button class="ghost-btn" id="afRename" style="padding:3px 10px;margin-top:6px;color:#a3001a;border-color:rgba(197,15,31,.35)">↻ Hernoem map naar <b>${escapeHTML(suggestedName)}</b></button>
         </div>` : ``}
       <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px">
         ${osHint}<br><br>
