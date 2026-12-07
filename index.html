@@ -2030,6 +2030,7 @@
   .begr-table.begr-ib tbody tr:hover{background:none}
   .begr-table.begr-ib td{padding:5px 8px}
   .modal .begr-table.begr-ib input.begr-budget-in{width:120px}
+  .modal .begr-table.begr-ib input.begr-io-in{width:130px;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;font-family:inherit;background:var(--panel)}
   .modal .begr-table.begr-ib select.begr-ib-kp{width:100%;min-width:180px;padding:5px 8px;font-size:12.5px}
   .begr-pick{display:flex;flex-direction:column;gap:2px;max-height:360px;overflow:auto}
   .begr-pick-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
@@ -2119,8 +2120,13 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.56.0";
+const APP_VERSION = "4.57.0";
 const CHANGELOG = [
+  { version: "4.57.0", datum: "2026-12-07", items: [
+    "Externe inhuur in de begroting: elk jaar kan nu een eigen inkooporder (IO-nummer) krijgen. Vul die in bij € Begroting, in de tabel Bedragen per jaar. Laat je het leeg, dan geldt de inkooporder van de registratie.",
+    "De begrotingsregel van dat jaar toont het eigen IO-nummer, en bij het importeren van uitgaven worden transacties daar automatisch aan gekoppeld.",
+    "Op de inhuurkaart, in de export van externe inhuur en bij de begrotingsstatus van een registratie zie je de IO-nummers per jaar.",
+  ]},
   { version: "4.56.0", datum: "2026-12-07", items: [
     "Bestanden kun je nu ook plakken in een activiteit. Kopieer een bestand, klik in de opengeklapte activiteit en druk op Ctrl+V (Mac: ⌘V). Het komt bij Bestanden.",
     "Een geplakte schermafbeelding krijgt een herkenbare naam met datum en tijd, zoals 'Geplakt 2026-12-07 10.15.png'.",
@@ -4684,7 +4690,7 @@ const EXPORT_DATASETS = {
       { key:"max",    label:"Uiterste einddatum (na verlengingen)", std:false, type:"date", get:x => x.einddatum ? inhuurMaxEinddatum(x) : "" },
       { key:"status", label:"Status",     std:false, get:x => isUitDienst(x) ? "uit dienst" : inhuurStatus(x) },
       { key:"proj",   label:"Projectnummer", std:false, get:x => x.projectnummer || "" },
-      { key:"io",     label:"Inkooporder", std:false, get:x => x.inkooporder || "" },
+      { key:"io",     label:"Inkooporder", std:false, get:x => [x.inkooporder, ...inhuurIoPerJaar(x).map(([j, io]) => `${j}: ${io}`)].filter(Boolean).join("; ") },
       { key:"tarief", label:"Uurtarief",  std:false, type:"number", get:x => x.uurtarief ?? "" },
     ],
   },
@@ -12241,7 +12247,12 @@ function renderInhuurView(main){
             </div>
             <div>
               <div class="fb-label">Inkooporder</div>
-              <div class="fb-meta">${x.inkooporder ? escapeHTML(x.inkooporder) : `<span class="cat-empty" style="padding:0">Niet ingevuld</span>`}${formatEuro(x.totaalbedragIO) ? ` · ${formatEuro(x.totaalbedragIO)}` : ``}</div>
+              ${(()=>{
+                const ioJaren = inhuurIoPerJaar(x);
+                const hoofd = [x.inkooporder ? escapeHTML(x.inkooporder) : ``, formatEuro(x.totaalbedragIO) ? escapeHTML(formatEuro(x.totaalbedragIO)) : ``].filter(Boolean).join(" · ");
+                return (hoofd ? `<div class="fb-meta">${hoofd}</div>` : !ioJaren.length ? `<div class="fb-meta"><span class="cat-empty" style="padding:0">Niet ingevuld</span></div>` : ``)
+                  + (ioJaren.length ? `<div class="fb-meta" title="Eigen inkooporder per jaar (in de begroting)">${ioJaren.map(([j, io]) => `${j}: ${escapeHTML(io)}`).join(" · ")}</div>` : ``);
+              })()}
             </div>
           </div>
           <div>
@@ -15759,7 +15770,7 @@ const HELP_SECTIES = [
    "begroting"
   ],
   "nav": "begroting",
-  "tekst": "Onder **Financiën → Begroting** houd je de begroting van een programma bij, bijvoorbeeld programma Informatievoorziening. Bovenaan kies je het jaar (met ‹ en › blader je); heb je meer programma's, dan kies je daar ook het programma.\n\n# Jaarbudget\nKlik in het overzicht onder *Totaal budget* op **jaarbudget** om het bedrag voor dat jaar in te stellen, of vul alle jaren in één keer in bij **Meerjarenbegroting**.\n\n# Begrotingsregels\nMet **+ Begrotingsregel** voeg je een gepland project of een lopende activiteit toe. Per regel vul je in:\n- **tag**: dezelfde tags als bij de activiteiten\n- **projectnaam investering**\n- **grootboekrekening**, de categorie van de kosten, bijvoorbeeld *40100 Inhuur personeel van derden*. Rekeningen komen automatisch uit de import van uitgaven, en je kunt ze ook zelf beheren\n- **inkooporder (IO-nummer)** en **contractnummer** uit het inkoopsysteem\n- of het is aangeschaft **via de Softwarebroker** (vinkje); met het filter *Via Softwarebroker* zie je al die regels bij elkaar\n\n**Meerdere regels tegelijk bijwerken**: vink regels aan in de tabel (of alle zichtbare regels met het vakje in de kop). Er verschijnt een balk waarmee je voor alle gekozen regels in één keer een **tag** of **grootboekrekening** zet of weghaalt. Gebruik eerst zoeken of een filter om snel de juiste regels te selecteren. Bij externe inhuur gelden tag en rekening voor de hele registratie.\n- **begroot**, **daadwerkelijk uitgegeven** en **jaarlijks naar beheer**\n\nHeb je meer programma's, dan staat bovenin de regel het veld **Programma**: daarmee kies je bij welke begroting de regel hoort. Kies je bij een bestaande regel een ander programma, dan verhuist de regel daarheen.\n\nKoppel je de regel aan een activiteit (typ in het zoekveld een deel van de titel, de afdeling of een tag en kies uit de suggesties), dan worden de titel en de eerste tag overgenomen, en kun je vanuit de tabel met het linkicoon naar die activiteit springen. Bedragen typ je gewoon als *12.500* of *12500,50*.\n\n# Externe inhuur\nInhuur kan ook ten laste van de begroting komen. Klik op **+ Inhuur** (of op **€ Begroting** bij de inhuurregistratie) en zet *Ten laste van de begroting* aan. Kies programma, grootboekrekening, tag en contractnummer (inkoopsysteem); het IO-nummer komt uit de registratie en de kostenplaats volgt per jaar uit het programma. Loopt de inhuur over meerdere jaren, dan komt elk jaar automatisch op de kostenplaats van dat programmajaar.\n- De app rekent per kalenderjaar het bedrag uit: uren per week (het maximum) × uurtarief × de weken van het contract in dat jaar. Vink eventueel *Inclusief mogelijke verlengingen* aan om ook de verlengingen mee te begroten.\n- Pas de bedragen zo nodig aan en vul per jaar in wat er daadwerkelijk is uitgegeven. Met **Begroot opnieuw berekenen** ververs je de raming, bijvoorbeeld na een verlenging; ingevulde uitgaven blijven staan.\n- De inhuur verschijnt dan als regel in elk jaar waarin het contract loopt. Klik op zo'n regel om de bedragen aan te passen.\n- Loopt een contract door in een jaar dat nog niet begroot is, dan zie je dat bij de aandachtspunten.\n\n# Uitgaven importeren\nMet **Uitgaven importeren** lees je het rapport met crediteurtransacties per deelproject uit het financiële systeem in (Excel of CSV). Daarmee vul je het veld *daadwerkelijk uitgegeven*.\n1. Kies het bestand. De app zoekt zelf de kolommen *Inkooporder*, *Jaar*, *Crediteur*, *Rekening* en de bedragen.\n2. Kies welk bedrag telt: **incl. kostprijsverhoging** of **incl. BTW**.\n- **Begrotingsjaar per deelproject**: het begrotingsjaar volgt het deelproject, niet het boekjaar. Een boeking in 2026 op *Programma informatievoorziening 2025* telt mee voor 2025. De app haalt het jaartal uit de naam van het deelproject (*uit naam*); staat daar geen jaartal in, dan geldt het boekjaar. Je kunt het jaar per deelproject aanpassen; die keuze wordt onthouden.\n3. Controleer de koppelingen. Transacties met een IO-nummer worden automatisch gekoppeld aan de regel met hetzelfde IO-nummer (*op IO*). Transacties zonder IO, of met een onbekend IO, staan oranje gemarkeerd: kies een regel, **+ Nieuwe begrotingsregel** of *Niet importeren*. Je keuze wordt onthouden (*onthouden*).\n4. Onder de tabel zie je per regel het oude en het nieuwe bedrag, en hoeveel er niet wordt geïmporteerd.\n5. Klik op **Importeren**. Het uitgegeven bedrag wordt **vervangen** door het totaal uit het rapport. Vink eventueel aan dat regels die niet in het rapport staan worden leeggemaakt.\n\nOpen daarna een begrotingsregel om te zien uit welke transacties het bedrag bestaat.\n\n**Uitgaven per rekening**: de import bewaart per jaar alle transacties met hun grootboekrekening, ook de niet-gekoppelde. In het overzicht zie je per rekening het aantal transacties, het bedrag en het aandeel. Klik op een rekening, of ga naar het tabblad **Uitgaven per rekening**, voor het rapport: per begrotingsregel wat er op die rekening is uitgegeven, naast begroot en het totale uitgegeven bedrag van de regel. Je filtert op rekening, gekoppeld/niet gekoppeld en tag, zoekt op regel, IO-nummer of crediteur, en sorteert door op een kolomkop te klikken. Klik op een regel om de transacties open te klappen. Met *Kopieer* plak je het overzicht in Excel of een mail. Een nieuwe import van hetzelfde jaar vervangt de vorige stand.\n\n# Inkomsten\nSubsidies en bijdragen van andere organisaties voeg je toe met **+ Inkomst**, met een status: *verwacht*, *toegekend* of *ontvangen*. Alleen toegekende en ontvangen inkomsten tellen mee in de ruimte.\n\n# Het overzicht\nBovenaan staat de rekensom **Totaal budget − Gereserveerd = Vrije ruimte**.\n- **Totaal budget** = jaarbudget + inkomsten.\n- **Gereserveerd** = per regel het hoogste van *begroot* en *uitgegeven*, opgeteld. Wat al is uitgegeven is dus altijd bezet, ook als er (nog) niets of te weinig voor begroot was; dat deel zie je apart als *uitgegeven zonder (genoeg) begroting*. **Vrije ruimte** = totaal budget − gereserveerd.\n- **Werkelijke ruimte** = totale ruimte − wat daadwerkelijk is uitgegeven.\n- De balk laat zien hoeveel er is uitgegeven, gereserveerd en nog vrij is. Is er meer gereserveerd dan er ruimte is, dan wordt dat rood gemarkeerd.\n- **Nog te factureren**: per regel het IO-nummer, begroot, gefactureerd en nog open, met het grootste openstaande bedrag bovenaan. Met **Kopieer lijst** plak je de lijst in een mail of in Excel, bijvoorbeeld om leveranciers te vragen op tijd te factureren.\n- **Inhuur personeel**: begroot en uitgegeven per ingehuurde persoon. Heb je uitgaven geïmporteerd, dan zie je ook het totaal op de inhuur-grootboekrekening volgens het financiële rapport.\n- Daaronder zie je de verdeling per grootboekrekening en per tag; klik op een rekening of tag om de bijbehorende begrotingsregels te zien, de structurele beheerlasten en aandachtspunten. Klik op een aandachtspunt om de regel te openen.\n\n# Vooruit begroten\nIn **Meerjarenbegroting** staan alle jaren onder elkaar, met budget, inkomsten, reserveringen, uitgaven en vrije ruimte. Voeg met **+ Jaar toevoegen** een volgend jaar toe. In een begrotingsregel maakt **Kopie naar …** een kopie in het volgende jaar, zonder de uitgaven en het beheerbedrag (zodat beheerlasten niet dubbel tellen). *Beheer cumulatief* telt de jaarlijkse beheerlasten op van alle regels tot en met dat jaar.\n\n# Uitdraaien en exporteren\n**Overzicht / export** maakt een afdrukweergave (of PDF) van één jaar of een reeks jaren, met samenvatting, meerjarenoverzicht, regels, inkomsten en een uitsplitsing per grootboekrekening. Je kunt de regels ook naar Excel of CSV exporteren.\n\n# Instellen\nMet het instellingen-knopje rechtsboven hernoem je het programma en voeg je een programma toe. Daar stel je ook de **kostenplaats per jaar** in: de kostenplaats is het programma in dat jaar, bijvoorbeeld *KP-0000-100 Programma Informatievoorziening 2026*. Hij geldt voor alle regels en inhuur van dat jaar, en bij het importeren komt een deelproject met die code automatisch bij dat jaar. Verder beheer je er de lijst met **grootboekrekeningen** (rekening en omschrijving); bij het importeren worden nieuwe rekeningen automatisch toegevoegd. Hernoem of verwijder je een tag bij Tags & statussen, dan gebeurt dat ook in de begroting."
+  "tekst": "Onder **Financiën → Begroting** houd je de begroting van een programma bij, bijvoorbeeld programma Informatievoorziening. Bovenaan kies je het jaar (met ‹ en › blader je); heb je meer programma's, dan kies je daar ook het programma.\n\n# Jaarbudget\nKlik in het overzicht onder *Totaal budget* op **jaarbudget** om het bedrag voor dat jaar in te stellen, of vul alle jaren in één keer in bij **Meerjarenbegroting**.\n\n# Begrotingsregels\nMet **+ Begrotingsregel** voeg je een gepland project of een lopende activiteit toe. Per regel vul je in:\n- **tag**: dezelfde tags als bij de activiteiten\n- **projectnaam investering**\n- **grootboekrekening**, de categorie van de kosten, bijvoorbeeld *40100 Inhuur personeel van derden*. Rekeningen komen automatisch uit de import van uitgaven, en je kunt ze ook zelf beheren\n- **inkooporder (IO-nummer)** en **contractnummer** uit het inkoopsysteem\n- of het is aangeschaft **via de Softwarebroker** (vinkje); met het filter *Via Softwarebroker* zie je al die regels bij elkaar\n\n**Meerdere regels tegelijk bijwerken**: vink regels aan in de tabel (of alle zichtbare regels met het vakje in de kop). Er verschijnt een balk waarmee je voor alle gekozen regels in één keer een **tag** of **grootboekrekening** zet of weghaalt. Gebruik eerst zoeken of een filter om snel de juiste regels te selecteren. Bij externe inhuur gelden tag en rekening voor de hele registratie.\n- **begroot**, **daadwerkelijk uitgegeven** en **jaarlijks naar beheer**\n\nHeb je meer programma's, dan staat bovenin de regel het veld **Programma**: daarmee kies je bij welke begroting de regel hoort. Kies je bij een bestaande regel een ander programma, dan verhuist de regel daarheen.\n\nKoppel je de regel aan een activiteit (typ in het zoekveld een deel van de titel, de afdeling of een tag en kies uit de suggesties), dan worden de titel en de eerste tag overgenomen, en kun je vanuit de tabel met het linkicoon naar die activiteit springen. Bedragen typ je gewoon als *12.500* of *12500,50*.\n\n# Externe inhuur\nInhuur kan ook ten laste van de begroting komen. Klik op **+ Inhuur** (of op **€ Begroting** bij de inhuurregistratie) en zet *Ten laste van de begroting* aan. Kies programma, grootboekrekening, tag en contractnummer (inkoopsysteem); het IO-nummer komt uit de registratie en de kostenplaats volgt per jaar uit het programma. Hoort een jaar bij een andere inkooporder, bijvoorbeeld omdat er elk jaar een nieuwe inkooporder komt, vul dan in de tabel *Bedragen per jaar* bij dat jaar een eigen IO-nummer in. Laat je het leeg, dan geldt het IO-nummer van de registratie. Bij het importeren van uitgaven worden de transacties zo per jaar aan de juiste inkooporder gekoppeld. Loopt de inhuur over meerdere jaren, dan komt elk jaar automatisch op de kostenplaats van dat programmajaar.\n- De app rekent per kalenderjaar het bedrag uit: uren per week (het maximum) × uurtarief × de weken van het contract in dat jaar. Vink eventueel *Inclusief mogelijke verlengingen* aan om ook de verlengingen mee te begroten.\n- Pas de bedragen zo nodig aan en vul per jaar in wat er daadwerkelijk is uitgegeven. Met **Begroot opnieuw berekenen** ververs je de raming, bijvoorbeeld na een verlenging; ingevulde uitgaven blijven staan.\n- De inhuur verschijnt dan als regel in elk jaar waarin het contract loopt. Klik op zo'n regel om de bedragen aan te passen.\n- Loopt een contract door in een jaar dat nog niet begroot is, dan zie je dat bij de aandachtspunten.\n\n# Uitgaven importeren\nMet **Uitgaven importeren** lees je het rapport met crediteurtransacties per deelproject uit het financiële systeem in (Excel of CSV). Daarmee vul je het veld *daadwerkelijk uitgegeven*.\n1. Kies het bestand. De app zoekt zelf de kolommen *Inkooporder*, *Jaar*, *Crediteur*, *Rekening* en de bedragen.\n2. Kies welk bedrag telt: **incl. kostprijsverhoging** of **incl. BTW**.\n- **Begrotingsjaar per deelproject**: het begrotingsjaar volgt het deelproject, niet het boekjaar. Een boeking in 2026 op *Programma informatievoorziening 2025* telt mee voor 2025. De app haalt het jaartal uit de naam van het deelproject (*uit naam*); staat daar geen jaartal in, dan geldt het boekjaar. Je kunt het jaar per deelproject aanpassen; die keuze wordt onthouden.\n3. Controleer de koppelingen. Transacties met een IO-nummer worden automatisch gekoppeld aan de regel met hetzelfde IO-nummer (*op IO*). Transacties zonder IO, of met een onbekend IO, staan oranje gemarkeerd: kies een regel, **+ Nieuwe begrotingsregel** of *Niet importeren*. Je keuze wordt onthouden (*onthouden*).\n4. Onder de tabel zie je per regel het oude en het nieuwe bedrag, en hoeveel er niet wordt geïmporteerd.\n5. Klik op **Importeren**. Het uitgegeven bedrag wordt **vervangen** door het totaal uit het rapport. Vink eventueel aan dat regels die niet in het rapport staan worden leeggemaakt.\n\nOpen daarna een begrotingsregel om te zien uit welke transacties het bedrag bestaat.\n\n**Uitgaven per rekening**: de import bewaart per jaar alle transacties met hun grootboekrekening, ook de niet-gekoppelde. In het overzicht zie je per rekening het aantal transacties, het bedrag en het aandeel. Klik op een rekening, of ga naar het tabblad **Uitgaven per rekening**, voor het rapport: per begrotingsregel wat er op die rekening is uitgegeven, naast begroot en het totale uitgegeven bedrag van de regel. Je filtert op rekening, gekoppeld/niet gekoppeld en tag, zoekt op regel, IO-nummer of crediteur, en sorteert door op een kolomkop te klikken. Klik op een regel om de transacties open te klappen. Met *Kopieer* plak je het overzicht in Excel of een mail. Een nieuwe import van hetzelfde jaar vervangt de vorige stand.\n\n# Inkomsten\nSubsidies en bijdragen van andere organisaties voeg je toe met **+ Inkomst**, met een status: *verwacht*, *toegekend* of *ontvangen*. Alleen toegekende en ontvangen inkomsten tellen mee in de ruimte.\n\n# Het overzicht\nBovenaan staat de rekensom **Totaal budget − Gereserveerd = Vrije ruimte**.\n- **Totaal budget** = jaarbudget + inkomsten.\n- **Gereserveerd** = per regel het hoogste van *begroot* en *uitgegeven*, opgeteld. Wat al is uitgegeven is dus altijd bezet, ook als er (nog) niets of te weinig voor begroot was; dat deel zie je apart als *uitgegeven zonder (genoeg) begroting*. **Vrije ruimte** = totaal budget − gereserveerd.\n- **Werkelijke ruimte** = totale ruimte − wat daadwerkelijk is uitgegeven.\n- De balk laat zien hoeveel er is uitgegeven, gereserveerd en nog vrij is. Is er meer gereserveerd dan er ruimte is, dan wordt dat rood gemarkeerd.\n- **Nog te factureren**: per regel het IO-nummer, begroot, gefactureerd en nog open, met het grootste openstaande bedrag bovenaan. Met **Kopieer lijst** plak je de lijst in een mail of in Excel, bijvoorbeeld om leveranciers te vragen op tijd te factureren.\n- **Inhuur personeel**: begroot en uitgegeven per ingehuurde persoon. Heb je uitgaven geïmporteerd, dan zie je ook het totaal op de inhuur-grootboekrekening volgens het financiële rapport.\n- Daaronder zie je de verdeling per grootboekrekening en per tag; klik op een rekening of tag om de bijbehorende begrotingsregels te zien, de structurele beheerlasten en aandachtspunten. Klik op een aandachtspunt om de regel te openen.\n\n# Vooruit begroten\nIn **Meerjarenbegroting** staan alle jaren onder elkaar, met budget, inkomsten, reserveringen, uitgaven en vrije ruimte. Voeg met **+ Jaar toevoegen** een volgend jaar toe. In een begrotingsregel maakt **Kopie naar …** een kopie in het volgende jaar, zonder de uitgaven en het beheerbedrag (zodat beheerlasten niet dubbel tellen). *Beheer cumulatief* telt de jaarlijkse beheerlasten op van alle regels tot en met dat jaar.\n\n# Uitdraaien en exporteren\n**Overzicht / export** maakt een afdrukweergave (of PDF) van één jaar of een reeks jaren, met samenvatting, meerjarenoverzicht, regels, inkomsten en een uitsplitsing per grootboekrekening. Je kunt de regels ook naar Excel of CSV exporteren.\n\n# Instellen\nMet het instellingen-knopje rechtsboven hernoem je het programma en voeg je een programma toe. Daar stel je ook de **kostenplaats per jaar** in: de kostenplaats is het programma in dat jaar, bijvoorbeeld *KP-0000-100 Programma Informatievoorziening 2026*. Hij geldt voor alle regels en inhuur van dat jaar, en bij het importeren komt een deelproject met die code automatisch bij dat jaar. Verder beheer je er de lijst met **grootboekrekeningen** (rekening en omschrijving); bij het importeren worden nieuwe rekeningen automatisch toegevoegd. Hernoem of verwijder je een tag bij Tags & statussen, dan gebeurt dat ook in de begroting."
  },
  {
   "id": "afdelingen",
@@ -15816,7 +15827,7 @@ const HELP_SECTIES = [
    "inhuur"
   ],
   "nav": "inhuur",
-  "tekst": "Onder **Organisatie → Externe inhuur** houd je ingehuurde externen bij.\n\n# Een registratie\nMet **+ Nieuwe inhuur** of **Bewerken** vul je in:\n- contact en functie\n- afdelingen waaraan de registratie gekoppeld is. Staat een gekoppelde afdeling niet meer in het organogram, bijvoorbeeld na een hernoeming in een oudere versie, dan zie je hem apart onder *Staat niet meer in het organogram*. Bovenaan Externe inhuur staat dan ook een melding: kies per oude naam de juiste afdeling en klik op **Toepassen**, of kies **Koppeling weghalen**.\n- begindatum en initiële periode in maanden; de app rekent daarmee de eerste einddatum uit (bijv. 1-1-2027 + 12 maanden = 31-12-2027). Die kun je daarna nog aanpassen, en na een verlenging wordt hij niet meer automatisch herberekend\n- aantal mogelijke verlengingen en verlengduur\n- projectnummer, inkoopordernummer en totaalbedrag\n- bedrijf en of het een ZZP-er is\n- minimaal en maximaal aantal uren per week, en het uurtarief\n\n# Verlengen\n- Vanaf één maand vóór de einddatum signaleert de app dat er een verlenging nodig is: bij het belletje, op het dashboard, met een teller bij Organisatie en op de kaart. Die termijn kun je aanpassen bij Instellingen → **Meldingen**.\n- **↻ Verlengen** schuift de einddatum op met de verlengduur en legt de verlenging vast in een historie. Is het maximum bereikt, dan verdwijnt de knop en heet het contract *Loopt af, max. verlengd*.\n- **Niet verlengen**: het contract loopt gewoon af en verdwijnt uit de signalering. Terugdraaien kan met **↺ Verlenging heropenen**.\n- **Uit dienst melden**: de registratie verhuist naar de inklapbare sectie *Uit dienst*. Terugdraaien kan met **↺ Intrekken**.\n\n# Begroting\nMet **€ Begroting** op de kaart of **€ Begroting instellen…** in het scherm breng je de inhuur ten laste van een begrotingsprogramma. De kosten per jaar worden geraamd uit uren, uurtarief en contractperiode. Zie **Begroting**.\n\n# Kwartaalbeoordeling\nElke drie maanden leg je een kort oordeel vast op vier punten: kwaliteit en functioneren, nut en noodzaak van voortzetting, kosten en budget, en rechtmatigheid. Per punt kies je een stoplicht, met een optionele toelichting. Is een beoordeling nodig, dan zie je dat bij het belletje, op de kaart en op het dashboard. Hoeveel tijd van tevoren stel je in bij Instellingen → **Meldingen**.\n\n# Bijlagen en processen\n- Upload contracten en andere bijlagen, net als bij activiteiten. Daarvoor is een gekoppelde map nodig.\n- Start vanuit de registratie een proces, bijvoorbeeld een offboarding-checklist."
+  "tekst": "Onder **Organisatie → Externe inhuur** houd je ingehuurde externen bij.\n\n# Een registratie\nMet **+ Nieuwe inhuur** of **Bewerken** vul je in:\n- contact en functie\n- afdelingen waaraan de registratie gekoppeld is. Staat een gekoppelde afdeling niet meer in het organogram, bijvoorbeeld na een hernoeming in een oudere versie, dan zie je hem apart onder *Staat niet meer in het organogram*. Bovenaan Externe inhuur staat dan ook een melding: kies per oude naam de juiste afdeling en klik op **Toepassen**, of kies **Koppeling weghalen**.\n- begindatum en initiële periode in maanden; de app rekent daarmee de eerste einddatum uit (bijv. 1-1-2027 + 12 maanden = 31-12-2027). Die kun je daarna nog aanpassen, en na een verlenging wordt hij niet meer automatisch herberekend\n- aantal mogelijke verlengingen en verlengduur\n- projectnummer, inkoopordernummer en totaalbedrag\n- bedrijf en of het een ZZP-er is\n- minimaal en maximaal aantal uren per week, en het uurtarief\n\n# Verlengen\n- Vanaf één maand vóór de einddatum signaleert de app dat er een verlenging nodig is: bij het belletje, op het dashboard, met een teller bij Organisatie en op de kaart. Die termijn kun je aanpassen bij Instellingen → **Meldingen**.\n- **↻ Verlengen** schuift de einddatum op met de verlengduur en legt de verlenging vast in een historie. Is het maximum bereikt, dan verdwijnt de knop en heet het contract *Loopt af, max. verlengd*.\n- **Niet verlengen**: het contract loopt gewoon af en verdwijnt uit de signalering. Terugdraaien kan met **↺ Verlenging heropenen**.\n- **Uit dienst melden**: de registratie verhuist naar de inklapbare sectie *Uit dienst*. Terugdraaien kan met **↺ Intrekken**.\n\n# Begroting\nMet **€ Begroting** op de kaart of **€ Begroting instellen…** in het scherm breng je de inhuur ten laste van een begrotingsprogramma. De kosten per jaar worden geraamd uit uren, uurtarief en contractperiode. Heeft de inhuur per jaar een eigen inkooporder, dan vul je die daar per jaar in; op de kaart zie je dan de IO-nummers per jaar onder Inkooporder. Zie **Begroting**.\n\n# Kwartaalbeoordeling\nElke drie maanden leg je een kort oordeel vast op vier punten: kwaliteit en functioneren, nut en noodzaak van voortzetting, kosten en budget, en rechtmatigheid. Per punt kies je een stoplicht, met een optionele toelichting. Is een beoordeling nodig, dan zie je dat bij het belletje, op de kaart en op het dashboard. Hoeveel tijd van tevoren stel je in bij Instellingen → **Meldingen**.\n\n# Bijlagen en processen\n- Upload contracten en andere bijlagen, net als bij activiteiten. Daarvoor is een gekoppelde map nodig.\n- Start vanuit de registratie een proces, bijvoorbeeld een offboarding-checklist."
  },
  {
   "id": "contacten",
@@ -16148,8 +16159,9 @@ function newBegrInkomst(jaar){
 
 /* ---------- Externe inhuur in de begroting ----------
    Op een inhuurregistratie: x.begroting = { actief, programmaId, rekening, tag, contractnummer,
-     inclVerlengingen, perJaar: { "2026": { begroot, uitgegeven } } }
+     inclVerlengingen, perJaar: { "2026": { begroot, uitgegeven, io? } } }
    De kostenplaats volgt uit het programma en het jaar (prog.jaren[jaar].kp).
+   perJaar[jaar].io is een eigen inkooporder voor dat jaar; leeg = de inkooporder van de registratie.
    Staat `actief` aan, dan verschijnt de inhuur per jaar als afgeleide begrotingsregel (soort "inhuur")
    in het gekozen programma. Die regels worden niet in prog.regels opgeslagen maar steeds opnieuw
    opgebouwd uit de registratie — zo blijven naam, IO-nummer en bedragen altijd in sync. */
@@ -16158,6 +16170,18 @@ function inhuurBegrProgramma(x){
   if (!b || !b.actief) return null;
   const progs = getBegrProgrammas();
   return progs.find(p => p.id === b.programmaId) || (progs.length === 1 ? progs[0] : null);
+}
+/* Inkooporder (IO-nummer) van één jaar: de eigen inkooporder van dat jaar, anders die van de registratie. */
+function inhuurIoVoorJaar(x, jaar){
+  const v = ((x.begroting && x.begroting.perJaar) || {})[jaar];
+  return (v && String(v.io || "").trim()) || x.inkooporder || "";
+}
+/* Jaren met een eigen inkooporder: [[jaar, io], …], oplopend. */
+function inhuurIoPerJaar(x){
+  return Object.entries((x.begroting && x.begroting.perJaar) || {})
+    .filter(([, v]) => v && String(v.io || "").trim())
+    .map(([j, v]) => [Number(j), String(v.io).trim()])
+    .sort((a, c) => a[0] - c[0]);
 }
 function inhuurUrenPerWeek(x){
   const ok = v => v !== null && v !== undefined && v !== "" && !isNaN(v) && Number(v) > 0;
@@ -16186,10 +16210,10 @@ function begrInhuurRegels(p){
     if (inhuurBegrProgramma(x) !== p) continue;
     const b = x.begroting;
     for (const [j, v] of Object.entries(b.perJaar || {})){
-      if (!v || (v.begroot == null && v.uitgegeven == null)) continue;
+      if (!v || (v.begroot == null && v.uitgegeven == null && !String(v.io || "").trim())) continue;
       out.push({ id: "inhuur:" + x.id + ":" + j, jaar: Number(j), soort: "inhuur", tag: b.tag || "",
         projectnaam: "Inhuur " + (inhuurNaam(x) || "(naam ontbreekt)") + (x.functie ? " – " + x.functie : ""),
-        rekening: b.rekening || "", ioNummer: x.inkooporder || "", contractnummer: b.contractnummer || "",
+        rekening: b.rekening || "", ioNummer: inhuurIoVoorJaar(x, j), contractnummer: b.contractnummer || "",
         begroot: v.begroot ?? null, uitgegeven: v.uitgegeven ?? null, beheerJaarlijks: null, activiteitId: null,
         notitie: [x.bedrijfsnaam, formatUrenPerWeek(x.urenMin, x.urenMax), x.uurtarief ? formatEuro(x.uurtarief) + "/uur" : ""].filter(Boolean).join(" · "),
         inhuurId: x.id, afgeleid: true, importInfo: v.importInfo || null });
@@ -16202,7 +16226,8 @@ function inhuurBegrStatusTekst(x){
   const p = inhuurBegrProgramma(x);
   if (!p) return x.begroting && x.begroting.actief ? "Ten laste van de begroting, maar er is geen programma gekozen." : "Niet in de begroting.";
   const jaren = Object.entries(x.begroting.perJaar || {}).filter(([,v]) => v && v.begroot != null).sort((a,b) => a[0] - b[0]);
-  return `Ten laste van programma ${escapeHTML(p.naam)}` + (jaren.length ? ": " + jaren.map(([j,v]) => `${j} ${begrEuro(v.begroot)}`).join(", ") : " (nog geen bedragen)");
+  const io = v => String(v.io || "").trim();
+  return `Ten laste van programma ${escapeHTML(p.naam)}` + (jaren.length ? ": " + jaren.map(([j,v]) => `${j} ${begrEuro(v.begroot)}${io(v) ? ` (IO ${escapeHTML(io(v))})` : ``}`).join(", ") : " (nog geen bedragen)");
 }
 
 /* Kies een inhuurregistratie om (in) de begroting te zetten. */
@@ -16259,25 +16284,27 @@ function openInhuurBegrEditor(inhuurId, opts={}){
         <div class="row"><label>Tag</label><input id="ibTag" list="ibTagList" value="${escapeHTML(b.tag)}" autocomplete="off"><datalist id="ibTagList">${tags.map(t => `<option value="${escapeHTML(t)}">`).join("")}</datalist></div>
         <div class="row"><label>Contractnummer (inkoopsysteem)</label><input id="ibCn" value="${escapeHTML(b.contractnummer)}"></div>
       </div>
-      <div class="begr-sub" style="margin:-4px 0 12px">Inkooporder (IO-nummer): <b>${escapeHTML(bron().inkooporder || "nog niet ingevuld")}</b> — wijzig je bij de inhuurregistratie.</div>
+      <div class="begr-sub" style="margin:-4px 0 12px">Inkooporder (IO-nummer) van de registratie: <b>${escapeHTML(bron().inkooporder || "nog niet ingevuld")}</b> — wijzig je bij de inhuurregistratie. Hoort een jaar bij een andere inkooporder, vul die dan hieronder bij dat jaar in.</div>
       <div class="row"><label>Bedragen per jaar</label>
         <div class="begr-raming" id="ibRaming"></div>
-        <table class="begr-table begr-ib"><thead><tr><th>Jaar</th><th>Kostenplaats</th><th class="n">Begroot (€)</th><th class="n">Uitgegeven (€)</th><th></th></tr></thead><tbody id="ibJaren"></tbody></table>
+        <table class="begr-table begr-ib"><thead><tr><th>Jaar</th><th>Kostenplaats</th><th title="Leeg: de inkooporder van de registratie">Inkooporder (IO)</th><th class="n">Begroot (€)</th><th class="n">Uitgegeven (€)</th><th></th></tr></thead><tbody id="ibJaren"></tbody></table>
         <button type="button" class="ghost-btn" id="ibJaarErbij" style="margin-top:6px">+ Jaar toevoegen</button>
       </div>
     </div>
     <div class="modal-actions">
       ${opts.vanuitRegistratie ? `` : `<button class="secondary" id="ibNaarReg" style="margin-right:auto">Naar registratie</button>`}
       <button class="secondary" id="ibCancel">Annuleren</button><button class="primary" id="ibSave" ${progs.length ? "" : "disabled"}>Opslaan</button>
-    </div>`, 720);
+    </div>`, 840);
   const $ = s => m.el.querySelector(s);
   // Bedragen uit de invoervelden terug in b.perJaar zetten (vóór elke hertekening)
   const leesJaren = ()=>{
     let fout = null;
     m.el.querySelectorAll("[data-ibj]").forEach(inp => {
-      const j = inp.dataset.ibj, veld = inp.dataset.veld, v = parseBedrag(inp.value);
-      if (inp.value.trim() && v === null) fout = `Het bedrag bij ${j} is niet geldig.`;
+      const j = inp.dataset.ibj, veld = inp.dataset.veld;
       b.perJaar[j] = b.perJaar[j] || { begroot: null, uitgegeven: null };
+      if (veld === "io"){ b.perJaar[j].io = inp.value.trim(); return; }
+      const v = parseBedrag(inp.value);
+      if (inp.value.trim() && v === null) fout = `Het bedrag bij ${j} is niet geldig.`;
       b.perJaar[j][veld] = v;
     });
     return fout;
@@ -16300,8 +16327,8 @@ function openInhuurBegrEditor(inhuurId, opts={}){
       leesJaren();
       const nu = inhuurBegrRaming(bron(), b.inclVerlengingen);
       if (!nu) return;
-      // Begroot overschrijven; jaren buiten de periode zonder uitgaven vervallen, uitgaven blijven staan
-      for (const j of Object.keys(b.perJaar)) if (!(j in nu.perJaar) && b.perJaar[j].uitgegeven == null) delete b.perJaar[j];
+      // Begroot overschrijven; jaren buiten de periode zonder uitgaven en zonder eigen IO vervallen, uitgaven en IO blijven staan
+      for (const j of Object.keys(b.perJaar)) if (!(j in nu.perJaar) && b.perJaar[j].uitgegeven == null && !b.perJaar[j].io) delete b.perJaar[j];
       for (const [j, v] of Object.entries(nu.perJaar)) b.perJaar[j] = Object.assign({}, b.perJaar[j], { begroot: v, uitgegeven: b.perJaar[j]?.uitgegeven ?? null });
       tekenJaren();
     };
@@ -16312,10 +16339,11 @@ function openInhuurBegrEditor(inhuurId, opts={}){
     $("#ibJaren").innerHTML = jaren.length ? jaren.map(j => `<tr>
         <td><b>${j}</b></td>
         <td>${escapeHTML(begrKostenplaatsLabel(kpProg, j)) || `<span class="cat-empty" style="padding:0" title="Stel de kostenplaats per jaar in bij Begroting instellen">nog niet ingesteld</span>`}</td>
+        <td><input class="begr-io-in" data-ibj="${j}" data-veld="io" value="${escapeHTML(b.perJaar[j].io || "")}" placeholder="${escapeHTML(bron().inkooporder || "IO-nummer")}" title="Inkooporder voor ${j}. Leeg: de inkooporder van de registratie." aria-label="Inkooporder ${j}"></td>
         <td class="n"><input class="begr-budget-in" data-ibj="${j}" data-veld="begroot" inputmode="decimal" value="${escapeHTML(bedragInvoer(b.perJaar[j].begroot))}"></td>
         <td class="n"><input class="begr-budget-in" data-ibj="${j}" data-veld="uitgegeven" inputmode="decimal" value="${escapeHTML(bedragInvoer(b.perJaar[j].uitgegeven))}" placeholder="—"></td>
         <td class="n"><button type="button" class="ghost-btn danger" data-ibdel="${j}" title="Jaar verwijderen">×</button></td></tr>`).join("")
-      : `<tr><td colspan="5" class="cat-empty">Nog geen jaren.</td></tr>`;
+      : `<tr><td colspan="6" class="cat-empty">Nog geen jaren.</td></tr>`;
     m.el.querySelectorAll("[data-ibdel]").forEach(btn => btn.onclick = ()=>{ leesJaren(); delete b.perJaar[btn.dataset.ibdel]; tekenJaren(); });
   }
   const toonVelden = ()=>{ $("#ibVelden").style.opacity = $("#ibActief").checked ? "1" : ".45"; };
@@ -16334,7 +16362,10 @@ function openInhuurBegrEditor(inhuurId, opts={}){
   $("#ibSave").onclick = ()=>{
     const fout = leesJaren();
     if (fout){ alert(fout); return; }
-    for (const j of Object.keys(b.perJaar)) if (b.perJaar[j].begroot == null && b.perJaar[j].uitgegeven == null) delete b.perJaar[j];
+    for (const j of Object.keys(b.perJaar)){
+      if (!b.perJaar[j].io) delete b.perJaar[j].io;
+      if (b.perJaar[j].begroot == null && b.perJaar[j].uitgegeven == null && !b.perJaar[j].io) delete b.perJaar[j];
+    }
     x.begroting = { actief: $("#ibActief").checked, programmaId: $("#ibProg").value, rekening: $("#ibRek").value,
       tag: $("#ibTag").value.trim(), contractnummer: $("#ibCn").value.trim(), inclVerlengingen: b.inclVerlengingen, perJaar: b.perJaar };
     markDirty(); m.close();

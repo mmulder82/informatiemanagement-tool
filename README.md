@@ -67,7 +67,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - inkomsten zoals subsidies.
 - In één blik zie je **budget − gereserveerd = vrije ruimte**, wat er daadwerkelijk is uitgegeven en wat er nog gefactureerd moet worden.
 - **Uitgaven importeren.** Je leest een rapport met crediteurtransacties uit het financiële systeem in (Excel of CSV). De app koppelt de transacties via het IO-nummer aan de juiste begrotingsregels.
-- Externe inhuur kan rechtstreeks ten laste van de begroting komen. De kosten worden dan per jaar berekend.
+- Externe inhuur kan rechtstreeks ten laste van de begroting komen. De kosten worden dan per jaar berekend. Krijgt de inhuur elk jaar een nieuwe inkooporder, dan geef je elk jaar zijn eigen IO-nummer.
 - Begrotingsregels die aan een activiteit gekoppeld zijn, zie je terug in die activiteit en bij de afdeling. Vanuit een activiteit voeg je direct een regel toe en kies je bij welk programma die hoort.
 - Je kunt het overzicht exporteren naar Excel of PDF.
 
