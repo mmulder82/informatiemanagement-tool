@@ -528,6 +528,9 @@
   .dropzone.drag{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
   .dropzone.disabled{cursor:not-allowed;color:#c0c0c4;border-style:dotted}
   .dropzone.disabled:hover{border-color:var(--border-strong);color:#c0c0c4;background:transparent}
+  .dropzone:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  [data-plak-bestanden]:focus{outline:none}
+  .att-plak-melding{margin-top:6px;font-size:12px;line-height:1.45;color:#8a5a00;background:#fff4d6;border:1px solid #f3dca0;border-radius:8px;padding:6px 9px}
   .att-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .att-row{
     display:grid;grid-template-columns:auto 1fr auto auto auto;gap:10px;align-items:center;
@@ -1093,6 +1096,16 @@
   .zr-extra{flex-shrink:0;display:flex;align-items:center;gap:6px}
   .zr-due{font-size:11.5px;color:var(--muted)}
   .zr-go{color:#c4c9d2;font-size:11px;flex-shrink:0}
+  .zr-act{
+    flex-shrink:0;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border-strong);background:#fff;color:var(--text);
+    border-radius:6px;padding:3px 9px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap;transition:all .1s;
+  }
+  .zr-act .fa{font-size:10.5px;color:var(--accent)}
+  .zr-act:hover, .zr-act:focus-visible{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .na-contact{display:flex;align-items:center;gap:10px}
+  .na-contact-naam{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+  .na-contact-naam .fa{color:var(--accent);font-size:12px}
+  .na-contact input{flex:1;min-width:0}
   .zr-item mark, .zr-bron mark{background:#fff1b8;color:inherit;border-radius:3px;padding:0 1px}
   .zr-meer{border:0;background:none;color:var(--accent);font-size:12.5px;font-family:inherit;cursor:pointer;padding:8px 10px 2px;display:inline-flex;align-items:center;gap:6px}
   .zr-meer:hover{text-decoration:underline}
@@ -2106,8 +2119,20 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.54.2";
+const APP_VERSION = "4.56.0";
 const CHANGELOG = [
+  { version: "4.56.0", datum: "2026-12-07", items: [
+    "Bestanden kun je nu ook plakken in een activiteit. Kopieer een bestand, klik in de opengeklapte activiteit en druk op Ctrl+V (Mac: ⌘V). Het komt bij Bestanden.",
+    "Een geplakte schermafbeelding krijgt een herkenbare naam met datum en tijd, zoals 'Geplakt 2026-12-07 10.15.png'.",
+    "Kan de browser het gekopieerde bestand niet lezen, bijvoorbeeld bij sommige bijlagen uit Outlook, dan zie je een melding met wat je wel kunt doen.",
+    "Het vak Bestanden is nu ook met het toetsenbord te bedienen: Tab erheen en druk op Enter om een bestand te kiezen.",
+  ]},
+  { version: "4.55.0", datum: "2026-12-07", items: [
+    "Zoek je op een naam, dan staat bij elke persoon in de zoekresultaten de knop + Activiteit. Je maakt daarmee meteen een activiteit aan met die persoon als contactpersoon.",
+    "De afdeling waar de persoon bij hoort, is daarbij al gekozen. Hoort iemand bij meer afdelingen, dan staan die bovenaan de keuzelijst.",
+    "Zoeken vindt activiteiten nu ook op de naam van een contactpersoon. Je ziet dan 'Contactpersoon: …' bij het resultaat.",
+    "Aanmaken en openen vanuit Nieuwe activiteit brengt je nu ook bij College B&W en Control direct naar de nieuwe activiteit.",
+  ]},
   { version: "4.54.2", datum: "2026-12-03", items: [
     "De melding bij Open map dat de map van een activiteit nog een oude naam heeft, staat nu in rood, zodat hij beter opvalt.",
   ]},
@@ -6544,6 +6569,15 @@ function zoekOpenActiviteit(ref){
   renderSidebar(); renderMain();
   scrollToProject(p.id);
 }
+/* Gegevens voor de knop '+ Activiteit' bij een persoon in de zoekresultaten: de persoon wordt
+   contactpersoon van de nieuwe activiteit en de gekoppelde afdeling(en) staan bovenaan de keuzelijst.
+   Alleen afdelingen met een eigen scherm tellen mee (organogram, of Raad/Griffie/College/Control). */
+function zoekNieuweAct(naam, contactId, afdelingen, rol, email, telefoon){
+  naam = (naam || "").trim();
+  if (!naam || isGeenPersoonsnaam(naam)) return null;
+  const afds = [...new Set((afdelingen || []).filter(afdelingHeeftScherm))];
+  return { naam, contactId: contactId || null, afdelingen: afds, rol: rol || "", email: email || "", telefoon: telefoon || "" };
+}
 function statusPillHTML(st){
   const cls = { lopend:"lopend", afgerond:"afgerond", "on hold":"onhold", gearchiveerd:"gearchiveerd" }[st] || "lopend";
   return `<span class="pill ${cls}" style="font-size:10px;padding:1px 6px">${escapeHTML(st || "lopend")}</span>`;
@@ -6560,15 +6594,19 @@ function runGlobalSearch(q){
   // Activiteiten (afdelingen, College/Control en congressen)
   const acts = [];
   const acties = [];
+  const contactNaamById = new Map(getContacts().map(c => [c.id, c.naam || ""]));
   for (const ref of collectActivities()){
     const p = ref.p;
     const bron = ref.kind === "congres" ? `${ref.isOverleg ? "Overleg" : "Congres"} · ${ref.congresNaam}` : `Afdeling · ${ref.afdNaam}`;
     const logTekst = (p.logboek||[]).map(l => l.text || "");
-    if (zoekMatch(terms, p.titel, p.omschrijving, p.tags, logTekst)){
+    const contactNamen = (p.contacten||[]).map(l => contactNaamById.get(l.contactId)).filter(Boolean);
+    if (zoekMatch(terms, p.titel, p.omschrijving, p.tags, logTekst, contactNamen)){
       let snippet = "";
       if (!zoekMatch(terms, p.titel)){
         const tagHit = (p.tags||[]).find(t => zoekMatch(terms, t));
+        const ctHit = contactNamen.find(n => zoekMatch(terms, n));
         if (tagHit) snippet = `Tag: ${tagHit}`;
+        else if (ctHit) snippet = `Contactpersoon: ${ctHit}`;
         else if (zoekMatch(terms, p.omschrijving)) snippet = zoekSnippet(p.omschrijving, terms);
         else {
           const log = logTekst.find(t => zoekMatch(terms, t)) || logTekst.find(t => terms.some(x => t.toLowerCase().includes(x)));
@@ -6637,7 +6675,8 @@ function runGlobalSearch(q){
       mgrGezien.add(a.naam);
       const ct = getContact(state.afdelingen[a.naam]?.managerContactId) || getContacts().find(c => normName(c.naam) === normName(m));
       mensen.push({ titel: m, icon: "managers", bron: `Manager · ${a.naam}`,
-        email: ct?.email, telefoon: ct?.telefoon, go: ()=> zoekGaNaarAfdeling(a.naam, "mensen") });
+        email: ct?.email, telefoon: ct?.telefoon, go: ()=> zoekGaNaarAfdeling(a.naam, "mensen"),
+        nieuweAct: zoekNieuweAct(m, ct?.id, [a.naam], "Manager", ct?.email, ct?.telefoon) });
     }
   }
   for (const b of getBeheerders()){
@@ -6645,7 +6684,8 @@ function runGlobalSearch(q){
       mensen.push({ titel: beheerderNaam(b) || beheerderEmail(b) || "(naamloos)", icon: "beheerders",
         email: beheerderEmail(b), telefoon: beheerderTelefoon(b),
         bron: `Functioneel beheerder${(b.afdelingen||[]).length ? " · " + b.afdelingen.join(", ") : ""}`,
-        go: ()=> openBeheerderEditor(b.id) });
+        go: ()=> openBeheerderEditor(b.id),
+        nieuweAct: zoekNieuweAct(beheerderNaam(b), b.contactId, b.afdelingen, "Functioneel beheerder", beheerderEmail(b), beheerderTelefoon(b)) });
     }
   }
   for (const x of getExterneInhuur()){
@@ -6653,7 +6693,8 @@ function runGlobalSearch(q){
       mensen.push({ titel: inhuurNaam(x) || x.projectnummer || "(naamloos)", icon: "inhuur",
         email: inhuurEmail(x), telefoon: inhuurTelefoon(x),
         bron: `Externe inhuur${x.projectnummer ? " · " + x.projectnummer : ""}${(x.afdelingen||[]).length ? " · " + x.afdelingen.join(", ") : ""}`,
-        go: ()=> openInhuurEditor(x.id) });
+        go: ()=> openInhuurEditor(x.id),
+        nieuweAct: zoekNieuweAct(inhuurNaam(x), x.contactId, x.afdelingen, "", inhuurEmail(x), inhuurTelefoon(x)) });
     }
   }
   for (const c of getContacts()){
@@ -6662,34 +6703,39 @@ function runGlobalSearch(q){
       mensen.push({ titel: c.naam || c.email || "(naamloos)", icon: "contacten",
         email: c.email, telefoon: c.telefoon,
         bron: ["Contact", c.rol, bd && bd.naam, contactAfdeling(c)].filter(Boolean).join(" · "),
-        go: ()=> openContactEditor(c.id, ()=>{ renderMain(); renderSidebar(); }) });
+        go: ()=> openContactEditor(c.id, ()=>{ renderMain(); renderSidebar(); }),
+        nieuweAct: zoekNieuweAct(c.naam, c.id, [contactAfdeling(c)], c.rol, c.email, c.telefoon) });
     }
   }
   for (const pp of (state.collegeleden||[])){
     if (zoekMatch(terms, personNaam(pp), pp.functie, pp.portefeuille)){
       mensen.push({ titel: personNaam(pp) || "(naamloos)", icon: "user", bron: ["College B&W", pp.functie, pp.portefeuille].filter(Boolean).join(" · "),
         email: resolveContactField(pp, "email"), telefoon: resolveContactField(pp, "telefoon"),
-        go: ()=>{ activeView = "college-bw"; renderSidebar(); renderMain(); } });
+        go: ()=>{ activeView = "college-bw"; renderSidebar(); renderMain(); },
+        nieuweAct: zoekNieuweAct(personNaam(pp), pp.contactId, ["College B&W"], pp.functie, resolveContactField(pp, "email"), resolveContactField(pp, "telefoon")) });
     }
   }
   for (const pp of (state.controlPersonen||[])){
     if (zoekMatch(terms, personNaam(pp), pp.functie)){
       mensen.push({ titel: personNaam(pp) || "(naamloos)", icon: "user", bron: ["Control", pp.functie].filter(Boolean).join(" · "),
         email: resolveContactField(pp, "email"), telefoon: resolveContactField(pp, "telefoon"),
-        go: ()=>{ activeView = "control-functies"; renderSidebar(); renderMain(); } });
+        go: ()=>{ activeView = "control-functies"; renderSidebar(); renderMain(); },
+        nieuweAct: zoekNieuweAct(personNaam(pp), pp.contactId, ["Control"], pp.functie, resolveContactField(pp, "email"), resolveContactField(pp, "telefoon")) });
     }
   }
   // Directeuren van sectoren, burgemeester en gemeentesecretaris (organogram)
+  // [plek, bron, gekoppelde afdelingen, rol bij een nieuwe activiteit]
   const orgPlekken = [
-    ...ORG.filter(b => b.sector !== "Sector overstijgend").map(b => [sectorDirecteurPlek(b), `Directeur · ${b.sector}`]),
-    [topFunctiePlek("burgemeester"), "Burgemeester"],
-    [topFunctiePlek("gemeentesecretaris"), "Gemeentesecretaris / algemeen directeur"],
+    ...ORG.filter(b => b.sector !== "Sector overstijgend").map(b => [sectorDirecteurPlek(b), `Directeur · ${b.sector}`, [], "Directeur"]),
+    [topFunctiePlek("burgemeester"), "Burgemeester", ["College B&W"], "Burgemeester"],
+    [topFunctiePlek("gemeentesecretaris"), "Gemeentesecretaris / algemeen directeur", [], "Gemeentesecretaris"],
   ];
-  for (const [pl, bron] of orgPlekken){
+  for (const [pl, bron, afds, rol] of orgPlekken){
     const n = plekNaam(pl);
     if (n && zoekMatch(terms, n)){
       const c = plekContact(pl);
-      mensen.push({ titel: n, icon: "managers", bron, email: c?.email, telefoon: c?.telefoon, go: ()=> navTo("organogram") });
+      mensen.push({ titel: n, icon: "managers", bron, email: c?.email, telefoon: c?.telefoon, go: ()=> navTo("organogram"),
+        nieuweAct: zoekNieuweAct(n, c?.id, afds, rol, c?.email, c?.telefoon) });
     }
   }
   add("mensen", "Mensen", "managers", mensen);
@@ -6797,7 +6843,7 @@ function renderZoekView(main){
     ${totaal ? `<div class="zr-chips" role="tablist">${chips}</div>` : `
       <div class="empty" style="border:1px dashed #d1d5db;border-radius:12px;padding:28px;text-align:center">
         <h3 style="margin:0 0 6px">Niets gevonden</h3>
-        <p style="margin:0;color:var(--muted)">Controleer de spelling of zoek op een deel van het woord. Er wordt gezocht in activiteiten (titel, omschrijving, tags en logboek), acties, afdelingen, teams, mensen, bedrijven, software, processen, wetten, standaarden, congressen en apps.</p>
+        <p style="margin:0;color:var(--muted)">Controleer de spelling of zoek op een deel van het woord. Er wordt gezocht in activiteiten (titel, omschrijving, tags, contactpersonen en logboek), acties, afdelingen, teams, mensen, bedrijven, software, processen, wetten, standaarden, congressen en apps.</p>
       </div>`}
     <div id="zrGroepen"></div>
   `;
@@ -6829,8 +6875,11 @@ function renderZoekView(main){
           </div>` : ``}
         </div>
         ${it.extra ? `<div class="zr-extra">${it.extra}</div>` : ``}
+        ${it.nieuweAct ? `<button type="button" class="zr-act" data-na-act title="Nieuwe activiteit met ${escapeHTML(it.nieuweAct.naam)} als contactpersoon" aria-label="Nieuwe activiteit met ${escapeHTML(it.nieuweAct.naam)} als contactpersoon">${faIcon("plus")}Activiteit</button>` : ``}
         <span class="zr-go">${faIcon("chev")}</span>`;
-      row.onclick = (e)=>{ if (e.target.closest("a, [data-copy]")) return; it.go(); };
+      row.onclick = (e)=>{ if (e.target.closest("a, [data-copy], [data-na-act]")) return; it.go(); };
+      const naBtn = row.querySelector("[data-na-act]");
+      if (naBtn) naBtn.onclick = (e)=>{ e.stopPropagation(); openNieuweActiviteitModal({ persoon: it.nieuweAct }); };
       row.onkeydown = (e)=>{ if (e.key === "Enter" && e.target === row){ e.preventDefault(); it.go(); } };
       lijst.appendChild(row);
     }
@@ -8666,12 +8715,23 @@ function renderCongressenView(main, soort){
 
 /* ---------- Nieuwe activiteit vanaf het dashboard ----------
    Snel een activiteit aanmaken bij een afdeling of congres zonder eerst te navigeren.
-   De laatst gekozen bestemming wordt onthouden (alleen deze sessie). */
+   De laatst gekozen bestemming wordt onthouden (alleen deze sessie).
+   opts.persoon (vanuit de zoekresultaten, zie zoekNieuweAct): { naam, contactId, afdelingen, rol, email, telefoon }.
+   De persoon wordt contactpersoon van de activiteit; de gekoppelde afdelingen staan bovenaan en de
+   eerste is al gekozen. Zonder gekoppelde afdeling is er nog niets gekozen. */
 let laatsteNieuweActBestemming = "";
-function openNieuweActiviteitModal(){
+function openNieuweActiviteitModal(opts = {}){
+  const persoon = opts.persoon || null;
+  const voorkeur = persoon ? persoon.afdelingen.map(n => "afdeling|" + n) : [];
+  const gekozen = persoon ? (voorkeur[0] || "") : laatsteNieuweActBestemming;
   const groups = {};
+  if (voorkeur.length){
+    groups[persoon.afdelingen.length === 1 ? `Afdeling van ${persoon.naam}` : `Afdelingen van ${persoon.naam}`] =
+      persoon.afdelingen.map(n => ({ val: "afdeling|" + n, label: n }));
+  }
   for (const block of ORG){
     for (const a of block.afdelingen){
+      if (voorkeur.includes("afdeling|" + a.naam)) continue;
       (groups[block.sector] = groups[block.sector] || []).push({ val: "afdeling|" + a.naam, label: a.naam });
     }
   }
@@ -8682,14 +8742,16 @@ function openNieuweActiviteitModal(){
   }
   const optHtml = Object.entries(groups).map(([grp, opts]) =>
     `<optgroup label="${escapeHTML(grp)}">${opts.map(o =>
-      `<option value="${escapeHTML(o.val)}" ${o.val === laatsteNieuweActBestemming ? "selected" : ""}>${escapeHTML(o.label)}</option>`).join("")}</optgroup>`).join("");
+      `<option value="${escapeHTML(o.val)}" ${o.val === gekozen ? "selected" : ""}>${escapeHTML(o.label)}</option>`).join("")}</optgroup>`).join("");
 
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
   backdrop.innerHTML = `
     <div class="modal" style="max-width:520px">
       <h3 style="margin:0 0 6px">Nieuwe activiteit</h3>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Leg snel een activiteit vast. De rest (acties, contacten, logboek) vul je later aan op de activiteitskaart.</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${persoon
+        ? `Leg snel een activiteit vast met <b>${escapeHTML(persoon.naam)}</b> als contactpersoon. De rest (acties, logboek) vul je later aan op de activiteitskaart.`
+        : `Leg snel een activiteit vast. De rest (acties, contacten, logboek) vul je later aan op de activiteitskaart.`}</div>
       <div class="row">
         <label>Titel</label>
         <input id="naTitel" placeholder="Waar gaat het over?" autocomplete="off">
@@ -8701,6 +8763,13 @@ function openNieuweActiviteitModal(){
           ${optHtml}
         </select>
       </div>
+      ${persoon ? `<div class="row">
+        <label>Contactpersoon</label>
+        <div class="na-contact">
+          <span class="na-contact-naam" title="${escapeHTML(persoon.naam)}">${faIcon("user")}${escapeHTML(persoon.naam)}</span>
+          <input id="naRol" placeholder="Rol in dit verband (optioneel)" aria-label="Rol in dit verband" value="${escapeHTML(persoon.rol)}" autocomplete="off">
+        </div>
+      </div>` : ``}
       <div class="row" style="display:flex;gap:10px">
         <div style="flex:1"><label>Startdatum</label><input id="naStart" type="date" value="${todayISO()}"></div>
         <div style="flex:1"><label>Einddatum</label><input id="naEind" type="date"></div>
@@ -8744,6 +8813,11 @@ function openNieuweActiviteitModal(){
     p.prioriteit = $("#naPrio").value;
     p.omschrijving = $("#naOmschrijving").value.trim();
     p._open = openen;
+    if (persoon){
+      const cid = getContact(persoon.contactId) ? persoon.contactId
+        : findOrCreateContactByName(persoon.naam, "", persoon.email, persoon.telefoon);
+      if (cid) p.contacten.push({ id: uid(), contactId: cid, rol: $("#naRol").value.trim() });
+    }
     let congres = null;
     if (type === "afdeling"){
       ensureAfd(id);
@@ -8761,7 +8835,7 @@ function openNieuweActiviteitModal(){
     if (openen){
       ensureScopeShows(p);
       if (congres){ openCongressen.add(congres.id); activeView = congresView(congres); }
-      else { activeView = id; afdTab = "activiteiten"; }
+      else { activeView = viewVoorAfdeling(id); afdTab = "activiteiten"; }
       renderSidebar(); renderMain();
       scrollToProject(p.id);
     } else {
@@ -15570,7 +15644,7 @@ const HELP_SECTIES = [
    "zoeken"
   ],
   "nav": "",
-  "tekst": "Typ in het zoekveld bovenin. Je ziet meteen een resultatenpagina met alle treffers, gegroepeerd per soort: Activiteiten, Acties, Afdelingen, Teams, Mensen, Bedrijven, Software, Processen & wetten, Congressen, Standaarden, Beleid en Apps.\n\n- Bij elk resultaat staat waar het vandaan komt, bijvoorbeeld *Afdeling · Burgerzaken* of *Actie bij …*. Het zoekwoord is geel gemarkeerd.\n- Staat het woord in de omschrijving, een tag of het logboek van een activiteit, dan zie je dat stukje tekst erbij.\n- Je kunt op meerdere woorden tegelijk zoeken, bijvoorbeeld *contract jansen*.\n- Met de knoppen bovenaan, of in het menu links, filter je op één soort. Per soort zie je eerst zes resultaten. **Toon alle** laat de rest zien.\n- Bij **Mensen** staan ook e-mailadres en telefoonnummer, met een kopieerknop. Klik op het adres om te mailen of op het nummer om te bellen.\n\n# Naar een resultaat gaan\nKlik op een resultaat en je gaat er direct naartoe. Een activiteit klapt open en wordt kort opgelicht, of het juiste tabblad van de afdeling opent.\n- Terug naar de resultaten: klik in het zoekveld of druk op Enter.\n- **Esc** of het kruisje wist de zoekopdracht. Je gaat dan terug naar waar je was.\n\n# Toetsenbord\nAlle menu-onderdelen zijn met Tab en Enter te bedienen. **⌘⇧L** (Windows: Ctrl+Shift+L) opent Snel vastleggen vanuit elk scherm."
+  "tekst": "Typ in het zoekveld bovenin. Je ziet meteen een resultatenpagina met alle treffers, gegroepeerd per soort: Activiteiten, Acties, Afdelingen, Teams, Mensen, Bedrijven, Software, Processen & wetten, Congressen, Standaarden, Beleid en Apps.\n\n- Bij elk resultaat staat waar het vandaan komt, bijvoorbeeld *Afdeling · Burgerzaken* of *Actie bij …*. Het zoekwoord is geel gemarkeerd.\n- Staat het woord in de omschrijving, een tag, de naam van een contactpersoon of het logboek van een activiteit, dan zie je dat stukje tekst erbij.\n- Je kunt op meerdere woorden tegelijk zoeken, bijvoorbeeld *contract jansen*.\n- Met de knoppen bovenaan, of in het menu links, filter je op één soort. Per soort zie je eerst zes resultaten. **Toon alle** laat de rest zien.\n- Bij **Mensen** staan ook e-mailadres en telefoonnummer, met een kopieerknop. Klik op het adres om te mailen of op het nummer om te bellen.\n\n# Activiteit aanmaken vanuit een persoon\nBij elke persoon onder **Mensen** staat de knop **+ Activiteit**. Daarmee maak je meteen een activiteit aan met die persoon als contactpersoon.\n- De afdeling waar de persoon bij hoort, staat al gekozen. Bij een functioneel beheerder of externe inhuur met meer afdelingen staan die bovenaan de keuzelijst en is de eerste gekozen.\n- Hoort de persoon nergens bij, zoals een contact van een ander bedrijf, dan kies je zelf de afdeling of het congres.\n- Bij **Rol in dit verband** staat al een voorstel, zoals *Functioneel beheerder*. Pas het aan of maak het leeg.\n- Geef een titel en klik op **Aanmaken**. De nieuwe activiteit staat dan direct in de zoekresultaten. **Aanmaken en openen** brengt je naar de activiteit.\n\n# Naar een resultaat gaan\nKlik op een resultaat en je gaat er direct naartoe. Een activiteit klapt open en wordt kort opgelicht, of het juiste tabblad van de afdeling opent.\n- Terug naar de resultaten: klik in het zoekveld of druk op Enter.\n- **Esc** of het kruisje wist de zoekopdracht. Je gaat dan terug naar waar je was.\n\n# Toetsenbord\nAlle menu-onderdelen zijn met Tab en Enter te bedienen. **⌘⇧L** (Windows: Ctrl+Shift+L) opent Snel vastleggen vanuit elk scherm."
  },
  {
   "id": "opslag",
@@ -15599,7 +15673,7 @@ const HELP_SECTIES = [
   "icon": "activiteiten",
   "views": [],
   "nav": "",
-  "tekst": "Een activiteit is alles waar je mee bezig bent bij een afdeling, een congres of het College B&W: een project, een vraag, een traject. Een activiteit maak je aan met **+ Nieuwe activiteit** op het tabblad Activiteiten van een afdeling. Klik op een activiteitskaart om hem open of dicht te klappen.\n\n# Opbouw van de kaart\nEen opengeklapte activiteit bestaat uit twee delen:\n- **Links** staat waar je mee werkt: de titel, de omschrijving, de acties en het logboek.\n- **Rechts** staat een zijpaneel met de eigenschappen (status, prioriteit, startdatum en deadline) en alles wat je aan de activiteit koppelt: tags, contactpersonen, links, bestanden, processen en financiën. Onderaan zie je wanneer de activiteit is aangemaakt en voor het laatst is gewijzigd.\n- Op een smal scherm staan de eigenschappen bovenaan en de rest onder het logboek.\n\n# Basisgegevens\n- **Titel**: klik op de titel bovenaan om hem aan te passen.\n- **Omschrijving**: vrije tekst. Het veld groeit mee met je tekst.\n- **Status**: één klik op *lopend*, *on hold*, *afgerond* of *gearchiveerd*.\n- **Prioriteit**: *hoog*, *midden* of *laag*.\n- **Startdatum en deadline**: een verlopen deadline staat in rood, zolang de activiteit niet is afgerond of gearchiveerd.\n- **Tags**: klik op **+ Tag**. Dan verschijnen je eerder gebruikte tags, de meest gebruikte eerst en groter. Eén klik voegt een tag toe; met **Klaar** sluit je de lijst. Een nieuwe tag maak je via **Nieuwe of andere tag…**.\n\n# Acties\nConcrete to-do's bij de activiteit, met een optionele deadline. Afgevinkte acties verhuizen naar een ingeklapt archief op de kaart. Alle acties samen zie je in het scherm **Acties**.\n\n# Contactpersonen\n- Koppel mensen uit je contactenregister. Typ een naam en kies een suggestie.\n- Je vindt hier ook managers, collegeleden en control-personen die nog niet in Contacten staan; die worden dan automatisch toegevoegd.\n- De **rol** stel je per activiteit in, omdat iemands rol per verband kan verschillen. Naam, e-mail en telefoon komen uit het centrale contact.\n- Met het prullenbakje haal je iemand weg bij deze activiteit; het contact zelf blijft bestaan. Met × in de contactregel koppel je het contact los, zodat je een ander kunt kiezen.\n\n# Links\nHandige webadressen bij de activiteit, zoals een SharePoint-map, een Topdesk-melding of een document.\n- Een link staat als klikbare regel, met de naam en daaronder het adres.\n- Met het potlood pas je de naam of het adres aan; **Klaar** of Enter sluit het bewerken. Met het prullenbakje verwijder je de link.\n- Typ je een adres zonder *https://*, dan vult de app dat zelf aan.\n\n# Logboek\nJe verslag van wat er is gebeurd: notities, mails en gesprekken. Zie **Logboek, opmaak en Snel vastleggen**.\n- Het logboek toont de vijf nieuwste notities. Met **Toon oudere notities** zie je de rest.\n- Bewerken (potlood) en verwijderen (prullenbakje) verschijnen als je met de muis over een notitie beweegt.\n- De uitleg over opmaak en plakken staat ingeklapt onder **Opmaak en plakken**.\n\n# Bijlagen\n- Sleep bestanden naar het vak, of klik om te bladeren. Ze worden opgeslagen in een eigen submap van je gekoppelde map; klik op een bijlage om hem te openen.\n- Bestanden die je zelf buiten de app in die map zet, worden automatisch herkend als je de activiteit opent. Bestanden die je uit die map hebt verwijderd (of verplaatst of hernoemd), verdwijnen dan ook uit de lijst. Met **Vernieuwen** (de twee pijltjes naast *Bestanden*) laat je de map op elk moment opnieuw uitlezen; de knop meldt kort hoeveel bestanden er zijn toegevoegd en verwijderd. Het mapje ernaast is **Open map**.\n- Krijgt de afdeling, het congres of het overleg een andere naam, of verplaats je de activiteit, dan verhuist de map met bestanden mee. Staat een map toch nog onder een oude naam, dan zet de app hem terug zodra je de activiteit openklapt.\n- Een bestand met dezelfde naam als een bestaande bijlage krijgt automatisch een unieke naam, bijvoorbeeld *rapport (2).pdf*.\n\n# PDF's ondertekenen, invullen en samenvoegen\n- Achter elke PDF-bijlage staat de knop **Openen in PDF-tool**. Die opent de PDF in de PDF-tool, in een nieuw tabblad. Daar kun je ondertekenen, tekst toevoegen, formulieren invullen, pagina's draaien of verwijderen en andere PDF's toevoegen.\n- Heeft een activiteit twee of meer PDF's, dan opent **PDF's samenvoegen** ze allemaal tegelijk.\n- Klaar? Klik in de PDF-tool op **Terugzetten**. Het resultaat komt als **nieuwe bijlage** bij de activiteit. Het origineel blijft ongewijzigd.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en de PDF-tool op hetzelfde websiteadres staat, in de map *pdf-tool*.\n\n# Word of PDF omzetten naar Markdown\n- Achter elke Word-bijlage (.docx) en elke PDF staat de knop **Naar Markdown**. Die opent het document in Markdown Studio, in een nieuw tabblad. Daar wordt het omgezet naar Markdown, handig om het aan een AI-chat te geven. Oude .doc-bestanden sla je eerst in Word op als .docx.\n- Bij een PDF haalt Markdown Studio de tekst eruit. Is de PDF toegankelijk gemaakt (bijvoorbeeld in Word opgeslagen met toegankelijkheidslabels), dan komen koppen, lijsten en tabellen precies mee. Anders leidt Markdown Studio ze af uit de opmaak; kijk ze dan even na. Een gescande PDF zonder echte tekst kan niet worden omgezet.\n- Klaar? Klik in Markdown Studio op **Terugzetten**. Het .md-bestand komt als **nieuwe bijlage** bij de activiteit, als klein regeltje onder het Word-document of de PDF. Het origineel blijft ongewijzigd.\n- Is er een .md van een Word-document gemaakt, dan opent een klik op de naam van het Word-document voortaan dat **.md-bestand** in Markdown Studio. Een PDF opent bij een klik gewoon zelf; de .md eronder open je met **Openen in Markdown Studio**. Pas het aan en klik op **Opslaan en terug**: de wijzigingen gaan naar hetzelfde .md-bestand, er komt geen kopie bij. Is het bestand intussen op een andere plek gewijzigd, bijvoorbeeld door OneDrive, dan overschrijft de tool niets en krijg je een melding. Daarna sluit Markdown Studio zichzelf en kom je terug in deze tool.\n- Het Word-document zelf open je altijd met de knop **Openen in Word**, ook als er nog geen .md van is gemaakt.\n- Excel- en PowerPoint-bijlagen hebben op dezelfde manier de knop **Openen in Excel** of **Openen in PowerPoint**. Heb je bij Instellingen het **SharePoint-adres** van de gekoppelde map ingevuld, dan opent het in Word Online; anders op je computer.\n- Elk .md-bestand bij een activiteit heeft de knop **Openen in Markdown Studio**.\n- Heb je het **SharePoint-adres** ingevuld, dan opent **Open map** direct de bijlagen-map van de activiteit in SharePoint. Zonder adres toont de knop het pad naar de map.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en Markdown Studio op hetzelfde websiteadres staat, in de map *markdown-studio*.\n\n# Bijlagen overzichtelijk houden\nHeeft een activiteit meer dan drie bijlagen, dan zie je standaard alleen de laatste drie. Met **Toon oudere bijlagen** klap je de rest open, met **Toon alleen de laatste 3** klap je de lijst weer in.\n\n# Processen\nStart vanuit de activiteit een proces met werkinstructies, bijvoorbeeld *Aanschaf nieuwe software*. Het onderwerp wordt de titel van de activiteit. Gekoppelde processen staan op de kaart met hun voortgang; klik erop om het stappenplan te openen. Rond je het proces af, dan komt er automatisch een samenvatting in het logboek. Zie **Weekstart & processen**.\n\n# Verplaatsen, verwijderen en volgorde\n- **↔** verplaatst de activiteit naar een andere afdeling of een congres. De bestanden verhuizen mee.\n- **×** verwijdert de activiteit.\n- Bij een dichtgeklapte activiteit verschijnen deze knoppen als je met de muis over de kop beweegt.\n- Activiteiten staan in een vaste logische volgorde: eerst op status (lopend, on hold, afgerond, gearchiveerd), dan op prioriteit, dan op de eerstvolgende deadline en tot slot op titel.\n- Je kunt slepen om de volgorde aan te passen, binnen dezelfde status en prioriteit. **Standaardvolgorde** zet die handmatige volgorde weer terug.\n- Met de knoppen **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke activiteiten je ziet. Afgeronde en gearchiveerde activiteiten zijn standaard verborgen.\n\n# Financiën\nIn het zijpaneel van een activiteit staat het blok **Financiën**: de totalen begroot, uitgegeven en restant van de gekoppelde begrotingsregels, en daaronder per regel het jaar, de naam en het restant. Klik op een regel om alle details te zien en hem te bewerken. Met **+ Regel** maak je direct een regel aan voor deze activiteit. Heb je meer programma's, dan kies je in het venster bij welk programma (welke begroting) de regel hoort; standaard staat het programma klaar waar de activiteit al regels in heeft. Zie **Begroting**."
+  "tekst": "Een activiteit is alles waar je mee bezig bent bij een afdeling, een congres of het College B&W: een project, een vraag, een traject. Een activiteit maak je aan met **+ Nieuwe activiteit** op het tabblad Activiteiten van een afdeling. Klik op een activiteitskaart om hem open of dicht te klappen.\n\n# Opbouw van de kaart\nEen opengeklapte activiteit bestaat uit twee delen:\n- **Links** staat waar je mee werkt: de titel, de omschrijving, de acties en het logboek.\n- **Rechts** staat een zijpaneel met de eigenschappen (status, prioriteit, startdatum en deadline) en alles wat je aan de activiteit koppelt: tags, contactpersonen, links, bestanden, processen en financiën. Onderaan zie je wanneer de activiteit is aangemaakt en voor het laatst is gewijzigd.\n- Op een smal scherm staan de eigenschappen bovenaan en de rest onder het logboek.\n\n# Basisgegevens\n- **Titel**: klik op de titel bovenaan om hem aan te passen.\n- **Omschrijving**: vrije tekst. Het veld groeit mee met je tekst.\n- **Status**: één klik op *lopend*, *on hold*, *afgerond* of *gearchiveerd*.\n- **Prioriteit**: *hoog*, *midden* of *laag*.\n- **Startdatum en deadline**: een verlopen deadline staat in rood, zolang de activiteit niet is afgerond of gearchiveerd.\n- **Tags**: klik op **+ Tag**. Dan verschijnen je eerder gebruikte tags, de meest gebruikte eerst en groter. Eén klik voegt een tag toe; met **Klaar** sluit je de lijst. Een nieuwe tag maak je via **Nieuwe of andere tag…**.\n\n# Acties\nConcrete to-do's bij de activiteit, met een optionele deadline. Afgevinkte acties verhuizen naar een ingeklapt archief op de kaart. Alle acties samen zie je in het scherm **Acties**.\n\n# Contactpersonen\n- Koppel mensen uit je contactenregister. Typ een naam en kies een suggestie.\n- Je vindt hier ook managers, collegeleden en control-personen die nog niet in Contacten staan; die worden dan automatisch toegevoegd.\n- De **rol** stel je per activiteit in, omdat iemands rol per verband kan verschillen. Naam, e-mail en telefoon komen uit het centrale contact.\n- Met het prullenbakje haal je iemand weg bij deze activiteit; het contact zelf blijft bestaan. Met × in de contactregel koppel je het contact los, zodat je een ander kunt kiezen.\n\n# Links\nHandige webadressen bij de activiteit, zoals een SharePoint-map, een Topdesk-melding of een document.\n- Een link staat als klikbare regel, met de naam en daaronder het adres.\n- Met het potlood pas je de naam of het adres aan; **Klaar** of Enter sluit het bewerken. Met het prullenbakje verwijder je de link.\n- Typ je een adres zonder *https://*, dan vult de app dat zelf aan.\n\n# Logboek\nJe verslag van wat er is gebeurd: notities, mails en gesprekken. Zie **Logboek, opmaak en Snel vastleggen**.\n- Het logboek toont de vijf nieuwste notities. Met **Toon oudere notities** zie je de rest.\n- Bewerken (potlood) en verwijderen (prullenbakje) verschijnen als je met de muis over een notitie beweegt.\n- De uitleg over opmaak en plakken staat ingeklapt onder **Opmaak en plakken**.\n\n# Bijlagen\n- Sleep bestanden naar het vak, of klik om te bladeren. Ze worden opgeslagen in een eigen submap van je gekoppelde map; klik op een bijlage om hem te openen.\n- **Plakken** kan ook: kopieer een bestand, klik in de opengeklapte activiteit (niet in een tekstveld) en druk op **Ctrl+V** (Mac: **⌘V**). Staat er maar één activiteit open, dan hoef je niet eerst te klikken. Een geplakte schermafbeelding krijgt een naam met datum en tijd.\n- Niet elk programma zet een bestand zo op het klembord dat de browser het kan lezen. Dat geldt bijvoorbeeld voor sommige bijlagen uit Outlook. Je krijgt dan een melding; sleep de bijlage dan vanuit Outlook naar het vak, of sla hem eerst op.\n- Bestanden die je zelf buiten de app in die map zet, worden automatisch herkend als je de activiteit opent. Bestanden die je uit die map hebt verwijderd (of verplaatst of hernoemd), verdwijnen dan ook uit de lijst. Met **Vernieuwen** (de twee pijltjes naast *Bestanden*) laat je de map op elk moment opnieuw uitlezen; de knop meldt kort hoeveel bestanden er zijn toegevoegd en verwijderd. Het mapje ernaast is **Open map**.\n- Krijgt de afdeling, het congres of het overleg een andere naam, of verplaats je de activiteit, dan verhuist de map met bestanden mee. Staat een map toch nog onder een oude naam, dan zet de app hem terug zodra je de activiteit openklapt.\n- Een bestand met dezelfde naam als een bestaande bijlage krijgt automatisch een unieke naam, bijvoorbeeld *rapport (2).pdf*.\n\n# PDF's ondertekenen, invullen en samenvoegen\n- Achter elke PDF-bijlage staat de knop **Openen in PDF-tool**. Die opent de PDF in de PDF-tool, in een nieuw tabblad. Daar kun je ondertekenen, tekst toevoegen, formulieren invullen, pagina's draaien of verwijderen en andere PDF's toevoegen.\n- Heeft een activiteit twee of meer PDF's, dan opent **PDF's samenvoegen** ze allemaal tegelijk.\n- Klaar? Klik in de PDF-tool op **Terugzetten**. Het resultaat komt als **nieuwe bijlage** bij de activiteit. Het origineel blijft ongewijzigd.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en de PDF-tool op hetzelfde websiteadres staat, in de map *pdf-tool*.\n\n# Word of PDF omzetten naar Markdown\n- Achter elke Word-bijlage (.docx) en elke PDF staat de knop **Naar Markdown**. Die opent het document in Markdown Studio, in een nieuw tabblad. Daar wordt het omgezet naar Markdown, handig om het aan een AI-chat te geven. Oude .doc-bestanden sla je eerst in Word op als .docx.\n- Bij een PDF haalt Markdown Studio de tekst eruit. Is de PDF toegankelijk gemaakt (bijvoorbeeld in Word opgeslagen met toegankelijkheidslabels), dan komen koppen, lijsten en tabellen precies mee. Anders leidt Markdown Studio ze af uit de opmaak; kijk ze dan even na. Een gescande PDF zonder echte tekst kan niet worden omgezet.\n- Klaar? Klik in Markdown Studio op **Terugzetten**. Het .md-bestand komt als **nieuwe bijlage** bij de activiteit, als klein regeltje onder het Word-document of de PDF. Het origineel blijft ongewijzigd.\n- Is er een .md van een Word-document gemaakt, dan opent een klik op de naam van het Word-document voortaan dat **.md-bestand** in Markdown Studio. Een PDF opent bij een klik gewoon zelf; de .md eronder open je met **Openen in Markdown Studio**. Pas het aan en klik op **Opslaan en terug**: de wijzigingen gaan naar hetzelfde .md-bestand, er komt geen kopie bij. Is het bestand intussen op een andere plek gewijzigd, bijvoorbeeld door OneDrive, dan overschrijft de tool niets en krijg je een melding. Daarna sluit Markdown Studio zichzelf en kom je terug in deze tool.\n- Het Word-document zelf open je altijd met de knop **Openen in Word**, ook als er nog geen .md van is gemaakt.\n- Excel- en PowerPoint-bijlagen hebben op dezelfde manier de knop **Openen in Excel** of **Openen in PowerPoint**. Heb je bij Instellingen het **SharePoint-adres** van de gekoppelde map ingevuld, dan opent het in Word Online; anders op je computer.\n- Elk .md-bestand bij een activiteit heeft de knop **Openen in Markdown Studio**.\n- Heb je het **SharePoint-adres** ingevuld, dan opent **Open map** direct de bijlagen-map van de activiteit in SharePoint. Zonder adres toont de knop het pad naar de map.\n- Alles blijft in je browser; er wordt niets geüpload.\n- De koppeling werkt alleen als je de tool via de website opent en Markdown Studio op hetzelfde websiteadres staat, in de map *markdown-studio*.\n\n# Bijlagen overzichtelijk houden\nHeeft een activiteit meer dan drie bijlagen, dan zie je standaard alleen de laatste drie. Met **Toon oudere bijlagen** klap je de rest open, met **Toon alleen de laatste 3** klap je de lijst weer in.\n\n# Processen\nStart vanuit de activiteit een proces met werkinstructies, bijvoorbeeld *Aanschaf nieuwe software*. Het onderwerp wordt de titel van de activiteit. Gekoppelde processen staan op de kaart met hun voortgang; klik erop om het stappenplan te openen. Rond je het proces af, dan komt er automatisch een samenvatting in het logboek. Zie **Weekstart & processen**.\n\n# Verplaatsen, verwijderen en volgorde\n- **↔** verplaatst de activiteit naar een andere afdeling of een congres. De bestanden verhuizen mee.\n- **×** verwijdert de activiteit.\n- Bij een dichtgeklapte activiteit verschijnen deze knoppen als je met de muis over de kop beweegt.\n- Activiteiten staan in een vaste logische volgorde: eerst op status (lopend, on hold, afgerond, gearchiveerd), dan op prioriteit, dan op de eerstvolgende deadline en tot slot op titel.\n- Je kunt slepen om de volgorde aan te passen, binnen dezelfde status en prioriteit. **Standaardvolgorde** zet die handmatige volgorde weer terug.\n- Met de knoppen **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke activiteiten je ziet. Afgeronde en gearchiveerde activiteiten zijn standaard verborgen.\n\n# Financiën\nIn het zijpaneel van een activiteit staat het blok **Financiën**: de totalen begroot, uitgegeven en restant van de gekoppelde begrotingsregels, en daaronder per regel het jaar, de naam en het restant. Klik op een regel om alle details te zien en hem te bewerken. Met **+ Regel** maak je direct een regel aan voor deze activiteit. Heb je meer programma's, dan kies je in het venster bij welk programma (welke begroting) de regel hoort; standaard staat het programma klaar waar de activiteit al regels in heeft. Zie **Begroting**."
  },
  {
   "id": "logboek",
@@ -19161,10 +19235,11 @@ ${isStd ? `
         </h4>
         <div class="dropzone" data-role="dropzone"${folderHandle ? ` title="Opgeslagen in Bijlagen/${escapeHTML(sanitizePath(afdNaam))}/${escapeHTML(activityFolderName(p))}/"` : ""}>
           ${folderHandle
-            ? `Sleep bestanden hierheen of <u>klik om te bladeren</u>`
+            ? `Sleep of plak bestanden hierheen, of <u>klik om te bladeren</u>`
             : `Koppel eerst een map (knop rechtsboven) om bijlagen op te slaan`}
           <input type="file" multiple style="display:none" data-role="filepicker">
         </div>
+        <div class="att-plak-melding" data-role="plak-melding" role="status" hidden></div>
         <div class="att-list" data-role="atts"></div>
         ${folderHandle ? `<button class="att-more" data-action="pdf-merge" hidden title="Open alle PDF-bijlagen samen in de PDF-tool. Het resultaat komt terug als nieuwe bijlage.">PDF's samenvoegen</button>` : ``}
       </div>
@@ -19942,6 +20017,33 @@ ${isStd ? `
   }
 
   dropzone.onclick = ()=>{ if (folderHandle) filepicker.click(); };
+  if (folderHandle){
+    dropzone.tabIndex = 0;
+    dropzone.setAttribute("role", "button");
+    dropzone.setAttribute("aria-label", "Bestanden toevoegen: kies een bestand, of plak er een met Ctrl+V (Mac: ⌘V)");
+    dropzone.addEventListener("keydown", e=>{ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); filepicker.click(); } });
+  }
+  // Plakken (Ctrl+V/⌘V): de document-brede luisteraar (zie bestandenPlakkenInActiviteit) vindt deze kaart
+  // via data-plak-bestanden. tabIndex -1: een klik op een lege plek in de kaart zet de focus hier,
+  // zodat een plakactie bij deze activiteit aankomt.
+  const plakMeldingEl = body.querySelector('[data-role="plak-melding"]');
+  let plakMeldingTimer = null;
+  body.tabIndex = -1;
+  body.setAttribute("data-plak-bestanden", "");
+  body._plakMelding = (tekst)=>{
+    plakMeldingEl.textContent = tekst;
+    plakMeldingEl.hidden = false;
+    clearTimeout(plakMeldingTimer);
+    plakMeldingTimer = setTimeout(()=>{ plakMeldingEl.hidden = true; }, 9000);
+    plakMeldingEl.scrollIntoView({ block:"nearest", behavior:"smooth" });
+  };
+  body._bestandenPlakken = async (files)=>{
+    plakMeldingEl.hidden = true;
+    dropzone.classList.add("drag");
+    dropzone.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    try { await handleFiles(geplakteBestandsnamen(files)); }
+    finally { setTimeout(()=> dropzone.classList.remove("drag"), 700); }
+  };
   filepicker.onchange = ()=>{ if (filepicker.files.length) handleFiles(filepicker.files); filepicker.value = ""; };
   dropzone.addEventListener("dragover", e=>{ e.preventDefault(); if (folderHandle) dropzone.classList.add("drag"); });
   dropzone.addEventListener("dragleave", ()=> dropzone.classList.remove("drag"));
@@ -20544,6 +20646,73 @@ async function vervangBijlageInhoud(afdNaam, activityId, filename, bytes, sessie
   sessie.mtime = nu.lastModified;
   return nu.size;
 }
+/* ---------- Bestanden plakken in een activiteit (sinds 4.56.0) ----------
+   Ctrl+V/⌘V met een bestand op het klembord zet dat bestand bij de bestanden van een opengeklapte
+   activiteit, standaard, beleidsstuk of congresactiviteit (alles wat renderProjectBody tekent).
+   - Welke kaart: die waarin de focus staat (klik in de kaart). Staat de focus nergens en is er precies
+     één kaart open, dan die.
+   - In een tekstveld gaat gewoon plakken voor. Alleen als er bestanden en géén tekst op het klembord
+     staan, worden ze als bijlage toegevoegd.
+   - Of een in Outlook gekopieerde bijlage aankomt, bepalen Outlook en de browser: niet elk programma
+     zet een bestand zo op het klembord dat een webpagina het kan lezen. Dan volgt een melding. */
+function bestandenUitKlembord(dt){
+  if (!dt) return [];
+  let files = [...(dt.files || [])];
+  if (!files.length) files = [...(dt.items || [])].filter(i => i.kind === "file").map(i => i.getAsFile()).filter(Boolean);
+  return files;
+}
+/* Chrome op de Mac geeft bij een in de Finder gekopieerd bestand soms alleen het pictogram door, als
+   afbeelding, met de echte bestandsnaam als tekst. Dat pictogram moet geen bijlage worden. */
+function klembordAlleenPictogram(files, dt){
+  if (files.length !== 1 || !/^image\//.test(files[0].type)) return false;
+  const regels = (dt.getData("text/plain") || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!regels.length) return false;
+  return regels.every(r => /^[^\\/:*?"<>|]{1,200}\.[A-Za-z0-9]{1,8}$/.test(r) && !/\.(png|jpe?g|gif|bmp|tiff?|webp|heic)$/i.test(r));
+}
+/* Een geplakte schermafbeelding heet in de browser meestal 'image.png'. Geef die een herkenbare naam. */
+function geplakteBestandsnamen(files){
+  const nu = new Date();
+  const stempel = `${todayISO()} ${String(nu.getHours()).padStart(2, "0")}.${String(nu.getMinutes()).padStart(2, "0")}`;
+  return [...files].map((f, i) => {
+    if (f.name && !/^image\.[a-z0-9]+$/i.test(f.name)) return f;
+    const ext = (f.name || "").match(/\.([a-z0-9]+)$/i)?.[1] || (f.type.split("/")[1] || "bin").replace("jpeg", "jpg");
+    return new File([f], `Geplakt ${stempel}${files.length > 1 ? ` (${i + 1})` : ""}.${ext.toLowerCase()}`, { type: f.type });
+  });
+}
+function isTekstveld(el){
+  if (!el || !(el instanceof Element)) return false;
+  if (el.closest("textarea, select, [contenteditable]:not([contenteditable='false'])")) return true;
+  return el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset", "file", "range", "color", "image"].includes(el.type);
+}
+function bestandenPlakkenInActiviteit(e){
+  const dt = e.clipboardData;
+  if (!dt) return;
+  const doel = e.target instanceof Element ? e.target : null;
+  let kaart = doel && doel.closest("[data-plak-bestanden]");
+  const bewustInKaart = !!kaart;
+  if (!kaart){
+    if (doel && doel !== document.body && doel !== document.documentElement) return;   // focus staat ergens anders
+    const open = [...document.querySelectorAll("[data-plak-bestanden]")].filter(el => el.offsetParent !== null);
+    if (open.length !== 1) return;
+    kaart = open[0];
+  }
+  if (document.querySelector(".modal-backdrop") && !kaart.closest(".modal-backdrop")) return;   // er staat een venster open
+  const files = bestandenUitKlembord(dt);
+  const heeftTekst = [...(dt.types || [])].some(t => t === "text/plain" || t === "text/html");
+  if (isTekstveld(doel) && (!files.length || heeftTekst)) return;   // gewoon tekst plakken
+  if (!files.length){
+    if (bewustInKaart && !isTekstveld(doel)) kaart._plakMelding?.("Op het klembord staat geen bestand dat de browser kan lezen. Komt een bijlage uit Outlook niet mee? Sleep hem dan vanuit Outlook naar het vak hierboven, of sla hem eerst op en klik op het vak om te bladeren.");
+    return;
+  }
+  e.preventDefault();
+  if (klembordAlleenPictogram(files, dt)){
+    kaart._plakMelding?.("De browser geeft van dit gekopieerde bestand alleen het pictogram door, niet het bestand zelf. Sleep het bestand naar het vak hierboven, of klik op het vak om te bladeren.");
+    return;
+  }
+  kaart._bestandenPlakken?.(files);
+}
+document.addEventListener("paste", bestandenPlakkenInActiviteit);
+
 async function writeAttachmentFile(afdNaam, activityId, file){
   const dir = await getActivityDir(afdNaam, activityId, { create:true });
   if (!dir) throw new Error("Map niet beschikbaar");

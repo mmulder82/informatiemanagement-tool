@@ -33,6 +33,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **PDF's ondertekenen en samenvoegen.** Open een PDF-bijlage met één klik in de [PDF-tool](https://mmulder82.github.io/pdf-tool/). Onderteken, vul in of voeg samen. Met **Terugzetten** komt het resultaat als nieuwe bijlage terug bij de activiteit. Alles blijft in je browser.
 - **Word of PDF omzetten naar Markdown.** Zet een Word-bijlage (.docx) of een PDF met één klik om in [Markdown Studio](https://mmulder82.github.io/markdown-studio/), handig om een document aan een AI-chat te geven. Het .md-bestand komt als nieuwe bijlage terug, onder het origineel. Bij een Word-document opent een klik op de naam daarna dat .md-bestand; wijzigingen schrijf je met **Opslaan en terug** naar hetzelfde bestand. Een PDF opent bij een klik gewoon zelf. Het Word-document zelf open je altijd met de knop **Openen in Word**; Excel- en PowerPoint-bijlagen hebben een eigen knop. Met het SharePoint-adres bij Instellingen openen ze online. Alles blijft in je browser.
 - **Rustige bijlagenlijst.** Bij meer dan drie bijlagen toont de kaart de laatste drie; een .md uit een Word-document of PDF staat als regeltje onder zijn bron.
+- **Bestanden slepen of plakken.** Sleep een bestand naar een activiteit, of kopieer het en plak het met Ctrl+V (Mac: ⌘V). Een geplakte schermafbeelding krijgt een naam met datum en tijd. Niet elke bijlage uit Outlook komt via het klembord mee; sleep hem dan naar het vak.
 
 ![De bestanden van een activiteit: de laatste bijlagen in beeld, met een Word-bijlage, het bijbehorende .md-bestand eronder en oudere bijlagen ingeklapt](screenshots/bijlagen.png)
 
@@ -47,6 +48,8 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Congressen, opleidingen en landelijke overleggen.** Per congres, opleiding of overleg houd je activiteiten, acties en verslagen bij.
 - **Meldingen.** Het belletje waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
 - **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen en meer.
+  - Activiteiten vind je ook op de naam van een contactpersoon.
+  - Bij een persoon in de zoekresultaten maak je met **+ Activiteit** meteen een activiteit aan. Die persoon is dan contactpersoon, en de afdeling waar hij of zij bij hoort staat al gekozen.
 
 ![Een afdeling met een opengeklapte activiteit: links de omschrijving en acties, rechts een zijpaneel met status, prioriteit, data, tags en contactpersonen](screenshots/afdeling.png)
 
