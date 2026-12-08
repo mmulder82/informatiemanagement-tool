@@ -2120,8 +2120,14 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.57.0";
+const APP_VERSION = "4.58.0";
 const CHANGELOG = [
+  { version: "4.58.0", datum: "2026-12-08", items: [
+    "Nieuw: Organisatieoverzicht exporteren. Je krijgt één HTML-pagina om te delen, met bovenaan het organogram en daaronder per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software met de functioneel beheerders.",
+    "Klik in het organogram op een afdeling om naar de gegevens te gaan. De ontvanger kan erin zoeken en het afdrukken of opslaan als PDF.",
+    "Je kiest zelf wat erin staat: alle sectoren of één sector, de bestuurslaag, foto's, e-mail en telefoon, en welke onderdelen per afdeling. Activiteiten, notities en financiën gaan er nooit in.",
+    "Je vindt het via de knop Organisatieoverzicht… in het organogram en bij Instellingen → Importeren & exporteren.",
+  ]},
   { version: "4.57.0", datum: "2026-12-07", items: [
     "Externe inhuur in de begroting: elk jaar kan nu een eigen inkooporder (IO-nummer) krijgen. Vul die in bij € Begroting, in de tabel Bedragen per jaar. Laat je het leeg, dan geldt de inkooporder van de registratie.",
     "De begrotingsregel van dat jaar toont het eigen IO-nummer, en bij het importeren van uitgaven worden transacties daar automatisch aan gekoppeld.",
@@ -4591,6 +4597,311 @@ function openAppOverzichtExport(){
     a.href = url; a.download = `applicatie-overzicht${deel}_${stamp}.html`;
     a.click();
     setTimeout(()=> URL.revokeObjectURL(url), 3000);
+    close();
+  };
+}
+
+/* ---------- Organisatieoverzicht exporteren (deelbaar HTML-bestand) ----------
+   Zelfstandige HTML-pagina: bovenaan het organogram (dezelfde tekening als bij Organogram
+   exporteren, buildOrganogramSVG) waarin elke afdeling een link is naar haar kaart daaronder.
+   Per afdeling: manager, teams, hoofdprocessen, wet- en regelgeving en software met functioneel
+   beheerders. Activiteiten, notities en financiën gaan er bewust nooit in. Met de bestuurslaag aan
+   krijgen ook de onderdelen van "Sector overstijgend" (zoals Raad en Griffie) een kaart, als er
+   iets over te melden is; hun blok in het organogram linkt daarnaartoe.
+   o: { titel, sector, bestuur, fotos, contact, teams, processen, wetten, software, beheerders } */
+let ooKeuzes = null;   // onthoudt de gekozen opties zolang de app open is
+function buildOrgOverzichtData(o){
+  const uniek = arr => {
+    const seen = new Set();
+    return arr.map(s => String(s || "").trim()).filter(s => { const k = normName(s); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  };
+  const std = standaardBedrijfId();
+  const blokken = ORG.filter(b => o.sector ? b.sector === o.sector : (b.sector !== "Sector overstijgend" || o.bestuur));
+  // bestuur en ondersteuning eerst, net als in het organogram
+  blokken.sort((a, b) => (b.sector === "Sector overstijgend") - (a.sector === "Sector overstijgend"));
+  let n = 0;
+  const sectoren = [];
+  for (const block of blokken){
+    const overstijgend = block.sector === "Sector overstijgend";
+    const afds = [];
+    for (const a of block.afdelingen){
+      const c = getContact(state.afdelingen[a.naam]?.managerContactId);
+      const bedrijf = afdelingManagerBedrijf(a.naam);
+      const afd = {
+        naam: a.naam,
+        manager: getManager(a.naam) || "",
+        foto: o.fotos ? getPhoto(a.naam) : null,
+        email: o.contact && c ? (c.email || "") : "",
+        telefoon: o.contact && c ? (c.telefoon || "") : "",
+        bedrijf: bedrijf && bedrijf.id !== std ? (bedrijf.naam || "") : "",
+        teams: o.teams ? uniek(getTeams(a.naam)) : [],
+        processen: o.processen ? uniek(getItems(a.naam, "processen").map(i => i.name)) : [],
+        wetten: o.wetten ? uniek(getItems(a.naam, "wetten").map(i => i.name)) : [],
+        software: !o.software ? [] : uniek(getItems(a.naam, "software").map(i => i.name))
+          .sort((x, y) => x.localeCompare(y, "nl"))
+          .map(naam => ({ naam, beheerders: !o.beheerders ? [] : beheerdersForSoftware(naam)
+            .map(b => ({ naam: beheerderNaam(b) || "", email: o.contact ? beheerderEmail(b) : "" }))
+            .filter(b => b.naam).sort((x, y) => x.naam.localeCompare(y.naam, "nl")) })),
+      };
+      if (overstijgend && !afd.manager && !afd.teams.length && !afd.processen.length && !afd.wetten.length && !afd.software.length) continue;
+      afd.id = "afd-" + (++n);
+      afds.push(afd);
+    }
+    if (!afds.length) continue;
+    sectoren.push({ sector: block.sector, overstijgend, directeur: overstijgend ? "" : plekNaam(sectorDirecteurPlek(block)), afdelingen: afds });
+  }
+  return sectoren;
+}
+
+function buildOrgOverzichtHTML(o){
+  const esc = escapeHTML;
+  const sectoren = buildOrgOverzichtData(o);
+  const afds = sectoren.flatMap(s => s.afdelingen);
+  const kaartId = new Map(afds.map(a => [a.naam, a.id]));
+  const og = buildOrganogramSVG({ titel: o.titel, sector: o.sector, bestuur: o.bestuur, namen: true, fotos: o.fotos, teams: false,
+    zonderKop: true, link: naam => kaartId.has(naam) ? "#" + kaartId.get(naam) : "" });
+  const appTitel = (state.appTitle || "Informatiemanagement").trim() || "Informatiemanagement";
+  const titel = (o.titel || "").trim() || "Organisatieoverzicht";
+  const datum = new Date().toLocaleDateString("nl-NL", { day:"numeric", month:"long", year:"numeric" });
+  const scope = o.sector || "Alle sectoren";
+  const aantal = veld => new Set(afds.flatMap(a => a[veld].map(x => normName(x.naam || x)))).size;
+  const mv = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
+
+  const avatar = (naam, foto) => `<span class="av">${foto && /^data:image\//.test(foto) ? `<img src="${esc(foto)}" alt="">` : esc(initials(naam) || "?")}</span>`;
+  const blok = (kop, items, inhoud) => `
+        <div class="blok"><h4>${kop}${items.length ? ` <span>${items.length}</span>` : ""}</h4>${items.length ? inhoud : `<div class="leeg">Niet vastgelegd</div>`}</div>`;
+  const lijst = items => `<ul class="lijst">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  const chips = items => `<ul class="chips">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  const apps = items => `<ul class="lijst">${items.map(s => `<li><span class="app">${esc(s.naam)}</span>${s.beheerders.length
+    ? `<span class="fb">Functioneel beheer: ${s.beheerders.map(b => b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.naam)}</a>` : esc(b.naam)).join(", ")}</span>` : ""}</li>`).join("")}</ul>`;
+  const kaart = a => {
+    const q = [a.naam, a.manager, a.bedrijf, ...a.teams, ...a.processen, ...a.wetten, ...a.software.flatMap(s => [s.naam, ...s.beheerders.map(b => b.naam)])].join(" | ").toLowerCase();
+    const ct = [a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "", a.telefoon ? `<a href="tel:${esc(a.telefoon.replace(/[^0-9+]/g, ""))}">${esc(a.telefoon)}</a>` : ""].filter(Boolean).join(" · ");
+    const blokken = [
+      o.teams ? blok("Teams", a.teams, chips(a.teams)) : "",
+      o.processen ? blok("Hoofdprocessen", a.processen, lijst(a.processen)) : "",
+      o.wetten ? blok("Wet- en regelgeving", a.wetten, lijst(a.wetten)) : "",
+      o.software ? blok("Software", a.software, apps(a.software)) : "",
+    ].join("");
+    return `
+    <article class="afd" id="${a.id}" data-q="${esc(q)}">
+      <header>
+        <h3>${esc(a.naam)}</h3>
+        <a class="terug" href="#organogram" title="Terug naar het organogram">↑ Organogram</a>
+      </header>
+      <div class="mgr">
+        ${avatar(a.manager, a.foto)}
+        <div>
+          <div class="lbl">Manager</div>
+          <div class="nm">${a.manager ? esc(a.manager) : `<span class="leeg">Niet ingevuld</span>`}${a.bedrijf ? ` <span class="bedrijf">${esc(a.bedrijf)}</span>` : ""}</div>
+          ${ct ? `<div class="ct">${ct}</div>` : ""}
+        </div>
+      </div>${blokken ? `
+      <div class="blokken">${blokken}
+      </div>` : ""}
+    </article>`;
+  };
+  const sectorHTML = sectoren.map(s => `
+  <section class="sector">
+    <h2>${esc(s.sector)}<span>${s.directeur ? `Directeur: ${esc(s.directeur)} · ` : ""}${s.overstijgend ? mv(s.afdelingen.length, "onderdeel", "onderdelen") : mv(s.afdelingen.length, "afdeling", "afdelingen")}</span></h2>
+    ${s.afdelingen.map(kaart).join("")}
+  </section>`).join("");
+
+  const stats = [
+    [sectoren.filter(s => !s.overstijgend).length, "sector", "sectoren"],
+    [sectoren.filter(s => !s.overstijgend).reduce((n, s) => n + s.afdelingen.length, 0), "afdeling", "afdelingen"],
+    o.processen ? [aantal("processen"), "hoofdproces", "hoofdprocessen"] : null,
+    o.wetten ? [aantal("wetten"), "wet of regeling", "wetten en regelingen"] : null,
+    o.software ? [aantal("software"), "applicatie", "applicaties"] : null,
+  ].filter(Boolean).map(([n, een, meer]) => `<div class="stat"><b>${n}</b><span>${n === 1 ? een : meer}</span></div>`).join("");
+
+  return `<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(titel)} — ${esc(scope)}</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0f6cbd;--accent-bg:#e8f1fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:32px 24px 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.top .eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.top h1{margin:4px 0 2px;font-size:26px;letter-spacing:-.01em}
+.top .sub{color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;width:280px;max-width:100%;background:#fff}
+.tools button{padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+.qinfo{color:var(--muted);font-size:12.5px;min-height:18px;margin:-10px 0 10px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:24px;font-weight:600}
+.stat span{color:var(--muted);font-size:12.5px}
+.org{margin-bottom:32px}
+.org-svg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;overflow-x:auto}
+.org-svg svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.oe-link{cursor:pointer}
+.oe-link .oe-hit{transition:fill-opacity .15s}
+.oe-link:hover .oe-hit,.oe-link:focus .oe-hit{fill-opacity:.09}
+.oe-link.dim{opacity:.25}
+.hint{color:var(--muted);font-size:12.5px;margin-top:8px}
+.sector{margin-bottom:32px}
+.sector h2{font-size:17px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sector h2 span{font-size:12.5px;color:var(--muted);font-weight:400}
+.afd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;scroll-margin-top:16px;break-inside:avoid}
+.afd:target{outline:2px solid var(--accent);outline-offset:2px;animation:flits 1.8s ease-out}
+@keyframes flits{0%{background:var(--accent-bg)}100%{background:var(--card)}}
+.afd header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.afd h3{margin:0;font-size:16px}
+.terug{font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.terug:hover{color:var(--accent)}
+.mgr{display:flex;gap:10px;align-items:center;margin-top:10px}
+.av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:13px;font-weight:600;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.nm{font-weight:500}
+.bedrijf{font-weight:400;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px}
+.ct{font-size:12.5px;color:var(--muted)}
+.blokken{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.blok h4{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.blok h4 span{background:var(--accent-bg);color:var(--accent);border-radius:999px;padding:0 7px;margin-left:4px;font-size:11px;letter-spacing:0}
+.lijst{list-style:none;margin:0;padding:0}
+.lijst li{padding:4px 0;border-top:1px solid var(--line)}
+.lijst li:first-child{border-top:0;padding-top:0}
+.app{display:block}
+.fb{display:block;font-size:12px;color:var(--muted)}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:13px}
+.leeg{color:var(--muted);font-size:12.5px;font-style:italic;font-weight:400}
+.hit{background:#fff3bf;border-radius:4px}
+a{color:var(--accent);text-decoration:none}
+.hide{display:none!important}
+footer{color:var(--muted);font-size:12px;margin-top:24px}
+@media (max-width:600px){.wrap{padding:20px 16px}.tools input{width:100%}.org-svg svg{max-width:none;width:${Math.min(og.breed, 640)}px}}
+@media print{
+  html{scroll-behavior:auto}
+  body{background:#fff;font-size:11px}
+  .wrap{max-width:none;padding:0}
+  .tools,.qinfo,.hint,.terug{display:none}
+  .stat,.afd,.org-svg{border-color:#ccc}
+  .org{break-after:page}
+  .org-svg{padding:0;border:0}
+  .org-svg svg{width:100%;max-height:250mm}
+  .sector h2{break-after:avoid}
+  .afd:target{outline:0;animation:none}
+  .hit{background:none}
+  @page{margin:12mm}
+}
+</style></head>
+<body><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">${esc(appTitel)}</div>
+      <h1>${esc(titel)}</h1>
+      <div class="sub">${esc(scope)} · stand van ${esc(datum)}</div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Zoek afdeling, manager, proces, wet of applicatie" aria-label="Zoeken">
+      <button type="button" onclick="window.print()">Afdrukken / PDF</button>
+    </div>
+  </div>
+  <div class="qinfo" id="qInfo" aria-live="polite"></div>
+  <div class="stats">${stats}</div>
+  <section class="org" id="organogram">
+    <div class="org-svg">${og.svg}</div>
+    <div class="hint">Klik op een afdeling in het organogram om naar de gegevens te gaan.</div>
+  </section>
+  ${sectorHTML || `<p class="leeg">Er zijn (nog) geen afdelingen ingericht.</p>`}
+  <footer>Gemaakt op ${esc(datum)} met ${esc(appTitel)}.</footer>
+</div>
+<script>
+(function(){
+  var q=document.getElementById("q"), info=document.getElementById("qInfo");
+  var kaarten=[].slice.call(document.querySelectorAll(".afd"));
+  var links=[].slice.call(document.querySelectorAll("a.oe-link"));
+  q.addEventListener("input",function(){
+    var t=q.value.trim().toLowerCase(), zicht={}, n=0;
+    kaarten.forEach(function(k){
+      var hit=!t||k.getAttribute("data-q").indexOf(t)>=0;
+      k.classList.toggle("hide",!hit);
+      if(hit){ zicht[k.id]=1; n++; }
+      [].forEach.call(k.querySelectorAll("li, .nm, h3"),function(el){
+        el.classList.toggle("hit",!!t&&el.textContent.toLowerCase().indexOf(t)>=0);
+      });
+    });
+    [].forEach.call(document.querySelectorAll(".sector"),function(s){
+      s.classList.toggle("hide",!s.querySelector(".afd:not(.hide)"));
+    });
+    links.forEach(function(a){
+      a.classList.toggle("dim",!!t&&!zicht[(a.getAttribute("href")||"").slice(1)]);
+    });
+    info.textContent=t?(n?n+(n===1?" onderdeel":" onderdelen")+" gevonden":"Niets gevonden"):"";
+  });
+})();
+<\/script>
+</body></html>`;
+}
+
+function openOrgOverzichtExport(){
+  const k = ooKeuzes || (ooKeuzes = { titel: "Organisatieoverzicht", sector: "", bestuur: true, fotos: false, contact: true,
+    teams: true, processen: true, wetten: true, software: true, beheerders: true });
+  const sectoren = ORG.filter(b => b.sector !== "Sector overstijgend").map(b => b.sector);
+  if (k.sector && !sectoren.includes(k.sector)) k.sector = "";
+  const chk = (id, aan, tekst) => `<label class="oe-check"><input type="checkbox" id="${id}" ${aan ? "checked" : ""}><span>${tekst}</span></label>`;
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal" style="max-width:520px">
+      <h3>Organisatieoverzicht exporteren</h3>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Een HTML-bestand om te delen. Bovenaan staat het organogram; klik op een afdeling om naar de gegevens te gaan. De ontvanger opent het in de browser, kan erin zoeken en het afdrukken of opslaan als PDF. Activiteiten, notities en financiën gaan er nooit in.</div>
+      <div class="row"><label>Titel</label><input id="ooTitel" value="${escapeHTML(k.titel)}" placeholder="Organisatieoverzicht"></div>
+      <div class="row"><label>Sector</label>
+        <select id="ooSector"><option value="">Alle sectoren</option>${sectoren.map(s => `<option value="${escapeHTML(s)}" ${s === k.sector ? "selected" : ""}>${escapeHTML(s)}</option>`).join("")}</select>
+      </div>
+      <div class="row"><label>Organogram</label>
+        ${chk("ooBestuur", k.bestuur, "Bestuurslaag: raad, burgemeester, griffie, college, control en gemeentesecretaris")}
+        ${chk("ooFotos", k.fotos, "Foto's bij de namen")}
+      </div>
+      <div class="row"><label>Per afdeling</label>
+        <label class="oe-check is-uit"><input type="checkbox" checked disabled><span>Manager (staat er altijd in)</span></label>
+        ${chk("ooContact", k.contact, "E-mail en telefoon van managers en functioneel beheerders")}
+        ${chk("ooTeams", k.teams, "Teams")}
+        ${chk("ooProcessen", k.processen, "Hoofdprocessen")}
+        ${chk("ooWetten", k.wetten, "Wet- en regelgeving")}
+        ${chk("ooSoftware", k.software, "Software")}
+        ${chk("ooBeheerders", k.beheerders, "Functioneel beheerders bij de software")}
+      </div>
+      <div class="modal-actions">
+        <button class="secondary" id="ooCancel">Annuleren</button>
+        <button class="secondary" id="ooOpen">Bekijken</button>
+        <button class="primary" id="ooDownload">Downloaden</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const $ = sel => backdrop.querySelector(sel);
+  const close = ()=> backdrop.remove();
+  backdrop.onclick = e => { if (e.target === backdrop) close(); };
+  $("#ooCancel").onclick = close;
+  const lees = ()=>{
+    k.titel = $("#ooTitel").value;
+    k.sector = $("#ooSector").value;
+    for (const [id, key] of [["ooBestuur","bestuur"],["ooFotos","fotos"],["ooContact","contact"],["ooTeams","teams"],
+      ["ooProcessen","processen"],["ooWetten","wetten"],["ooSoftware","software"],["ooBeheerders","beheerders"]]) k[key] = $("#" + id).checked;
+    $("#ooBeheerders").disabled = !k.software;
+    $("#ooBeheerders").closest("label").classList.toggle("is-uit", !k.software);
+    return { ...k, beheerders: k.software && k.beheerders };
+  };
+  backdrop.querySelectorAll("input, select").forEach(el => el.addEventListener(el.type === "text" ? "input" : "change", lees));
+  lees();
+  const maakBlob = ()=> new Blob([buildOrgOverzichtHTML(lees())], { type: "text/html" });
+  $("#ooOpen").onclick = ()=>{
+    const url = URL.createObjectURL(maakBlob());
+    window.open(url, "_blank");
+    setTimeout(()=> URL.revokeObjectURL(url), 60000);
+  };
+  $("#ooDownload").onclick = ()=>{
+    const blob = maakBlob();
+    const deel = k.sector ? "_" + sanitizeFileName(k.sector).replace(/\s+/g, "-") : "";
+    downloadBlob(blob, `organisatieoverzicht${deel}_${todayISO()}.html`);
     close();
   };
 }
@@ -13370,9 +13681,10 @@ function renderOrganogramView(main){
   const hdr = document.createElement("div");
   hdr.className = "afd-header";
   hdr.innerHTML = `<div><h2>Organogram</h2><div class="sub">${totalAfds} afdelingen · klik op een box voor details · klik op een naam (directeur, burgemeester, gemeentesecretaris) om iemand te kiezen</div></div>
-    <div class="toolbar"><button class="tb-licht" id="ogExport" title="Het organogram als afbeelding of PDF, voor een presentatie of document">${faIcon("export")}Exporteren…</button></div>`;
+    <div class="toolbar"><button class="tb-licht" id="ogOverzicht" title="Een HTML-pagina om te delen: het organogram met per afdeling de manager, teams, processen, wetten en software">${faIcon("afdelingen")}Organisatieoverzicht…</button><button class="tb-licht" id="ogExport" title="Het organogram als afbeelding of PDF, voor een presentatie of document">${faIcon("export")}Exporteren…</button></div>`;
   main.appendChild(hdr);
   hdr.querySelector("#ogExport").onclick = ()=> openOrganogramExport();
+  hdr.querySelector("#ogOverzicht").onclick = ()=> openOrgOverzichtExport();
 
   const outer = document.createElement("div");
   outer.style.cssText = "padding:0 24px 32px;overflow-x:auto;";
@@ -13620,7 +13932,10 @@ function drawOrgLines(){
    De opbouw volgt het scherm: de bestuurslaag bovenaan en daaronder de sectoren met hun afdelingen
    ("Sector overstijgend" niet; die staat al in de bestuurslaag). Teksten worden gemeten met een
    canvas en zelf afgebroken, omdat SVG geen automatische regelafbreking kent.
-   o: { titel, sector, bestuur, namen, fotos, teams } */
+   o: { titel, sector, bestuur, namen, fotos, teams, zonderKop?, link? }
+   zonderKop: geen titel en datum in de tekening (de pagina eromheen heeft die al).
+   link(naam): adres voor een afdeling of bestuursblok, of "" — dan wordt het blok een klikbare link
+   (gebruikt door het organisatieoverzicht). */
 const OE_FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const OE_KLEUR = { tekst:"#1b1f27", muted:"#6b7280", rand:"#d5d9e0", lijn:"#aab1bd", zacht:"#f4f5f8", chip:"#eef0f4" };
 let oeMeetCtx = null;
@@ -13687,6 +14002,14 @@ function buildOrganogramSVG(o){
       + txt(cx, cy + d * 0.14, initials(naam) || "?", Math.max(7, Math.round(d * 0.38)), 600, K.muted, "middle");
   };
   const lijn = d => lijnen.push(`<path d="${d}"/>`);
+  /* Klikbaar blok: <a> met een onzichtbaar vlak dat bij aanwijzen oplicht (zie organisatieoverzicht). */
+  const linkOpen = (naam, x, y, w, h) => {
+    const href = o.link ? o.link(naam) : "";
+    if (!href) return false;
+    vormen.push(`<a href="${escapeHTML(href)}" class="oe-link"><title>${escapeHTML(naam)}</title>`
+      + `<rect class="oe-hit" x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="6" fill="#0f6cbd" fill-opacity="0"/>`);
+    return true;
+  };
 
   /* ---- bestuurslaag: knooppunten ---- */
   function topKnoop(label, stijl, persoon, leden){
@@ -13711,6 +14034,7 @@ function buildOrganogramSVG(o){
   }
   function tekenTop(n){
     vormen.push(`<rect x="${r1(n.x)}" y="${r1(n.y)}" width="${r1(n.w)}" height="${r1(n.h)}" rx="8" fill="${n.stijl === "pol" ? K.chip : K.zacht}" stroke="${K.lijn}" stroke-width="1.2"/>`);
+    const alsLink = linkOpen(n.label, n.x + 3, n.y + 3, n.w - 6, n.h - 6);
     const cx = n.x + n.w / 2;
     let y = n.y + n.padY + (n.h - n.h0) / 2;      // inhoud verticaal centreren als het blok is uitgerekt
     vormen.push(txt(cx, y + 13, n.label, 13, 600, K.tekst, "middle"));
@@ -13731,6 +14055,7 @@ function buildOrganogramSVG(o){
       }
       n.lb.regels.forEach((rg, i) => vormen.push(txt(cx, y + 11 + i * 15, rg, 11, 400, K.muted, "middle")));
     }
+    if (alsLink) vormen.push(`</a>`);
   }
 
   /* ---- sectorkolommen ---- */
@@ -13785,6 +14110,7 @@ function buildOrganogramSVG(o){
       scheiding(cy);
     }
     k.items.forEach((it, idx) => {
+      const alsLink = linkOpen(it.a.naam, x + 4, cy + 3, w - 8, it.ih - 6);
       let yy = cy + 9;
       it.naamR.forEach((rg, i) => vormen.push(txt(x + kolPad, yy + 12 + i * 16, rg, 12.5, 500, K.tekst)));
       yy += it.naamR.length * 16;
@@ -13804,6 +14130,7 @@ function buildOrganogramSVG(o){
           yy += t.length * 14;
         }
       }
+      if (alsLink) vormen.push(`</a>`);
       cy += it.ih;
       if (idx < k.items.length - 1) scheiding(cy);
     });
@@ -13811,8 +14138,8 @@ function buildOrganogramSVG(o){
   }
 
   /* ---- maten bepalen ---- */
-  const titel = (o.titel || "").trim();
-  const sub = [o.sector || "", "stand van " + formatDatumNL(todayISO())].filter(Boolean).join(" · ");
+  const titel = o.zonderKop ? "" : (o.titel || "").trim();
+  const sub = o.zonderKop ? "" : [o.sector || "", "stand van " + formatDatumNL(todayISO())].filter(Boolean).join(" · ");
   const sectoren = o.sector ? ORG.filter(b => b.sector === o.sector) : ORG.filter(b => b.sector !== "Sector overstijgend");
   const kolommen = sectoren.map(sectorKolom);
   const sectorenW = kolommen.length ? kolommen.length * kolW + (kolommen.length - 1) * kolGap : 0;
@@ -13842,8 +14169,7 @@ function buildOrganogramSVG(o){
   const kopTeksten = [];
   let y = PAD;
   if (titel){ kopTeksten.push(txt(PAD, y + 22, titel, 22, 650, K.tekst)); y += 30; }
-  kopTeksten.push(txt(PAD, y + 12, sub, 12, 400, K.muted));
-  y += 12 + 26;
+  if (sub){ kopTeksten.push(txt(PAD, y + 12, sub, 12, 400, K.muted)); y += 12 + 26; }
 
   if (top){
     const t = top;
@@ -13989,6 +14315,7 @@ function openOrganogramExport(){
         </div>
       </div>
       <div class="oe-lijst">Liever een lijst? <a href="#" id="oeLijst">Exporteer de afdelingen met managers en teams naar Excel, CSV of PDF</a>.</div>
+      <div class="oe-lijst">Ook per afdeling processen, wetten en software delen? <a href="#" id="oeOverzicht">Maak een organisatieoverzicht (HTML)</a>.</div>
       <div class="modal-actions">
         <button class="secondary" id="oeCancel">Annuleren</button>
         <button class="secondary" id="oeKopie" title="Kopieer het organogram als afbeelding en plak het in PowerPoint, Word, Teams of een mail">Kopiëren als afbeelding</button>
@@ -14061,6 +14388,7 @@ function openOrganogramExport(){
     }
   };
   $("#oeLijst").onclick = (e)=>{ e.preventDefault(); close(); openGegevensExport("afdelingen"); };
+  $("#oeOverzicht").onclick = (e)=>{ e.preventDefault(); close(); openOrgOverzichtExport(); };
   ververs();
 }
 
@@ -15794,7 +16122,7 @@ const HELP_SECTIES = [
    "control-functies"
   ],
   "nav": "organogram",
-  "tekst": "# Organogram\nOnder **Organisatie → Organogram** zie je de bestuurlijke opbouw: Raad en burgemeester, Griffie, College B&W en Control, de gemeentesecretaris/algemeen directeur en daaronder de sectoren met hun afdelingen.\n- Per afdeling zie je de manager, de teams en het aantal activiteiten. Klik op een afdeling om ernaartoe te gaan.\n- Klik op de regel onder een sector (directeur), onder **Burgemeester** of onder **Gemeentesecretaris / Algemeen Directeur** om een naam te typen of iemand uit je contacten te kiezen. Enter slaat op, Escape annuleert. Deze mensen staan daarmee ook in **Relaties → Contacten**.\n- Klik op College B&W of Control om die schermen te openen.\n- **Exporteren…** rechtsboven maakt van het organogram een afbeelding (PNG of SVG) of een PDF, voor de hele organisatie of één sector. Zie **Exporteren en importeren**.\n\n# College B&W\n- Houd per collegelid de **portefeuille**, een **foto** (klik op de avatar), **acties** en **notities** bij. Een nieuw lid voeg je toe met **+ Nieuw collegelid**.\n- Je kunt hier ook **activiteiten** aanmaken, net als bij een afdeling. Die tellen mee in alle overzichten.\n\n# Control\nHoud personen en functies bij, met acties en notities per persoon. Toevoegen met **+ Nieuw persoon / functie**.\n\nBij College B&W en Control staat ook de kaart **Contacten**: de contacten van je eigen organisatie die je aan College B&W of Control hebt gekoppeld, bijvoorbeeld bestuursadviseurs. Zie **Afdelingen** (Mensen & teams).\n\n# Koppeling met Contacten\nCollegeleden en control-personen staan ook in **Relaties → Contacten**.\n- Typ je een naam op een kaart, dan zie je suggesties uit je contacten. Kies je er een, dan wordt de kaart daaraan gekoppeld. Een nieuwe naam wordt automatisch een nieuw contact.\n- Naam en foto komen uit het contact. Pas je ze aan op de kaart of in Contacten, dan zie je dat overal.\n- E-mail en telefoon staan onder de functie. Met het potloodje open je het contact om ze in te vullen of te wijzigen.\n- De functie en het bedrijf van de kaart gaan mee naar het contact, tenzij daar al iets anders staat.\n- Verwijder je een kaart, dan blijft het contact bewaard."
+  "tekst": "# Organogram\nOnder **Organisatie → Organogram** zie je de bestuurlijke opbouw: Raad en burgemeester, Griffie, College B&W en Control, de gemeentesecretaris/algemeen directeur en daaronder de sectoren met hun afdelingen.\n- Per afdeling zie je de manager, de teams en het aantal activiteiten. Klik op een afdeling om ernaartoe te gaan.\n- Klik op de regel onder een sector (directeur), onder **Burgemeester** of onder **Gemeentesecretaris / Algemeen Directeur** om een naam te typen of iemand uit je contacten te kiezen. Enter slaat op, Escape annuleert. Deze mensen staan daarmee ook in **Relaties → Contacten**.\n- Klik op College B&W of Control om die schermen te openen.\n- **Exporteren…** rechtsboven maakt van het organogram een afbeelding (PNG of SVG) of een PDF, voor de hele organisatie of één sector. Zie **Exporteren en importeren**.\n- **Organisatieoverzicht…** maakt een HTML-pagina om te delen: het organogram met per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software. Zie **Exporteren en importeren**.\n\n# College B&W\n- Houd per collegelid de **portefeuille**, een **foto** (klik op de avatar), **acties** en **notities** bij. Een nieuw lid voeg je toe met **+ Nieuw collegelid**.\n- Je kunt hier ook **activiteiten** aanmaken, net als bij een afdeling. Die tellen mee in alle overzichten.\n\n# Control\nHoud personen en functies bij, met acties en notities per persoon. Toevoegen met **+ Nieuw persoon / functie**.\n\nBij College B&W en Control staat ook de kaart **Contacten**: de contacten van je eigen organisatie die je aan College B&W of Control hebt gekoppeld, bijvoorbeeld bestuursadviseurs. Zie **Afdelingen** (Mensen & teams).\n\n# Koppeling met Contacten\nCollegeleden en control-personen staan ook in **Relaties → Contacten**.\n- Typ je een naam op een kaart, dan zie je suggesties uit je contacten. Kies je er een, dan wordt de kaart daaraan gekoppeld. Een nieuwe naam wordt automatisch een nieuw contact.\n- Naam en foto komen uit het contact. Pas je ze aan op de kaart of in Contacten, dan zie je dat overal.\n- E-mail en telefoon staan onder de functie. Met het potloodje open je het contact om ze in te vullen of te wijzigen.\n- De functie en het bedrijf van de kaart gaan mee naar het contact, tenzij daar al iets anders staat.\n- Verwijder je een kaart, dan blijft het contact bewaard."
  },
  {
   "id": "managers",
@@ -15972,7 +16300,7 @@ const HELP_SECTIES = [
    "import-export"
   ],
   "nav": "import-export",
-  "tekst": "Alle import- en exportfuncties staan onder Instellingen → **Importeren & exporteren**, in het menu onder Algemeen. Ze zijn ingedeeld in *Back-up*, *Exporteren* en *Importeren*.\n\n# Exporteren\n- **JSON exporteren (volledige back-up)**: al je gegevens in één bestand, inclusief activiteiten, acties, logboeken en notities.\n- **Basisdata exporteren (delen)**: alleen de organisatiestructuur, managers, teams, processen, wetten, software, functioneel beheerders en collegeleden, zonder activiteiten en notities. Bedoeld om met een collega te delen.\n- **Gegevens exporteren (Excel, CSV of PDF)**: kies een onderwerp (afdelingen, activiteiten, functioneel beheerders, applicaties, externe inhuur, begroting of contacten) en vink de kolommen aan. Bij afdelingen kan ook de directeur van de sector mee, bij contacten de afdeling en het LinkedIn-profiel. Met **Alles**, **Standaard** en **Geen** zet je ze snel goed. Filter eventueel op één sector. PDF opent een afdrukweergave; kies daar *Opslaan als PDF*.\n- **Organogram exporteren**: het organogram als afbeelding of PDF. Zie **Organogram exporteren** hieronder.\n- **Applicatie-overzicht exporteren**: een losse HTML-pagina per sector en afdeling, met applicaties en functioneel beheerders, die iedereen in de browser kan openen, doorzoeken en afdrukken. Kies één sector of alle sectoren, en of e-mail/telefoon en Middel-ID's erin moeten.\n- **Werkinstructie exporteren**: bij een processjabloon (zie **Processjablonen en werkinstructies**).\n\n# Importeren\n- **Contacten importeren (CSV of Excel)**: zie **Contacten importeren** hieronder.\n- **Basisdata importeren (samenvoegen)**: voegt structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand toe aan je eigen gegevens. Bestaande gegevens en activiteiten worden nooit overschreven.\n- **Software assets importeren vanuit Topdesk**: een Excel-export met Middel-ID, applicatienaam en BIV-classificatie. Eerst zie je een voorvertoning.\n- **JSON importeren (volledig)**: vervangt **al** je gegevens door de inhoud van het bestand. Maak eerst een back-up.\n\n# Organogram exporteren\nOpen het via **Exporteren…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Rechts zie je meteen een voorbeeld.\n- **Titel**: komt bovenaan, met daaronder de datum.\n- **Sector**: alle sectoren, of één sector. Bij één sector worden de kolommen breder.\n- **Wat staat erin?**: de bestuurslaag (raad, burgemeester, griffie, college, control en gemeentesecretaris), de namen van managers, directeuren en bestuurders, foto's bij die namen, en de teams per afdeling.\n- **Formaat**:\n  - **Afbeelding (PNG)**: een scherpe afbeelding voor PowerPoint, Word of een mail.\n  - **PDF**: opent een afdrukweergave waarin het organogram op één A4- of A3-pagina past. Kies daar *Opslaan als PDF*.\n  - **SVG**: een afbeelding die scherp blijft bij vergroten en die je in bijvoorbeeld PowerPoint of Visio verder kunt bewerken.\n- **Kopiëren als afbeelding** zet het organogram op het klembord, zodat je het direct plakt in PowerPoint, Word, Teams of een mail.\n- Liever een lijst? Via de link onderin exporteer je de afdelingen met managers en teams naar Excel, CSV of PDF.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Contacten importeren\nOpen het via **Importeren…** in Relaties → Contacten, of via Instellingen → Importeren & exporteren. Het werkt met elk CSV- of Excel-bestand, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.\n1. **Kies een bestand** (CSV, TXT, XLSX, XLS of ODS), sleep het in het venster, of plak rijen die je uit Excel of een tabel hebt gekopieerd. Het scheidingsteken (komma, puntkomma of tab) en de tekenset worden vanzelf herkend.\n2. **Koppel de kolommen.** Per kolom zie je een voorbeeld en kies je **Niet importeren** of een veld: naam, voornaam, tussenvoegsel, achternaam, rol / functie, e-mail, telefoon, bedrijf, afdeling of LinkedIn. De app doet een voorstel op basis van de kolomnamen.\n   - Meerdere kolommen bij hetzelfde veld mag. Voornaam, tussenvoegsel en achternaam worden samen de naam. Meerdere kolommen bij rol / functie worden met een komma samengevoegd. Bij e-mail, bedrijf, afdeling en LinkedIn telt de eerste kolom met een waarde.\n   - Koppel je een kolom aan **Afdeling**, dan verschijnt **Afdelingen koppelen**: elke afdeling uit het bestand staat er één keer, met een voorstel uit je organogram. De app herkent ook schrijfwijzen als *Afdeling Burgerzaken*, *P en O* voor *P&O*, of *Sector / Afdeling / Team*. Niet herkend? Kies zelf een afdeling, of laat het op **Niet koppelen** staan. De app onthoudt je keuzes zolang hij openstaat.\n   - Alleen contacten van je standaardbedrijf krijgen een afdeling. Heeft een contact geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij een contact van een ander bedrijf wordt de afdeling niet overgenomen; dat zie je bij het controleren. Zonder standaardbedrijf wordt er geen afdeling geïmporteerd.\n   - Bij meerdere telefoonkolommen gaat het **mobiele nummer** voor. De app herkent dat aan de kolomnaam (zoals *Mobiel* of *GSM*) of aan het nummer zelf (06 of +31 6). Is er geen mobiel nummer, dan telt de eerste kolom met een waarde.\n   - Met **Alle contacten koppelen aan** geef je alle contacten in één keer hetzelfde bedrijf, bijvoorbeeld je eigen organisatie. Het standaardbedrijf staat al voorgeselecteerd. Een kolom met bedrijfsnamen wordt dan niet gebruikt. Contacten die al een ander bedrijf hebben, houden dat, tenzij je bij het controleren kiest voor overschrijven.\n   - Staan de kolomnamen niet op de eerste rij, of zijn er geen kolomnamen? Kies dat bij **Kolomnamen**. Heeft het bestand meerdere tabbladen, dan kies je het tabblad.\n   - Staan namen er als *Jansen, Jan*? Vink dan aan dat ze worden omgedraaid naar *Jan Jansen*.\n   - Onderin zie je hoe de eerste contacten worden ingelezen.\n   - **Indeling opslaan**: importeer je vaker een bestand uit dezelfde bron, bijvoorbeeld een export uit een applicatie? Klik dan op **Opslaan als indeling…** en geef de indeling een naam. De koppeling van de kolommen wordt bewaard, net als het omdraaien van namen, *Alle contacten koppelen aan* en de gekoppelde afdelingen. Bij een volgend bestand met dezelfde kolomnamen herkent de app de indeling en past hij hem vanzelf toe; dat zie je in de melding onder **Indeling**. Je kunt een indeling ook zelf kiezen. Pas je de koppeling aan, klik dan op **Opslaan…** om de indeling bij te werken, of geef een nieuwe naam om een extra indeling te maken. Met **Verwijderen** gooi je een indeling weg. Indelingen worden bewaard bij je gegevens, ook in de gekoppelde map.\n3. **Controleer.** Per persoon zie je wat er gebeurt:\n   - **Nieuw**: het contact komt erbij.\n   - **Aanvullen**: de persoon staat al in je contacten (zelfde e-mailadres, of anders dezelfde naam). Alleen lege velden worden aangevuld; je ziet welke.\n   - **Staat er al in**: er is niets nieuws.\n   - **Geen naam**: de rij heeft geen naam en hoort niet bij een bestaand contact; die wordt overgeslagen.\n   - Komt iemand meer dan eens voor in het bestand, dan worden die rijen eerst samengevoegd.\n   - Per persoon kun je kiezen voor **Overslaan**, of bij een bestaand contact voor **Als nieuw contact**. Een oranje melding waarschuwt als het e-mailadres afwijkt van wat er in je contacten staat.\n   - Wil je bestaande gegevens vervangen door wat in het bestand staat, vink dan **Bestaande gegevens overschrijven** aan.\n   - Een bedrijf dat nog niet bestaat, wordt aangemaakt bij Relaties → Bedrijven.\n4. Klik op **Importeren**. Klopt er iets niet, dan zet **Ongedaan maken** de contacten en bedrijven terug zoals ze vóór de import waren.\n\nGebruik je **Contacten synchroniseren met iPhone/Mac**, dan komen geïmporteerde contacten met een telefoonnummer daar ook in.\n\n# Excel en de map vendor\nExcel-bestanden lezen en maken gaat met een bibliotheek die in de map `vendor` naast `index.html` staat. Gebruik je een gedownload exemplaar van de tool, bewaar dan de hele map. Alleen `index.html` is niet genoeg voor Excel. CSV werkt altijd."
+  "tekst": "Alle import- en exportfuncties staan onder Instellingen → **Importeren & exporteren**, in het menu onder Algemeen. Ze zijn ingedeeld in *Back-up*, *Exporteren* en *Importeren*.\n\n# Exporteren\n- **JSON exporteren (volledige back-up)**: al je gegevens in één bestand, inclusief activiteiten, acties, logboeken en notities.\n- **Basisdata exporteren (delen)**: alleen de organisatiestructuur, managers, teams, processen, wetten, software, functioneel beheerders en collegeleden, zonder activiteiten en notities. Bedoeld om met een collega te delen.\n- **Gegevens exporteren (Excel, CSV of PDF)**: kies een onderwerp (afdelingen, activiteiten, functioneel beheerders, applicaties, externe inhuur, begroting of contacten) en vink de kolommen aan. Bij afdelingen kan ook de directeur van de sector mee, bij contacten de afdeling en het LinkedIn-profiel. Met **Alles**, **Standaard** en **Geen** zet je ze snel goed. Filter eventueel op één sector. PDF opent een afdrukweergave; kies daar *Opslaan als PDF*.\n- **Organogram exporteren**: het organogram als afbeelding of PDF. Zie **Organogram exporteren** hieronder.\n- **Organisatieoverzicht exporteren**: een HTML-pagina met het organogram en per afdeling de gegevens die je kunt delen. Zie **Organisatieoverzicht** hieronder.\n- **Applicatie-overzicht exporteren**: een losse HTML-pagina per sector en afdeling, met applicaties en functioneel beheerders, die iedereen in de browser kan openen, doorzoeken en afdrukken. Kies één sector of alle sectoren, en of e-mail/telefoon en Middel-ID's erin moeten.\n- **Werkinstructie exporteren**: bij een processjabloon (zie **Processjablonen en werkinstructies**).\n\n# Importeren\n- **Contacten importeren (CSV of Excel)**: zie **Contacten importeren** hieronder.\n- **Basisdata importeren (samenvoegen)**: voegt structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand toe aan je eigen gegevens. Bestaande gegevens en activiteiten worden nooit overschreven.\n- **Software assets importeren vanuit Topdesk**: een Excel-export met Middel-ID, applicatienaam en BIV-classificatie. Eerst zie je een voorvertoning.\n- **JSON importeren (volledig)**: vervangt **al** je gegevens door de inhoud van het bestand. Maak eerst een back-up.\n\n# Organogram exporteren\nOpen het via **Exporteren…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Rechts zie je meteen een voorbeeld.\n- **Titel**: komt bovenaan, met daaronder de datum.\n- **Sector**: alle sectoren, of één sector. Bij één sector worden de kolommen breder.\n- **Wat staat erin?**: de bestuurslaag (raad, burgemeester, griffie, college, control en gemeentesecretaris), de namen van managers, directeuren en bestuurders, foto's bij die namen, en de teams per afdeling.\n- **Formaat**:\n  - **Afbeelding (PNG)**: een scherpe afbeelding voor PowerPoint, Word of een mail.\n  - **PDF**: opent een afdrukweergave waarin het organogram op één A4- of A3-pagina past. Kies daar *Opslaan als PDF*.\n  - **SVG**: een afbeelding die scherp blijft bij vergroten en die je in bijvoorbeeld PowerPoint of Visio verder kunt bewerken.\n- **Kopiëren als afbeelding** zet het organogram op het klembord, zodat je het direct plakt in PowerPoint, Word, Teams of een mail.\n- Liever een lijst? Via de link onderin exporteer je de afdelingen met managers en teams naar Excel, CSV of PDF.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Organisatieoverzicht\nOpen het via **Organisatieoverzicht…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Je krijgt één HTML-bestand dat je kunt mailen of op een gedeelde plek kunt zetten.\n- Bovenaan staat het organogram. Klik op een afdeling om naar de gegevens van die afdeling te gaan. Met **↑ Organogram** ga je terug.\n- Per afdeling staan de manager en, als je dat kiest, e-mail en telefoon, de teams, de hoofdprocessen, de wet- en regelgeving en de software met de functioneel beheerders.\n- **Sector**: alle sectoren, of één sector.\n- **Bestuurslaag**: raad, burgemeester, griffie, college, control en gemeentesecretaris komen in het organogram. Hebben bijvoorbeeld Raad of Griffie eigen processen, wetten of software, dan krijgen ze ook een kaart.\n- **Foto's** bij de namen in het organogram en bij de managers.\n- Activiteiten, notities en financiën gaan er nooit in.\n- De ontvanger kan zoeken op afdeling, manager, proces, wet of applicatie. In het organogram lichten dan alleen de afdelingen op waar iets gevonden is.\n- Met **Afdrukken / PDF** maak je er een PDF van: het organogram op de eerste pagina, daarna de afdelingen.\n- **Bekijken** opent het overzicht in een nieuw tabblad, **Downloaden** slaat het op.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Contacten importeren\nOpen het via **Importeren…** in Relaties → Contacten, of via Instellingen → Importeren & exporteren. Het werkt met elk CSV- of Excel-bestand, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.\n1. **Kies een bestand** (CSV, TXT, XLSX, XLS of ODS), sleep het in het venster, of plak rijen die je uit Excel of een tabel hebt gekopieerd. Het scheidingsteken (komma, puntkomma of tab) en de tekenset worden vanzelf herkend.\n2. **Koppel de kolommen.** Per kolom zie je een voorbeeld en kies je **Niet importeren** of een veld: naam, voornaam, tussenvoegsel, achternaam, rol / functie, e-mail, telefoon, bedrijf, afdeling of LinkedIn. De app doet een voorstel op basis van de kolomnamen.\n   - Meerdere kolommen bij hetzelfde veld mag. Voornaam, tussenvoegsel en achternaam worden samen de naam. Meerdere kolommen bij rol / functie worden met een komma samengevoegd. Bij e-mail, bedrijf, afdeling en LinkedIn telt de eerste kolom met een waarde.\n   - Koppel je een kolom aan **Afdeling**, dan verschijnt **Afdelingen koppelen**: elke afdeling uit het bestand staat er één keer, met een voorstel uit je organogram. De app herkent ook schrijfwijzen als *Afdeling Burgerzaken*, *P en O* voor *P&O*, of *Sector / Afdeling / Team*. Niet herkend? Kies zelf een afdeling, of laat het op **Niet koppelen** staan. De app onthoudt je keuzes zolang hij openstaat.\n   - Alleen contacten van je standaardbedrijf krijgen een afdeling. Heeft een contact geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij een contact van een ander bedrijf wordt de afdeling niet overgenomen; dat zie je bij het controleren. Zonder standaardbedrijf wordt er geen afdeling geïmporteerd.\n   - Bij meerdere telefoonkolommen gaat het **mobiele nummer** voor. De app herkent dat aan de kolomnaam (zoals *Mobiel* of *GSM*) of aan het nummer zelf (06 of +31 6). Is er geen mobiel nummer, dan telt de eerste kolom met een waarde.\n   - Met **Alle contacten koppelen aan** geef je alle contacten in één keer hetzelfde bedrijf, bijvoorbeeld je eigen organisatie. Het standaardbedrijf staat al voorgeselecteerd. Een kolom met bedrijfsnamen wordt dan niet gebruikt. Contacten die al een ander bedrijf hebben, houden dat, tenzij je bij het controleren kiest voor overschrijven.\n   - Staan de kolomnamen niet op de eerste rij, of zijn er geen kolomnamen? Kies dat bij **Kolomnamen**. Heeft het bestand meerdere tabbladen, dan kies je het tabblad.\n   - Staan namen er als *Jansen, Jan*? Vink dan aan dat ze worden omgedraaid naar *Jan Jansen*.\n   - Onderin zie je hoe de eerste contacten worden ingelezen.\n   - **Indeling opslaan**: importeer je vaker een bestand uit dezelfde bron, bijvoorbeeld een export uit een applicatie? Klik dan op **Opslaan als indeling…** en geef de indeling een naam. De koppeling van de kolommen wordt bewaard, net als het omdraaien van namen, *Alle contacten koppelen aan* en de gekoppelde afdelingen. Bij een volgend bestand met dezelfde kolomnamen herkent de app de indeling en past hij hem vanzelf toe; dat zie je in de melding onder **Indeling**. Je kunt een indeling ook zelf kiezen. Pas je de koppeling aan, klik dan op **Opslaan…** om de indeling bij te werken, of geef een nieuwe naam om een extra indeling te maken. Met **Verwijderen** gooi je een indeling weg. Indelingen worden bewaard bij je gegevens, ook in de gekoppelde map.\n3. **Controleer.** Per persoon zie je wat er gebeurt:\n   - **Nieuw**: het contact komt erbij.\n   - **Aanvullen**: de persoon staat al in je contacten (zelfde e-mailadres, of anders dezelfde naam). Alleen lege velden worden aangevuld; je ziet welke.\n   - **Staat er al in**: er is niets nieuws.\n   - **Geen naam**: de rij heeft geen naam en hoort niet bij een bestaand contact; die wordt overgeslagen.\n   - Komt iemand meer dan eens voor in het bestand, dan worden die rijen eerst samengevoegd.\n   - Per persoon kun je kiezen voor **Overslaan**, of bij een bestaand contact voor **Als nieuw contact**. Een oranje melding waarschuwt als het e-mailadres afwijkt van wat er in je contacten staat.\n   - Wil je bestaande gegevens vervangen door wat in het bestand staat, vink dan **Bestaande gegevens overschrijven** aan.\n   - Een bedrijf dat nog niet bestaat, wordt aangemaakt bij Relaties → Bedrijven.\n4. Klik op **Importeren**. Klopt er iets niet, dan zet **Ongedaan maken** de contacten en bedrijven terug zoals ze vóór de import waren.\n\nGebruik je **Contacten synchroniseren met iPhone/Mac**, dan komen geïmporteerde contacten met een telefoonnummer daar ook in.\n\n# Excel en de map vendor\nExcel-bestanden lezen en maken gaat met een bibliotheek die in de map `vendor` naast `index.html` staat. Gebruik je een gedownload exemplaar van de tool, bewaar dan de hele map. Alleen `index.html` is niet genoeg voor Excel. CSV werkt altijd."
  },
  {
   "id": "tips",
@@ -18266,6 +18594,8 @@ function renderImportExportView(main){
         desc:"Exporteer een lijst naar keuze: afdelingen, activiteiten, functioneel beheerders, applicaties, externe inhuur, begroting of contacten. Je kiest zelf welke kolommen erin komen, optioneel per sector." },
       { ic:"organogram", run: ()=> openOrganogramExport(), tit:"Organogram exporteren",
         desc:"Het organogram als afbeelding (PNG of SVG) voor een presentatie of document, of als PDF om af te drukken. Je kiest zelf wat erin staat, voor de hele organisatie of één sector." },
+      { ic:"afdelingen", run: ()=> openOrgOverzichtExport(), tit:"Organisatieoverzicht exporteren (delen)",
+        desc:"Download een HTML-pagina met het organogram en per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software. Klik in het organogram op een afdeling om naar de gegevens te gaan. Iedereen kan het in de browser openen, doorzoeken en als PDF opslaan." },
       { ic:"export", btn:"btnExportAppOverzicht", tit:"Applicatie-overzicht exporteren (delen)",
         desc:"Download een visueel overzicht per sector en afdeling met de applicaties en hun functioneel beheerders, als HTML-bestand dat iedereen in de browser kan openen, doorzoeken en als PDF kan opslaan." },
       { ic:"export", btn:"btnExportBasis", tit:"Basisdata exporteren (delen)",
