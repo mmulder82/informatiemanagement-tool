@@ -2168,8 +2168,16 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.59.0";
+const APP_VERSION = "4.60.0";
 const CHANGELOG = [
+  { version: "4.60.0", datum: "2026-12-09", items: [
+    "De processen volgens GEMMA zie je nu ook bij de afdeling. Op het tabblad Software staat per applicatie welke processen hij ondersteunt, met een knop GEMMA koppelen voor de applicaties van die afdeling.",
+    "Op het tabblad Processen & wetten van een afdeling zie je per proces volgens GEMMA welke software van de afdeling het ondersteunt, onder de hoofdprocessen die je zelf invult.",
+    "Het applicatie-overzicht (Overzicht exporteren) toont bij elke applicatie de processen volgens GEMMA en heeft onderaan een tabel per proces. Je kunt dit uitzetten.",
+    "Het organisatieoverzicht toont bij de software van elke afdeling de processen volgens GEMMA. Je kunt ook daarin op proces zoeken.",
+    "Bij Gegevens exporteren heeft Applicaties nieuwe kolommen: Processen (GEMMA), referentiecomponenten, pakket en leverancier. Afdelingen heeft een kolom met de processen via de software. Het nieuwe onderwerp Processen volgens GEMMA geeft één regel per proces en applicatie, handig om in Excel te filteren.",
+    "Bij een functioneel beheerder en bij de software van een afdeling zie je de processen ook als je met de muis over een applicatie gaat.",
+  ]},
   { version: "4.59.0", datum: "2026-12-09", items: [
     "Nieuw: per applicatie zie je welke processen hij ondersteunt, volgens GEMMA. Onder ICT → Software staat daarvoor de kolom Processen (GEMMA).",
     "Met de knop GEMMA koppelen zoekt de tool voor al je applicaties het bijbehorende pakket in de GEMMA Softwarecatalogus. Een exacte naam staat al aangevinkt. De rest kies je zelf, of je zoekt een ander pakket.",
@@ -5988,7 +5996,7 @@ function gemmaSuggesties(app, max = 5){
 function gemmaKoppelingVanPakket(p){ return { pakket: p.naam, leverancier: p.lev, rc: p.rc.slice() }; }
 
 /* Cel in de softwaretabel: de eerste processen als labels, of een knop om te koppelen */
-function gemmaCelHTML(app){
+function gemmaCelHTML(app, max = 3){
   const k = gemmaKoppeling(app);
   const a = escapeHTML(app);
   if (!k) return `<button class="ghost-btn" data-gemma="${a}" style="padding:3px 10px" title="Zoek het pakket in de Softwarecatalogus en zie welke processen het ondersteunt">+ Koppel GEMMA</button>`;
@@ -5996,12 +6004,54 @@ function gemmaCelHTML(app){
   const pr = gemmaProcessenVanRc(k.rc);
   const titel = [k.pakket && `Pakket: ${k.pakket}${k.leverancier ? ` (${k.leverancier})` : ""}`,
     `Referentiecomponent${(k.rc||[]).length === 1 ? "" : "en"}: ${(k.rc||[]).join(", ") || "geen"}`,
-    pr.length > 3 && `Processen: ${pr.map(b => b.naam).join(", ")}`, "Klik voor alle details"].filter(Boolean).join("\n");
+    pr.length > max && `Processen: ${pr.map(b => b.naam).join(", ")}`, "Klik voor alle details"].filter(Boolean).join("\n");
   if (!pr.length){
     return `<span class="gemma-leeg" data-gemma="${a}" title="${escapeHTML(titel)}">${(k.rc||[]).length ? "Ondersteunend, geen vast proces" : "Nog geen referentiecomponent"}</span>`;
   }
-  return `<div class="gemma-cel" data-gemma="${a}" title="${escapeHTML(titel)}">${pr.slice(0, 3).map(b =>
-    `<span class="gemma-chip">${escapeHTML(b.naam)}</span>`).join("")}${pr.length > 3 ? `<span class="gemma-meer">+${pr.length - 3}</span>` : ""}</div>`;
+  return `<div class="gemma-cel" data-gemma="${a}" title="${escapeHTML(titel)}">${pr.slice(0, max).map(b =>
+    `<span class="gemma-chip">${escapeHTML(b.naam)}</span>`).join("")}${pr.length > max ? `<span class="gemma-meer">+${pr.length - max}</span>` : ""}</div>`;
+}
+/* Namen van de processen bij een applicatie (voor exports en tooltips) */
+function gemmaProcesNamen(app){ return gemmaProcessen(app).map(b => b.naam); }
+function gemmaTitel(app){
+  const n = gemmaProcesNamen(app);
+  return n.length ? "Processen volgens GEMMA: " + n.join(", ") : "";
+}
+/* Per proces de applicaties (uit de gegeven lijst) die het ondersteunen, gesorteerd zoals in GEMMA */
+function gemmaPerProces(apps){
+  const gezien = new Set(), m = new Map();
+  for (const app of apps){
+    const k = normName(app);
+    if (!k || gezien.has(k)) continue;
+    gezien.add(k);
+    for (const b of gemmaProcessen(app)){
+      const pk = b.pad + "|" + b.naam;
+      if (!m.has(pk)) m.set(pk, { b, apps: [] });
+      m.get(pk).apps.push(app);
+    }
+  }
+  const rijen = [...m.values()].sort((x,y)=> gemmaProcesSorteer(x.b, y.b));
+  rijen.forEach(r => r.apps.sort((x,y)=> x.localeCompare(y, "nl")));
+  return rijen;
+}
+/* Lijst per proces, met tussenkopjes per plek in GEMMA. Klik op een applicatie (data-gemma-app) opent de koppeling. */
+function gemmaPerProcesHTML(rijen){
+  let vorigPad = null, h = "";
+  for (const r of rijen){
+    if (r.b.pad !== vorigPad){
+      h += `<div class="gemma-pad" style="margin:${vorigPad === null ? 0 : 12}px 0 4px 12px">${escapeHTML(r.b.pad || "Overig")}</div>`;
+      vorigPad = r.b.pad;
+    }
+    h += `<div class="gemma-proc-rij">
+        <div class="gemma-proc-naam">${escapeHTML(r.b.naam)}</div>
+        <div class="overlap-afds">${r.apps.map(a => `<span class="afd-link" data-gemma-app="${escapeHTML(a)}">${escapeHTML(a)}</span>`).join("")}</div>
+      </div>`;
+  }
+  return `<div>${h}</div>`;
+}
+/* Referentiecomponenten van een koppeling die een bepaald proces opleveren */
+function gemmaRcVoorProces(k, b){
+  return (k && !k.geen ? k.rc || [] : []).filter(r => gemmaRc(r).bf.some(x => x.naam === b.naam && x.pad === b.pad));
 }
 function gemmaProcesLijstHTML(pr){
   const groepen = new Map();
@@ -6168,8 +6218,11 @@ function openGemmaRcKiezer(huidig, onSave){
 }
 
 /* Alle applicaties zonder koppeling in één keer koppelen, met suggesties op naam */
-function openGemmaWizard(onDone){
-  const rijen = allSoftwareGlobal().filter(n => !gemmaKoppeling(n)).map(app => {
+function openGemmaWizard(onDone, apps){
+  // apps: alleen deze applicaties (bijv. van één afdeling); anders alle applicaties
+  const gezien = new Set();
+  const rijen = (apps || allSoftwareGlobal()).filter(n => { const k = normName(n); if (!k || gezien.has(k)) return false; gezien.add(k); return true; })
+    .filter(n => !gemmaKoppeling(n)).map(app => {
     const sug = gemmaSuggesties(app, 5);
     return { app, sug, gekozen: sug.length ? sug[0].p : null, aan: !!(sug.length && sug[0].s === 100), geen: false };
   });
@@ -6371,6 +6424,7 @@ function buildAppOverzichtData(opts={}){
           naam: it.name,
           middelId: softwareMeta(it.name).middelId || "",
           beheerders: beheerdersForSoftware(it.name).map(b => b.id),
+          processen: opts.gemma ? gemmaProcesNamen(it.name) : [],
         });
       }
       apps.sort((x,y)=> x.naam.localeCompare(y.naam, "nl"));
@@ -6388,7 +6442,8 @@ function buildAppOverzichtData(opts={}){
       if (!k || seen.has(k) || afdelingenForSoftware(it.name).length) continue;
       seen.add(k);
       gebruikteApps.set(k, it.name);
-      losseApps.push({ naam: it.name, middelId: it.middelId || "", beheerders: beheerdersForSoftware(it.name).map(b => b.id) });
+      losseApps.push({ naam: it.name, middelId: it.middelId || "", beheerders: beheerdersForSoftware(it.name).map(b => b.id),
+        processen: opts.gemma ? gemmaProcesNamen(it.name) : [] });
     }
     losseApps.sort((x,y)=> x.naam.localeCompare(y.naam, "nl"));
   }
@@ -6404,7 +6459,9 @@ function buildAppOverzichtData(opts={}){
     telefoon: opts.contact ? beheerderTelefoon(b) : "",
     software: (b.software||[]).filter(s => gebruikteApps.has(normName(s))).sort((x,y)=> x.localeCompare(y, "nl")),
   })).sort((x,y)=> x.naam.localeCompare(y.naam, "nl"));
-  return { sectoren, losseApps, beheerders, appCount: gebruikteApps.size };
+  // Per proces volgens GEMMA de geëxporteerde applicaties
+  const processen = opts.gemma ? gemmaPerProces([...gebruikteApps.values()]) : [];
+  return { sectoren, losseApps, beheerders, processen, appCount: gebruikteApps.size };
 }
 
 function buildAppOverzichtHTML(opts={}){
@@ -6422,9 +6479,10 @@ function buildAppOverzichtHTML(opts={}){
     return `<span class="fb"><span class="av">${esc(initials(b.naam))}</span>${esc(b.naam)}</span>`;
   };
   const appRow = app => `
-      <li class="app${app.beheerders.length ? "" : " nofb"}" data-q="${esc((app.naam+" "+app.middelId+" "+app.beheerders.map(id => bMap.get(id)?.naam||"").join(" ")).toLowerCase())}">
+      <li class="app${app.beheerders.length ? "" : " nofb"}" data-q="${esc((app.naam+" "+app.middelId+" "+app.beheerders.map(id => bMap.get(id)?.naam||"").join(" ")+" "+app.processen.join(" ")).toLowerCase())}">
         <div class="app-name">${esc(app.naam)}${opts.middelId && app.middelId ? ` <span class="mid">${esc(app.middelId)}</span>` : ""}</div>
         <div class="fbs">${app.beheerders.length ? app.beheerders.map(fbChip).join("") : `<span class="geen">Geen functioneel beheerder</span>`}</div>
+        ${app.processen.length ? `<div class="gp"><span class="gpl">Processen (GEMMA):</span> ${app.processen.map(esc).join(", ")}</div>` : ""}
       </li>`;
   const afdCard = a => `
     <article class="afd" data-q="${esc(a.naam.toLowerCase())}">
@@ -6455,6 +6513,21 @@ function buildAppOverzichtHTML(opts={}){
           <td class="nm"><span class="av">${esc(initials(b.naam))}</span>${esc(b.naam)}</td>
           ${opts.contact ? `<td class="ct">${b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ""}${b.email && b.telefoon ? "<br>" : ""}${esc(b.telefoon)}</td>` : ""}
           <td>${b.software.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</td>
+        </tr>`).join("")}</tbody>
+    </table>
+  </section>` : "";
+
+  // Omgekeerd: per proces volgens GEMMA de applicaties
+  const gpHTML = d.processen.length ? `
+  <section class="sector fb-sec gp-sec">
+    <h2>Processen volgens GEMMA <span>${d.processen.length} proces${d.processen.length===1?"":"sen"} · uit de Softwarecatalogus en GEMMA van VNG Realisatie</span></h2>
+    <table>
+      <thead><tr><th>Proces</th><th>Onderdeel van</th><th>Applicaties</th></tr></thead>
+      <tbody>${d.processen.map(r => `
+        <tr data-q="${esc((r.b.naam+" "+r.b.pad+" "+r.apps.join(" ")).toLowerCase())}">
+          <td class="nm">${esc(r.b.naam)}</td>
+          <td class="ct">${esc(r.b.pad || "Overig")}</td>
+          <td>${r.apps.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</td>
         </tr>`).join("")}</tbody>
     </table>
   </section>` : "";
@@ -6498,6 +6571,9 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-syste
 .fb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#333}
 .av{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:10px;font-weight:600;flex:none}
 .geen{font-size:12px;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:1px 8px}
+.gp{font-size:12px;color:#2f5f45;margin-top:4px}
+.gpl{color:var(--muted)}
+.gp-sec td.nm{white-space:normal}
 .leeg{color:var(--muted);font-size:12.5px;margin-top:8px;font-style:italic}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
@@ -6531,7 +6607,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
       <div class="sub">${scope} · stand van ${esc(datum)}</div>
     </div>
     <div class="tools">
-      <input id="q" type="search" placeholder="Zoek afdeling, applicatie of beheerder">
+      <input id="q" type="search" placeholder="Zoek afdeling, applicatie, beheerder${opts.gemma ? " of proces" : ""}">
       <button onclick="window.print()">Afdrukken / PDF</button>
     </div>
   </div>
@@ -6541,10 +6617,12 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
     <div class="stat"><b>${d.appCount}</b><span>applicatie${d.appCount===1?"":"s"}</span></div>
     <div class="stat"><b>${d.beheerders.length}</b><span>functioneel beheerder${d.beheerders.length===1?"":"s"}</span></div>
     <div class="stat${zonderFB ? " warn" : ""}"><b>${zonderFB}</b><span>applicatie${zonderFB===1?"":"s"} zonder beheerder</span></div>
+    ${opts.gemma ? `<div class="stat"><b>${d.processen.length}</b><span>proces${d.processen.length===1?"":"sen"} volgens GEMMA</span></div>` : ""}
   </div>
   ${sectorHTML || `<p class="leeg">Er zijn (nog) geen applicaties aan afdelingen gekoppeld.</p>`}
   ${losHTML}
   ${fbHTML}
+  ${gpHTML}
   <footer>Gegenereerd op ${esc(datum)} vanuit ${esc(titel)}.</footer>
 </div>
 <script>
@@ -6580,7 +6658,7 @@ function openAppOverzichtExport(){
   backdrop.innerHTML = `
     <div class="modal" style="max-width:480px">
       <h3>Applicatie-overzicht exporteren</h3>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Een deelbaar HTML-bestand met per sector en afdeling de applicaties en hun functioneel beheerders. De ontvanger opent het in de browser, kan erin zoeken en het afdrukken of opslaan als PDF.</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Een deelbaar HTML-bestand met per sector en afdeling de applicaties, hun functioneel beheerders en de processen volgens GEMMA. De ontvanger opent het in de browser, kan erin zoeken en het afdrukken of opslaan als PDF.</div>
       <div class="row"><label>Sector</label>
         <select id="aoSector">
           <option value="">Alle sectoren</option>
@@ -6589,6 +6667,7 @@ function openAppOverzichtExport(){
       </div>
       <div class="row" style="display:flex;flex-direction:column;gap:8px">
         <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="aoContact" checked style="width:auto"> E-mail en telefoon van beheerders opnemen</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="aoGemma" checked style="width:auto"> Processen volgens GEMMA, per applicatie en per proces</label>
         <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="aoMiddel" style="width:auto"> Middel-ID tonen</label>
         <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="aoLeeg" style="width:auto"> Ook afdelingen zonder applicaties tonen</label>
       </div>
@@ -6606,6 +6685,7 @@ function openAppOverzichtExport(){
     sector: backdrop.querySelector("#aoSector").value,
     contact: backdrop.querySelector("#aoContact").checked,
     middelId: backdrop.querySelector("#aoMiddel").checked,
+    gemma: backdrop.querySelector("#aoGemma").checked,
     toonLeeg: backdrop.querySelector("#aoLeeg").checked,
   });
   const makeUrl = opts => URL.createObjectURL(new Blob([buildAppOverzichtHTML(opts)], { type:"text/html" }));
@@ -6667,7 +6747,8 @@ function buildOrgOverzichtData(o){
           .sort((x, y) => x.localeCompare(y, "nl"))
           .map(naam => ({ naam, beheerders: !o.beheerders ? [] : beheerdersForSoftware(naam)
             .map(b => ({ naam: beheerderNaam(b) || "", email: o.contact ? beheerderEmail(b) : "" }))
-            .filter(b => b.naam).sort((x, y) => x.naam.localeCompare(y.naam, "nl")) })),
+            .filter(b => b.naam).sort((x, y) => x.naam.localeCompare(y.naam, "nl")),
+            processen: o.gemma ? gemmaProcesNamen(naam) : [] })),
       };
       if (overstijgend && !afd.manager && !afd.teams.length && !afd.processen.length && !afd.wetten.length && !afd.software.length) continue;
       afd.id = "afd-" + (++n);
@@ -6699,9 +6780,10 @@ function buildOrgOverzichtHTML(o){
   const lijst = items => `<ul class="lijst">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
   const chips = items => `<ul class="chips">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
   const apps = items => `<ul class="lijst">${items.map(s => `<li><span class="app">${esc(s.naam)}</span>${s.beheerders.length
-    ? `<span class="fb">Functioneel beheer: ${s.beheerders.map(b => b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.naam)}</a>` : esc(b.naam)).join(", ")}</span>` : ""}</li>`).join("")}</ul>`;
+    ? `<span class="fb">Functioneel beheer: ${s.beheerders.map(b => b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.naam)}</a>` : esc(b.naam)).join(", ")}</span>` : ""}${s.processen.length
+    ? `<span class="gp"><span class="gpl">Processen (GEMMA):</span> ${s.processen.map(esc).join(", ")}</span>` : ""}</li>`).join("")}</ul>`;
   const kaart = a => {
-    const q = [a.naam, a.manager, a.bedrijf, ...a.teams, ...a.processen, ...a.wetten, ...a.software.flatMap(s => [s.naam, ...s.beheerders.map(b => b.naam)])].join(" | ").toLowerCase();
+    const q = [a.naam, a.manager, a.bedrijf, ...a.teams, ...a.processen, ...a.wetten, ...a.software.flatMap(s => [s.naam, ...s.beheerders.map(b => b.naam), ...s.processen])].join(" | ").toLowerCase();
     const ct = [a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "", a.telefoon ? `<a href="tel:${esc(a.telefoon.replace(/[^0-9+]/g, ""))}">${esc(a.telefoon)}</a>` : ""].filter(Boolean).join(" · ");
     const blokken = [
       o.teams ? blok("Teams", a.teams, chips(a.teams)) : "",
@@ -6795,6 +6877,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-syste
 .lijst li:first-child{border-top:0;padding-top:0}
 .app{display:block}
 .fb{display:block;font-size:12px;color:var(--muted)}
+.gp{display:block;font-size:12px;color:#2f5f45}
+.gpl{color:var(--muted)}
 .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .chips li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:13px}
 .leeg{color:var(--muted);font-size:12.5px;font-style:italic;font-weight:400}
@@ -6869,7 +6953,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 
 function openOrgOverzichtExport(){
   const k = ooKeuzes || (ooKeuzes = { titel: "Organisatieoverzicht", sector: "", bestuur: true, fotos: false, contact: true,
-    teams: true, processen: true, wetten: true, software: true, beheerders: true });
+    teams: true, processen: true, wetten: true, software: true, beheerders: true, gemma: true });
   const sectoren = ORG.filter(b => b.sector !== "Sector overstijgend").map(b => b.sector);
   if (k.sector && !sectoren.includes(k.sector)) k.sector = "";
   const chk = (id, aan, tekst) => `<label class="oe-check"><input type="checkbox" id="${id}" ${aan ? "checked" : ""}><span>${tekst}</span></label>`;
@@ -6895,6 +6979,7 @@ function openOrgOverzichtExport(){
         ${chk("ooWetten", k.wetten, "Wet- en regelgeving")}
         ${chk("ooSoftware", k.software, "Software")}
         ${chk("ooBeheerders", k.beheerders, "Functioneel beheerders bij de software")}
+        ${chk("ooGemma", k.gemma, "Processen volgens GEMMA bij de software")}
       </div>
       <div class="modal-actions">
         <button class="secondary" id="ooCancel">Annuleren</button>
@@ -6911,10 +6996,12 @@ function openOrgOverzichtExport(){
     k.titel = $("#ooTitel").value;
     k.sector = $("#ooSector").value;
     for (const [id, key] of [["ooBestuur","bestuur"],["ooFotos","fotos"],["ooContact","contact"],["ooTeams","teams"],
-      ["ooProcessen","processen"],["ooWetten","wetten"],["ooSoftware","software"],["ooBeheerders","beheerders"]]) k[key] = $("#" + id).checked;
-    $("#ooBeheerders").disabled = !k.software;
-    $("#ooBeheerders").closest("label").classList.toggle("is-uit", !k.software);
-    return { ...k, beheerders: k.software && k.beheerders };
+      ["ooProcessen","processen"],["ooWetten","wetten"],["ooSoftware","software"],["ooBeheerders","beheerders"],["ooGemma","gemma"]]) k[key] = $("#" + id).checked;
+    for (const id of ["#ooBeheerders", "#ooGemma"]){
+      $(id).disabled = !k.software;
+      $(id).closest("label").classList.toggle("is-uit", !k.software);
+    }
+    return { ...k, beheerders: k.software && k.beheerders, gemma: k.software && k.gemma };
   };
   backdrop.querySelectorAll("input, select").forEach(el => el.addEventListener(el.type === "text" ? "input" : "change", lees));
   lees();
@@ -6963,6 +7050,7 @@ const EXPORT_DATASETS = {
       { key:"apps",     label:"Applicaties", std:false, get:a => lijst(getItems(a.naam,"software").map(i => i.name)) },
       { key:"nApps",    label:"Aantal applicaties", std:false, type:"number", get:a => getItems(a.naam,"software").length },
       { key:"processen",label:"Processen", std:false, get:a => lijst(getItems(a.naam,"processen").map(i => i.name)) },
+      { key:"gProc",    label:"Processen volgens GEMMA (via de software)", std:false, get:a => lijst(gemmaPerProces(getItems(a.naam,"software").map(i => i.name)).map(r => r.b.naam)) },
       { key:"wetten",   label:"Wetten",    std:false, get:a => lijst(getItems(a.naam,"wetten").map(i => i.name)) },
       { key:"inhuur",   label:"Externe inhuur", std:false, get:a => lijst(inhuurFor(a.naam).map(inhuurNaam)) },
       { key:"nAct",     label:"Lopende activiteiten", std:false, type:"number",
@@ -7010,6 +7098,30 @@ const EXPORT_DATASETS = {
       { key:"biv",   label:"BIV (gemiddeld)", std:false, type:"number", get:r => { const v = softwareMeta(r.naam).bivGemiddelde; return v == null ? "" : v; } },
       { key:"afd",   label:"Afdelingen", std:true,  get:r => lijst(r.afds) },
       { key:"fb",    label:"Functioneel beheerders", std:true, get:r => lijst(beheerdersForSoftware(r.naam).map(beheerderNaam)) },
+      { key:"gProc", label:"Processen (GEMMA)", std:true, get:r => lijst(gemmaProcesNamen(r.naam)) },
+      { key:"gRc",   label:"GEMMA-referentiecomponenten", std:false, get:r => { const k = gemmaKoppeling(r.naam); return k && !k.geen ? lijst(k.rc) : ""; } },
+      { key:"gPak",  label:"Pakket (Softwarecatalogus)", std:false,
+        get:r => { const k = gemmaKoppeling(r.naam); return !k ? "" : k.geen ? "staat niet in de Softwarecatalogus" : (k.pakket || ""); } },
+      { key:"gLev",  label:"Leverancier (Softwarecatalogus)", std:false, get:r => { const k = gemmaKoppeling(r.naam); return k && !k.geen ? (k.leverancier || "") : ""; } },
+    ],
+  },
+  gemmaProcessen: {
+    label: "Processen volgens GEMMA (per applicatie)",
+    // één rij per combinatie van proces en applicatie: handig om in Excel te filteren of te draaien
+    rows: (o)=> allSoftwareGlobal()
+      .map(naam => ({ naam, afds: afdelingenForSoftware(naam), k: gemmaKoppeling(naam) }))
+      .filter(r => !o.sector || r.afds.some(n => afdInSector(n, o.sector)))
+      .flatMap(r => gemmaProcessen(r.naam).map(b => ({ ...r, b })))
+      .sort((x,y)=> gemmaProcesSorteer(x.b, y.b) || x.naam.localeCompare(y.naam, "nl")),
+    cols: [
+      { key:"proc",  label:"Proces (GEMMA)", std:true, get:r => r.b.naam },
+      { key:"pad",   label:"Onderdeel van", std:true, get:r => r.b.pad || "Overig" },
+      { key:"app",   label:"Applicatie", std:true, get:r => r.naam },
+      { key:"rc",    label:"Via referentiecomponent", std:true, get:r => lijst(gemmaRcVoorProces(r.k, r.b)) },
+      { key:"pak",   label:"Pakket (Softwarecatalogus)", std:false, get:r => r.k?.pakket || "" },
+      { key:"lev",   label:"Leverancier", std:false, get:r => r.k?.leverancier || "" },
+      { key:"afd",   label:"Afdelingen", std:true, get:r => lijst(r.afds) },
+      { key:"fb",    label:"Functioneel beheerders", std:false, get:r => lijst(beheerdersForSoftware(r.naam).map(beheerderNaam)) },
     ],
   },
   inhuur: {
@@ -12050,18 +12162,8 @@ function renderProcessenView(main){
   html += `</div></div></details>`;
 
   // Processen volgens GEMMA: per bedrijfsfunctie de applicaties die hem ondersteunen
-  const perProces = new Map();   // pad|naam -> { b, apps[] }
-  let aantalGekoppeld = 0;
-  for (const app of allSoftwareGlobal()){
-    const pr = gemmaProcessen(app);
-    if (pr.length) aantalGekoppeld++;
-    for (const b of pr){
-      const k = b.pad + "|" + b.naam;
-      if (!perProces.has(k)) perProces.set(k, { b, apps: [] });
-      perProces.get(k).apps.push(app);
-    }
-  }
-  const gemmaRijen = [...perProces.values()].sort((x,y)=> gemmaProcesSorteer(x.b, y.b));
+  const aantalGekoppeld = allSoftwareGlobal().filter(app => gemmaProcessen(app).length).length;
+  const gemmaRijen = gemmaPerProces(allSoftwareGlobal());
   html += `<div class="card" style="margin-top:14px">
     <h4 style="margin:0 0 4px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center">
       <span>Processen volgens GEMMA</span>
@@ -12071,19 +12173,7 @@ function renderProcessenView(main){
   if (!gemmaRijen.length){
     html += `<div class="gemma-muted">${aantalGekoppeld ? "" : "Nog geen applicaties gekoppeld. "}<button class="gemma-link-btn" id="naarSwGemma">Koppel applicaties bij ICT → Software</button></div>`;
   } else {
-    let vorigPad = null;
-    html += `<div>`;
-    for (const r of gemmaRijen){
-      if (r.b.pad !== vorigPad){
-        html += `<div class="gemma-pad" style="margin:${vorigPad === null ? 0 : 12}px 0 4px 12px">${escapeHTML(r.b.pad || "Overig")}</div>`;
-        vorigPad = r.b.pad;
-      }
-      html += `<div class="gemma-proc-rij">
-        <div class="gemma-proc-naam">${escapeHTML(r.b.naam)}</div>
-        <div class="overlap-afds">${r.apps.sort((a,b)=> a.localeCompare(b, "nl")).map(a => `<span class="afd-link" data-gemma-app="${escapeHTML(a)}">${escapeHTML(a)}</span>`).join("")}</div>
-      </div>`;
-    }
-    html += `</div>`;
+    html += gemmaPerProcesHTML(gemmaRijen);
   }
   html += `</div>`;
 
@@ -14540,7 +14630,7 @@ function renderBeheerdersView(main){
             <div class="fb-label">Software</div>
             <div class="fb-afds">
               ${(b.software||[]).length
-                ? b.software.map(s => `<span class="afd-link" data-sw="${escapeHTML(s)}">${escapeHTML(s)}</span>`).join("")
+                ? b.software.map(s => `<span class="afd-link" data-sw="${escapeHTML(s)}"${gemmaTitel(s) ? ` title="${escapeHTML(gemmaTitel(s))}"` : ""}>${escapeHTML(s)}</span>`).join("")
                 : `<span class="cat-empty">Nog niet gekoppeld</span>`}
             </div>
           </div>
@@ -18189,7 +18279,7 @@ const HELP_SECTIES = [
    "afdeling"
   ],
   "nav": "",
-  "tekst": "Onder **Afdelingen** in de linkerbalk staan alle sectoren met hun afdelingen. Met ⇕ klap je alle sectoren tegelijk in of uit. Het getal achter een afdeling is het aantal lopende activiteiten.\n\nOnder de naam van een afdeling staan de sector, de manager en het bedrijf. Een afdeling heeft vier tabbladen:\n\n# Activiteiten\nDe activiteiten van deze afdeling. Zie **Een activiteit bijhouden**.\n\n# Mensen & teams\n- **Manager**: typ een naam of kies iemand uit je contacten. De manager staat daarmee ook in **Relaties → Contacten**, en naam en foto zijn overal gelijk. E-mail en telefoon staan onder de naam; met het potloodje vul je ze aan. Een foto voeg je toe door op de foto te klikken.\n- **Teams**: de teams binnen de afdeling, toe te voegen met **+ Team**.\n- **Functioneel beheerders** en **Externe inhuur** die aan deze afdeling gekoppeld zijn. Met **+ Koppelen** koppel je een bestaande, of maak je er direct een nieuwe aan.\n- **Contacten**: de mensen van je eigen organisatie die bij deze afdeling horen. Met **+ Koppelen** vink je contacten aan (met een zoekveld), of maak je direct een nieuw contact aan. Een contact heeft één afdeling: koppel je iemand die al bij een andere afdeling staat, dan verhuist hij naar deze afdeling. Met × koppel je iemand los. Zie ook **Contacten**.\n\n# Processen & wetten\n- De **hoofdprocessen** en de **wet- en regelgeving** van de afdeling. Voeg ze toe met **+ Proces** of **+ Wet**.\n- Komt iets ook bij andere afdelingen voor, dan zie je dat aan een getal (bijvoorbeeld *3×*).\n- Klik op een item om het te hernoemen, naar een andere categorie te verplaatsen of te verwijderen.\n- Bij een **hoofdproces** kun je in dat venster een **werkinstructie (processjabloon)** kiezen. Daarna staat er een ▶ bij het proces: één klik start het proces met werkinstructie. De koppeling geldt voor dit proces in alle afdelingen met dezelfde naam, en blijft bestaan als je het proces hernoemt.\n\n# Software\nDe applicaties die de afdeling gebruikt, met de functioneel beheerders. Zie **Software**.\n\n# Financiën\nHet tabblad **Financiën** toont de begrotingsregels die gekoppeld zijn aan activiteiten van de afdeling, met per jaar het begrote en uitgegeven bedrag. Klik op een regel om hem te openen, of op de activiteit om ernaartoe te gaan."
+  "tekst": "Onder **Afdelingen** in de linkerbalk staan alle sectoren met hun afdelingen. Met ⇕ klap je alle sectoren tegelijk in of uit. Het getal achter een afdeling is het aantal lopende activiteiten.\n\nOnder de naam van een afdeling staan de sector, de manager en het bedrijf. Een afdeling heeft vier tabbladen:\n\n# Activiteiten\nDe activiteiten van deze afdeling. Zie **Een activiteit bijhouden**.\n\n# Mensen & teams\n- **Manager**: typ een naam of kies iemand uit je contacten. De manager staat daarmee ook in **Relaties → Contacten**, en naam en foto zijn overal gelijk. E-mail en telefoon staan onder de naam; met het potloodje vul je ze aan. Een foto voeg je toe door op de foto te klikken.\n- **Teams**: de teams binnen de afdeling, toe te voegen met **+ Team**.\n- **Functioneel beheerders** en **Externe inhuur** die aan deze afdeling gekoppeld zijn. Met **+ Koppelen** koppel je een bestaande, of maak je er direct een nieuwe aan.\n- **Contacten**: de mensen van je eigen organisatie die bij deze afdeling horen. Met **+ Koppelen** vink je contacten aan (met een zoekveld), of maak je direct een nieuw contact aan. Een contact heeft één afdeling: koppel je iemand die al bij een andere afdeling staat, dan verhuist hij naar deze afdeling. Met × koppel je iemand los. Zie ook **Contacten**.\n\n# Processen & wetten\n- De **hoofdprocessen** en de **wet- en regelgeving** van de afdeling. Voeg ze toe met **+ Proces** of **+ Wet**.\n- Komt iets ook bij andere afdelingen voor, dan zie je dat aan een getal (bijvoorbeeld *3×*).\n- Klik op een item om het te hernoemen, naar een andere categorie te verplaatsen of te verwijderen.\n- Bij een **hoofdproces** kun je in dat venster een **werkinstructie (processjabloon)** kiezen. Daarna staat er een ▶ bij het proces: één klik start het proces met werkinstructie. De koppeling geldt voor dit proces in alle afdelingen met dezelfde naam, en blijft bestaan als je het proces hernoemt.\n- Onder **Processen volgens GEMMA** zie je welke processen de software van de afdeling ondersteunt, met per proces de applicaties. Dat volgt uit de GEMMA-koppeling van die applicaties (zie **Software**). Klik op een applicatie om de koppeling te bekijken of te wijzigen.\n\n# Software\nDe applicaties die de afdeling gebruikt, met de functioneel beheerders. Zie **Software**.\n- Onder **Processen per applicatie (GEMMA)** staat bij elke applicatie welke processen hij ondersteunt. Nog niet gekoppeld? Klik op **+ Koppel GEMMA** bij één applicatie, of op **GEMMA koppelen** voor alle applicaties van de afdeling tegelijk.\n- Ga je met de muis over een applicatie, dan zie je de processen ook.\n\n# Financiën\nHet tabblad **Financiën** toont de begrotingsregels die gekoppeld zijn aan activiteiten van de afdeling, met per jaar het begrote en uitgegeven bedrag. Klik op een regel om hem te openen, of op de activiteit om ernaartoe te gaan."
  },
  {
   "id": "organogram",
@@ -18268,7 +18358,7 @@ const HELP_SECTIES = [
    "software"
   ],
   "nav": "software",
-  "tekst": "Onder **ICT → Software** staat de catalogus van alle applicaties, met de afdelingen die ze gebruiken en de functioneel beheerders.\n\n- **Zoeken** op naam, Middel-ID, afdeling of beheerder.\n- **Filters**: *Alle*, *Zonder Middel-ID*, *Zonder FB* (zonder functioneel beheerder), *BIV ≥ 2* (hoge BIV-classificatie) en *Globale lijst* (applicaties die nog niet aan een afdeling gekoppeld zijn).\n- **+ Koppel afdeling** en **Koppel FB** koppelen een applicatie aan afdelingen of beheerders.\n- **⇄ Vervangen**: voeg een applicatie samen met een andere uit de lijst. De applicatie met een Middel-ID is altijd leidend en krijgt de koppelingen van de ander erbij.\n- **Vind duplicaten**: zoekt applicaties die twee keer voorkomen, één keer met en één keer zonder Middel-ID, zodat je ze kunt samenvoegen of negeren.\n- **×** verwijdert een applicatie overal.\n- **Overzicht exporteren**: een deelbaar overzicht per sector en afdeling, met applicaties en beheerders.\n- **Importeren uit Topdesk**: via Instellingen lees je een Excel-export in met Middel-ID, naam en BIV-classificatie. Je ziet eerst een voorvertoning van wat er verandert.\n\n# Processen volgens GEMMA\nIn de kolom **Processen (GEMMA)** zie je welke processen een applicatie ondersteunt. De tool haalt dat uit twee openbare bronnen van VNG Realisatie: de **GEMMA Softwarecatalogus** en de **GEMMA**-architectuur. De stappen zijn: applicatie → pakket in de Softwarecatalogus → GEMMA-referentiecomponenten (zoals *Wmo-component*) → processen. GEMMA noemt die processen *bedrijfsfuncties*, bijvoorbeeld *Voorzieningenverstrekking*.\n- **GEMMA koppelen** (boven de lijst): de tool zoekt voor alle applicaties zonder koppeling een pakket met dezelfde of een vergelijkbare naam. Een exacte naam staat al aangevinkt. De rest vink je zelf aan, of je kiest *Ander pakket zoeken…*. Met **Staat er niet in** markeer je bijvoorbeeld een eigen ontwikkeling.\n- **Klik in de kolom** voor het venster van één applicatie. Daar zie je het pakket, de referentiecomponenten en alle processen, gegroepeerd zoals in GEMMA. Klik op een referentiecomponent voor de uitleg op GEMMA Online.\n- Bij een pakket neemt de tool de referentiecomponenten over **waarvoor gemeenten het pakket gebruiken**. Brede pakketten, zoals een servicedesk- of zaaksysteem, hebben er veel. Haal met **×** weg wat jullie niet gebruiken. Met **+ Referentiecomponent**, of met de knoppen bij *Ook mogelijk met dit pakket*, voeg je er een toe. Je kunt ook zonder pakket alleen een referentiecomponent kiezen.\n- Sommige referentiecomponenten zijn **ondersteunend**, zoals zaak- of documentregistratie. GEMMA koppelt die niet aan een vast proces.\n- **Zoeken** werkt ook op pakket, referentiecomponent en proces. Het filter **Zonder GEMMA** toont de applicaties die nog niet gekoppeld zijn.\n- Per proces zie je de applicaties onder **Kennis → Processen**.\n- De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Onderaan het venster staat van welke datum ze zijn. Er gaat niets over je applicaties naar buiten. Wil je een nieuwere pakketlijst? Download in de wizard de export *Alle pakketten* en lees hem in."
+  "tekst": "Onder **ICT → Software** staat de catalogus van alle applicaties, met de afdelingen die ze gebruiken en de functioneel beheerders.\n\n- **Zoeken** op naam, Middel-ID, afdeling of beheerder.\n- **Filters**: *Alle*, *Zonder Middel-ID*, *Zonder FB* (zonder functioneel beheerder), *BIV ≥ 2* (hoge BIV-classificatie) en *Globale lijst* (applicaties die nog niet aan een afdeling gekoppeld zijn).\n- **+ Koppel afdeling** en **Koppel FB** koppelen een applicatie aan afdelingen of beheerders.\n- **⇄ Vervangen**: voeg een applicatie samen met een andere uit de lijst. De applicatie met een Middel-ID is altijd leidend en krijgt de koppelingen van de ander erbij.\n- **Vind duplicaten**: zoekt applicaties die twee keer voorkomen, één keer met en één keer zonder Middel-ID, zodat je ze kunt samenvoegen of negeren.\n- **×** verwijdert een applicatie overal.\n- **Overzicht exporteren**: een deelbaar overzicht per sector en afdeling, met applicaties en beheerders.\n- **Importeren uit Topdesk**: via Instellingen lees je een Excel-export in met Middel-ID, naam en BIV-classificatie. Je ziet eerst een voorvertoning van wat er verandert.\n\n# Processen volgens GEMMA\nIn de kolom **Processen (GEMMA)** zie je welke processen een applicatie ondersteunt. De tool haalt dat uit twee openbare bronnen van VNG Realisatie: de **GEMMA Softwarecatalogus** en de **GEMMA**-architectuur. De stappen zijn: applicatie → pakket in de Softwarecatalogus → GEMMA-referentiecomponenten (zoals *Wmo-component*) → processen. GEMMA noemt die processen *bedrijfsfuncties*, bijvoorbeeld *Voorzieningenverstrekking*.\n- **GEMMA koppelen** (boven de lijst): de tool zoekt voor alle applicaties zonder koppeling een pakket met dezelfde of een vergelijkbare naam. Een exacte naam staat al aangevinkt. De rest vink je zelf aan, of je kiest *Ander pakket zoeken…*. Met **Staat er niet in** markeer je bijvoorbeeld een eigen ontwikkeling.\n- **Klik in de kolom** voor het venster van één applicatie. Daar zie je het pakket, de referentiecomponenten en alle processen, gegroepeerd zoals in GEMMA. Klik op een referentiecomponent voor de uitleg op GEMMA Online.\n- Bij een pakket neemt de tool de referentiecomponenten over **waarvoor gemeenten het pakket gebruiken**. Brede pakketten, zoals een servicedesk- of zaaksysteem, hebben er veel. Haal met **×** weg wat jullie niet gebruiken. Met **+ Referentiecomponent**, of met de knoppen bij *Ook mogelijk met dit pakket*, voeg je er een toe. Je kunt ook zonder pakket alleen een referentiecomponent kiezen.\n- Sommige referentiecomponenten zijn **ondersteunend**, zoals zaak- of documentregistratie. GEMMA koppelt die niet aan een vast proces.\n- **Zoeken** werkt ook op pakket, referentiecomponent en proces. Het filter **Zonder GEMMA** toont de applicaties die nog niet gekoppeld zijn.\n- Per proces zie je de applicaties onder **Kennis → Processen**, en per afdeling op de tabbladen **Software** en **Processen & wetten**.\n- De processen gaan ook mee in **Overzicht exporteren**, het organisatieoverzicht en **Gegevens exporteren**. Zie **Exporteren en importeren**.\n- De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Onderaan het venster staat van welke datum ze zijn. Er gaat niets over je applicaties naar buiten. Wil je een nieuwere pakketlijst? Download in de wizard de export *Alle pakketten* en lees hem in."
  },
  {
   "id": "kennis",
@@ -18380,7 +18470,7 @@ const HELP_SECTIES = [
    "import-export"
   ],
   "nav": "import-export",
-  "tekst": "Alle import- en exportfuncties staan onder Instellingen → **Importeren & exporteren**, in het menu onder Algemeen. Ze zijn ingedeeld in *Back-up*, *Exporteren* en *Importeren*.\n\n# Exporteren\n- **JSON exporteren (volledige back-up)**: al je gegevens in één bestand, inclusief activiteiten, acties, logboeken en notities.\n- **Basisdata exporteren (delen)**: alleen de organisatiestructuur, managers, teams, processen, wetten, software, functioneel beheerders en collegeleden, zonder activiteiten en notities. Bedoeld om met een collega te delen.\n- **Gegevens exporteren (Excel, CSV of PDF)**: kies een onderwerp (afdelingen, activiteiten, functioneel beheerders, applicaties, externe inhuur, begroting of contacten) en vink de kolommen aan. Bij afdelingen kan ook de directeur van de sector mee, bij contacten de afdeling en het LinkedIn-profiel. Met **Alles**, **Standaard** en **Geen** zet je ze snel goed. Filter eventueel op één sector. PDF opent een afdrukweergave; kies daar *Opslaan als PDF*.\n- **Organogram exporteren**: het organogram als afbeelding of PDF. Zie **Organogram exporteren** hieronder.\n- **Organisatieoverzicht exporteren**: een HTML-pagina met het organogram en per afdeling de gegevens die je kunt delen. Zie **Organisatieoverzicht** hieronder.\n- **Applicatie-overzicht exporteren**: een losse HTML-pagina per sector en afdeling, met applicaties en functioneel beheerders, die iedereen in de browser kan openen, doorzoeken en afdrukken. Kies één sector of alle sectoren, en of e-mail/telefoon en Middel-ID's erin moeten.\n- **Werkinstructie exporteren**: bij een processjabloon (zie **Processjablonen en werkinstructies**).\n\n# Importeren\n- **Contacten importeren (CSV of Excel)**: zie **Contacten importeren** hieronder.\n- **Basisdata importeren (samenvoegen)**: voegt structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand toe aan je eigen gegevens. Bestaande gegevens en activiteiten worden nooit overschreven.\n- **Software assets importeren vanuit Topdesk**: een Excel-export met Middel-ID, applicatienaam en BIV-classificatie. Eerst zie je een voorvertoning.\n- **JSON importeren (volledig)**: vervangt **al** je gegevens door de inhoud van het bestand. Maak eerst een back-up.\n\n# Organogram exporteren\nOpen het via **Exporteren…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Rechts zie je meteen een voorbeeld.\n- **Titel**: komt bovenaan, met daaronder de datum.\n- **Sector**: alle sectoren, of één sector. Bij één sector worden de kolommen breder.\n- **Wat staat erin?**: de bestuurslaag (raad, burgemeester, griffie, college, control en gemeentesecretaris), de namen van managers, directeuren en bestuurders, foto's bij die namen, en de teams per afdeling.\n- **Formaat**:\n  - **Afbeelding (PNG)**: een scherpe afbeelding voor PowerPoint, Word of een mail.\n  - **PDF**: opent een afdrukweergave waarin het organogram op één A4- of A3-pagina past. Kies daar *Opslaan als PDF*.\n  - **SVG**: een afbeelding die scherp blijft bij vergroten en die je in bijvoorbeeld PowerPoint of Visio verder kunt bewerken.\n- **Kopiëren als afbeelding** zet het organogram op het klembord, zodat je het direct plakt in PowerPoint, Word, Teams of een mail.\n- Liever een lijst? Via de link onderin exporteer je de afdelingen met managers en teams naar Excel, CSV of PDF.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Organisatieoverzicht\nOpen het via **Organisatieoverzicht…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Je krijgt één HTML-bestand dat je kunt mailen of op een gedeelde plek kunt zetten.\n- Bovenaan staat het organogram. Klik op een afdeling om naar de gegevens van die afdeling te gaan. Met **↑ Organogram** ga je terug.\n- Per afdeling staan de manager en, als je dat kiest, e-mail en telefoon, de teams, de hoofdprocessen, de wet- en regelgeving en de software met de functioneel beheerders.\n- **Sector**: alle sectoren, of één sector.\n- **Bestuurslaag**: raad, burgemeester, griffie, college, control en gemeentesecretaris komen in het organogram. Hebben bijvoorbeeld Raad of Griffie eigen processen, wetten of software, dan krijgen ze ook een kaart.\n- **Foto's** bij de namen in het organogram en bij de managers.\n- Activiteiten, notities en financiën gaan er nooit in.\n- De ontvanger kan zoeken op afdeling, manager, proces, wet of applicatie. In het organogram lichten dan alleen de afdelingen op waar iets gevonden is.\n- Met **Afdrukken / PDF** maak je er een PDF van: het organogram op de eerste pagina, daarna de afdelingen.\n- **Bekijken** opent het overzicht in een nieuw tabblad, **Downloaden** slaat het op.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Contacten importeren\nOpen het via **Importeren…** in Relaties → Contacten, of via Instellingen → Importeren & exporteren. Het werkt met elk CSV- of Excel-bestand, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.\n1. **Kies een bestand** (CSV, TXT, XLSX, XLS of ODS), sleep het in het venster, of plak rijen die je uit Excel of een tabel hebt gekopieerd. Het scheidingsteken (komma, puntkomma of tab) en de tekenset worden vanzelf herkend.\n2. **Koppel de kolommen.** Per kolom zie je een voorbeeld en kies je **Niet importeren** of een veld: naam, voornaam, tussenvoegsel, achternaam, rol / functie, e-mail, telefoon, bedrijf, afdeling of LinkedIn. De app doet een voorstel op basis van de kolomnamen.\n   - Meerdere kolommen bij hetzelfde veld mag. Voornaam, tussenvoegsel en achternaam worden samen de naam. Meerdere kolommen bij rol / functie worden met een komma samengevoegd. Bij e-mail, bedrijf, afdeling en LinkedIn telt de eerste kolom met een waarde.\n   - Koppel je een kolom aan **Afdeling**, dan verschijnt **Afdelingen koppelen**: elke afdeling uit het bestand staat er één keer, met een voorstel uit je organogram. De app herkent ook schrijfwijzen als *Afdeling Burgerzaken*, *P en O* voor *P&O*, of *Sector / Afdeling / Team*. Niet herkend? Kies zelf een afdeling, of laat het op **Niet koppelen** staan. De app onthoudt je keuzes zolang hij openstaat.\n   - Alleen contacten van je standaardbedrijf krijgen een afdeling. Heeft een contact geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij een contact van een ander bedrijf wordt de afdeling niet overgenomen; dat zie je bij het controleren. Zonder standaardbedrijf wordt er geen afdeling geïmporteerd.\n   - Bij meerdere telefoonkolommen gaat het **mobiele nummer** voor. De app herkent dat aan de kolomnaam (zoals *Mobiel* of *GSM*) of aan het nummer zelf (06 of +31 6). Is er geen mobiel nummer, dan telt de eerste kolom met een waarde.\n   - Met **Alle contacten koppelen aan** geef je alle contacten in één keer hetzelfde bedrijf, bijvoorbeeld je eigen organisatie. Het standaardbedrijf staat al voorgeselecteerd. Een kolom met bedrijfsnamen wordt dan niet gebruikt. Contacten die al een ander bedrijf hebben, houden dat, tenzij je bij het controleren kiest voor overschrijven.\n   - Staan de kolomnamen niet op de eerste rij, of zijn er geen kolomnamen? Kies dat bij **Kolomnamen**. Heeft het bestand meerdere tabbladen, dan kies je het tabblad.\n   - Staan namen er als *Jansen, Jan*? Vink dan aan dat ze worden omgedraaid naar *Jan Jansen*.\n   - Onderin zie je hoe de eerste contacten worden ingelezen.\n   - **Indeling opslaan**: importeer je vaker een bestand uit dezelfde bron, bijvoorbeeld een export uit een applicatie? Klik dan op **Opslaan als indeling…** en geef de indeling een naam. De koppeling van de kolommen wordt bewaard, net als het omdraaien van namen, *Alle contacten koppelen aan* en de gekoppelde afdelingen. Bij een volgend bestand met dezelfde kolomnamen herkent de app de indeling en past hij hem vanzelf toe; dat zie je in de melding onder **Indeling**. Je kunt een indeling ook zelf kiezen. Pas je de koppeling aan, klik dan op **Opslaan…** om de indeling bij te werken, of geef een nieuwe naam om een extra indeling te maken. Met **Verwijderen** gooi je een indeling weg. Indelingen worden bewaard bij je gegevens, ook in de gekoppelde map.\n3. **Controleer.** Per persoon zie je wat er gebeurt:\n   - **Nieuw**: het contact komt erbij.\n   - **Aanvullen**: de persoon staat al in je contacten (zelfde e-mailadres, of anders dezelfde naam). Alleen lege velden worden aangevuld; je ziet welke.\n   - **Staat er al in**: er is niets nieuws.\n   - **Geen naam**: de rij heeft geen naam en hoort niet bij een bestaand contact; die wordt overgeslagen.\n   - Komt iemand meer dan eens voor in het bestand, dan worden die rijen eerst samengevoegd.\n   - Per persoon kun je kiezen voor **Overslaan**, of bij een bestaand contact voor **Als nieuw contact**. Een oranje melding waarschuwt als het e-mailadres afwijkt van wat er in je contacten staat.\n   - Wil je bestaande gegevens vervangen door wat in het bestand staat, vink dan **Bestaande gegevens overschrijven** aan.\n   - Een bedrijf dat nog niet bestaat, wordt aangemaakt bij Relaties → Bedrijven.\n4. Klik op **Importeren**. Klopt er iets niet, dan zet **Ongedaan maken** de contacten en bedrijven terug zoals ze vóór de import waren.\n\nGebruik je **Contacten synchroniseren met iPhone/Mac**, dan komen geïmporteerde contacten met een telefoonnummer daar ook in.\n\n# Excel en de map vendor\nExcel-bestanden lezen en maken gaat met een bibliotheek die in de map `vendor` naast `index.html` staat. Gebruik je een gedownload exemplaar van de tool, bewaar dan de hele map. Alleen `index.html` is niet genoeg voor Excel. CSV werkt altijd."
+  "tekst": "Alle import- en exportfuncties staan onder Instellingen → **Importeren & exporteren**, in het menu onder Algemeen. Ze zijn ingedeeld in *Back-up*, *Exporteren* en *Importeren*.\n\n# Exporteren\n- **JSON exporteren (volledige back-up)**: al je gegevens in één bestand, inclusief activiteiten, acties, logboeken en notities.\n- **Basisdata exporteren (delen)**: alleen de organisatiestructuur, managers, teams, processen, wetten, software, functioneel beheerders en collegeleden, zonder activiteiten en notities. Bedoeld om met een collega te delen.\n- **Gegevens exporteren (Excel, CSV of PDF)**: kies een onderwerp (afdelingen, activiteiten, functioneel beheerders, applicaties, processen volgens GEMMA, externe inhuur, begroting of contacten) en vink de kolommen aan. Bij afdelingen kan ook de directeur van de sector mee, bij contacten de afdeling en het LinkedIn-profiel. Bij applicaties staan de processen volgens GEMMA standaard aan; ook de referentiecomponenten, het pakket en de leverancier kunnen mee. Het onderwerp **Processen volgens GEMMA** geeft één regel per proces en applicatie, met de referentiecomponent waar het proces vandaan komt. Handig om in Excel te filteren of een draaitabel te maken. Met **Alles**, **Standaard** en **Geen** zet je ze snel goed. Filter eventueel op één sector. PDF opent een afdrukweergave; kies daar *Opslaan als PDF*.\n- **Organogram exporteren**: het organogram als afbeelding of PDF. Zie **Organogram exporteren** hieronder.\n- **Organisatieoverzicht exporteren**: een HTML-pagina met het organogram en per afdeling de gegevens die je kunt delen. Zie **Organisatieoverzicht** hieronder.\n- **Applicatie-overzicht exporteren**: een losse HTML-pagina per sector en afdeling, met applicaties en functioneel beheerders, die iedereen in de browser kan openen, doorzoeken en afdrukken. Kies één sector of alle sectoren, en of e-mail/telefoon en Middel-ID's erin moeten. Met **Processen volgens GEMMA** (staat standaard aan) staan bij elke applicatie de processen, en onderaan een tabel met per proces de applicaties.\n- **Werkinstructie exporteren**: bij een processjabloon (zie **Processjablonen en werkinstructies**).\n\n# Importeren\n- **Contacten importeren (CSV of Excel)**: zie **Contacten importeren** hieronder.\n- **Basisdata importeren (samenvoegen)**: voegt structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand toe aan je eigen gegevens. Bestaande gegevens en activiteiten worden nooit overschreven.\n- **Software assets importeren vanuit Topdesk**: een Excel-export met Middel-ID, applicatienaam en BIV-classificatie. Eerst zie je een voorvertoning.\n- **JSON importeren (volledig)**: vervangt **al** je gegevens door de inhoud van het bestand. Maak eerst een back-up.\n\n# Organogram exporteren\nOpen het via **Exporteren…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Rechts zie je meteen een voorbeeld.\n- **Titel**: komt bovenaan, met daaronder de datum.\n- **Sector**: alle sectoren, of één sector. Bij één sector worden de kolommen breder.\n- **Wat staat erin?**: de bestuurslaag (raad, burgemeester, griffie, college, control en gemeentesecretaris), de namen van managers, directeuren en bestuurders, foto's bij die namen, en de teams per afdeling.\n- **Formaat**:\n  - **Afbeelding (PNG)**: een scherpe afbeelding voor PowerPoint, Word of een mail.\n  - **PDF**: opent een afdrukweergave waarin het organogram op één A4- of A3-pagina past. Kies daar *Opslaan als PDF*.\n  - **SVG**: een afbeelding die scherp blijft bij vergroten en die je in bijvoorbeeld PowerPoint of Visio verder kunt bewerken.\n- **Kopiëren als afbeelding** zet het organogram op het klembord, zodat je het direct plakt in PowerPoint, Word, Teams of een mail.\n- Liever een lijst? Via de link onderin exporteer je de afdelingen met managers en teams naar Excel, CSV of PDF.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Organisatieoverzicht\nOpen het via **Organisatieoverzicht…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Je krijgt één HTML-bestand dat je kunt mailen of op een gedeelde plek kunt zetten.\n- Bovenaan staat het organogram. Klik op een afdeling om naar de gegevens van die afdeling te gaan. Met **↑ Organogram** ga je terug.\n- Per afdeling staan de manager en, als je dat kiest, e-mail en telefoon, de teams, de hoofdprocessen, de wet- en regelgeving en de software met de functioneel beheerders en de processen volgens GEMMA.\n- **Sector**: alle sectoren, of één sector.\n- **Bestuurslaag**: raad, burgemeester, griffie, college, control en gemeentesecretaris komen in het organogram. Hebben bijvoorbeeld Raad of Griffie eigen processen, wetten of software, dan krijgen ze ook een kaart.\n- **Foto's** bij de namen in het organogram en bij de managers.\n- Activiteiten, notities en financiën gaan er nooit in.\n- De ontvanger kan zoeken op afdeling, manager, proces, wet of applicatie. In het organogram lichten dan alleen de afdelingen op waar iets gevonden is.\n- Met **Afdrukken / PDF** maak je er een PDF van: het organogram op de eerste pagina, daarna de afdelingen.\n- **Bekijken** opent het overzicht in een nieuw tabblad, **Downloaden** slaat het op.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Contacten importeren\nOpen het via **Importeren…** in Relaties → Contacten, of via Instellingen → Importeren & exporteren. Het werkt met elk CSV- of Excel-bestand, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.\n1. **Kies een bestand** (CSV, TXT, XLSX, XLS of ODS), sleep het in het venster, of plak rijen die je uit Excel of een tabel hebt gekopieerd. Het scheidingsteken (komma, puntkomma of tab) en de tekenset worden vanzelf herkend.\n2. **Koppel de kolommen.** Per kolom zie je een voorbeeld en kies je **Niet importeren** of een veld: naam, voornaam, tussenvoegsel, achternaam, rol / functie, e-mail, telefoon, bedrijf, afdeling of LinkedIn. De app doet een voorstel op basis van de kolomnamen.\n   - Meerdere kolommen bij hetzelfde veld mag. Voornaam, tussenvoegsel en achternaam worden samen de naam. Meerdere kolommen bij rol / functie worden met een komma samengevoegd. Bij e-mail, bedrijf, afdeling en LinkedIn telt de eerste kolom met een waarde.\n   - Koppel je een kolom aan **Afdeling**, dan verschijnt **Afdelingen koppelen**: elke afdeling uit het bestand staat er één keer, met een voorstel uit je organogram. De app herkent ook schrijfwijzen als *Afdeling Burgerzaken*, *P en O* voor *P&O*, of *Sector / Afdeling / Team*. Niet herkend? Kies zelf een afdeling, of laat het op **Niet koppelen** staan. De app onthoudt je keuzes zolang hij openstaat.\n   - Alleen contacten van je standaardbedrijf krijgen een afdeling. Heeft een contact geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij een contact van een ander bedrijf wordt de afdeling niet overgenomen; dat zie je bij het controleren. Zonder standaardbedrijf wordt er geen afdeling geïmporteerd.\n   - Bij meerdere telefoonkolommen gaat het **mobiele nummer** voor. De app herkent dat aan de kolomnaam (zoals *Mobiel* of *GSM*) of aan het nummer zelf (06 of +31 6). Is er geen mobiel nummer, dan telt de eerste kolom met een waarde.\n   - Met **Alle contacten koppelen aan** geef je alle contacten in één keer hetzelfde bedrijf, bijvoorbeeld je eigen organisatie. Het standaardbedrijf staat al voorgeselecteerd. Een kolom met bedrijfsnamen wordt dan niet gebruikt. Contacten die al een ander bedrijf hebben, houden dat, tenzij je bij het controleren kiest voor overschrijven.\n   - Staan de kolomnamen niet op de eerste rij, of zijn er geen kolomnamen? Kies dat bij **Kolomnamen**. Heeft het bestand meerdere tabbladen, dan kies je het tabblad.\n   - Staan namen er als *Jansen, Jan*? Vink dan aan dat ze worden omgedraaid naar *Jan Jansen*.\n   - Onderin zie je hoe de eerste contacten worden ingelezen.\n   - **Indeling opslaan**: importeer je vaker een bestand uit dezelfde bron, bijvoorbeeld een export uit een applicatie? Klik dan op **Opslaan als indeling…** en geef de indeling een naam. De koppeling van de kolommen wordt bewaard, net als het omdraaien van namen, *Alle contacten koppelen aan* en de gekoppelde afdelingen. Bij een volgend bestand met dezelfde kolomnamen herkent de app de indeling en past hij hem vanzelf toe; dat zie je in de melding onder **Indeling**. Je kunt een indeling ook zelf kiezen. Pas je de koppeling aan, klik dan op **Opslaan…** om de indeling bij te werken, of geef een nieuwe naam om een extra indeling te maken. Met **Verwijderen** gooi je een indeling weg. Indelingen worden bewaard bij je gegevens, ook in de gekoppelde map.\n3. **Controleer.** Per persoon zie je wat er gebeurt:\n   - **Nieuw**: het contact komt erbij.\n   - **Aanvullen**: de persoon staat al in je contacten (zelfde e-mailadres, of anders dezelfde naam). Alleen lege velden worden aangevuld; je ziet welke.\n   - **Staat er al in**: er is niets nieuws.\n   - **Geen naam**: de rij heeft geen naam en hoort niet bij een bestaand contact; die wordt overgeslagen.\n   - Komt iemand meer dan eens voor in het bestand, dan worden die rijen eerst samengevoegd.\n   - Per persoon kun je kiezen voor **Overslaan**, of bij een bestaand contact voor **Als nieuw contact**. Een oranje melding waarschuwt als het e-mailadres afwijkt van wat er in je contacten staat.\n   - Wil je bestaande gegevens vervangen door wat in het bestand staat, vink dan **Bestaande gegevens overschrijven** aan.\n   - Een bedrijf dat nog niet bestaat, wordt aangemaakt bij Relaties → Bedrijven.\n4. Klik op **Importeren**. Klopt er iets niet, dan zet **Ongedaan maken** de contacten en bedrijven terug zoals ze vóór de import waren.\n\nGebruik je **Contacten synchroniseren met iPhone/Mac**, dan komen geïmporteerde contacten met een telefoonnummer daar ook in.\n\n# Excel en de map vendor\nExcel-bestanden lezen en maken gaat met een bibliotheek die in de map `vendor` naast `index.html` staat. Gebruik je een gedownload exemplaar van de tool, bewaar dan de hele map. Alleen `index.html` is niet genoeg voor Excel. CSV werkt altijd."
  },
  {
   "id": "tips",
@@ -21021,6 +21111,13 @@ function renderAfdeling(main, naam){
       <div class="item-list" id="catList-wetten"></div>
     </div>
 
+    <div class="cat-card" data-cat="gemma-proc">
+      <div class="cat-head">
+        <span class="title"><span class="icon">${faIcon("processen")}</span> Processen volgens GEMMA <span class="count" id="afdGemmaProcN"></span></span>
+      </div>
+      <div id="afdGemmaProc"></div>
+    </div>
+
     </div>
 
     <div class="afd-pane" data-pane="software" ${afdTab==="software"?"":"hidden"}>
@@ -21032,6 +21129,14 @@ function renderAfdeling(main, naam){
         </span>
       </div>
       <div class="item-list" id="catList-software"></div>
+    </div>
+
+    <div class="cat-card" data-cat="gemma-sw">
+      <div class="cat-head">
+        <span class="title"><span class="icon">${faIcon("processen")}</span> Processen per applicatie (GEMMA) <span class="count" id="afdGemmaSwN"></span></span>
+        <span class="actions"><button class="ghost-btn" id="afdGemmaWizard" title="Koppel de applicaties van deze afdeling aan de Softwarecatalogus">GEMMA koppelen</button></span>
+      </div>
+      <div id="afdGemmaSw"></div>
     </div>
 
     </div>
@@ -21293,6 +21398,7 @@ function renderAfdeling(main, naam){
         chip.title = "Ook in: " + overlaps.map(o=>o.afd).join(", ");
         inner += `<span class="overlap" title="Ook in ${overlaps.length} andere afdeling${overlaps.length===1?"":"en"}">${overlaps.length+1}×</span>`;
       }
+      if (cat === "software" && gemmaTitel(it.name)) chip.title = [chip.title, gemmaTitel(it.name)].filter(Boolean).join("\n");
       const sjProces = cat === "processen" ? clSjabloonVoorProces(it.name) : null;
       if (sjProces) inner += `<span class="item-run" data-run-proces title="Proces starten met werkinstructie: ${escapeHTML(sjProces.naam)}">▶</span>`;
       inner += `<span class="x" title="Verwijderen">×</span>`;
@@ -21313,7 +21419,45 @@ function renderAfdeling(main, naam){
       };
       list.appendChild(chip);
     }
+    if (cat === "software") renderGemmaAfd();
   }
+
+  // GEMMA: per applicatie de processen (tab Software) en per proces de applicaties (tab Processen & wetten)
+  function renderGemmaAfd(){
+    const swEl = document.getElementById("afdGemmaSw"), prEl = document.getElementById("afdGemmaProc");
+    if (!swEl || !prEl) return;
+    const seen = new Set(), apps = [];
+    for (const it of getItems(naam, "software")){
+      const k = normName(it.name);
+      if (k && !seen.has(k)){ seen.add(k); apps.push(it.name); }
+    }
+    apps.sort((x,y)=> x.localeCompare(y, "nl"));
+    const gekoppeld = apps.filter(a => gemmaKoppeling(a)).length;
+    document.getElementById("afdGemmaSwN").textContent = apps.length ? `${gekoppeld} van ${apps.length} gekoppeld` : "";
+    document.getElementById("afdGemmaWizard").hidden = !apps.length || gekoppeld === apps.length;
+    swEl.innerHTML = !apps.length
+      ? `<div class="cat-empty">Voeg hierboven software toe. Daarna zie je hier welke processen elke applicatie volgens GEMMA ondersteunt.</div>`
+      : `<div class="gemma-muted" style="margin-bottom:8px">Volgens de Softwarecatalogus en GEMMA. Klik op een applicatie of op de processen om de koppeling te bekijken of te wijzigen.</div>`
+        + apps.map(a => `<div class="gemma-proc-rij">
+            <div class="gemma-proc-naam"><span class="afd-link" data-gemma-app="${escapeHTML(a)}">${escapeHTML(a)}</span></div>
+            <div>${gemmaCelHTML(a, 12)}</div>
+          </div>`).join("");
+    const rijen = gemmaPerProces(apps);
+    document.getElementById("afdGemmaProcN").textContent = rijen.length ? String(rijen.length) : "";
+    const leeg = !apps.length ? "Deze afdeling heeft nog geen software."
+      : !gekoppeld ? "De software van deze afdeling is nog niet aan GEMMA gekoppeld."
+      : "De gekoppelde software ondersteunt volgens GEMMA geen vast proces.";
+    prEl.innerHTML = `<div class="gemma-muted" style="margin-bottom:10px">Processen die de software van deze afdeling ondersteunt, volgens de Softwarecatalogus en GEMMA. GEMMA noemt ze bedrijfsfuncties. De hoofdprocessen hierboven vul je zelf in.</div>`
+      + (rijen.length ? gemmaPerProcesHTML(rijen)
+        : `<div class="cat-empty">${leeg}${apps.length && gekoppeld < apps.length ? ` <button class="gemma-link-btn" data-afd-naar-sw>Koppelen op het tabblad Software</button>` : ""}</div>`);
+    [...swEl.querySelectorAll("[data-gemma], [data-gemma-app]"), ...prEl.querySelectorAll("[data-gemma-app]")].forEach(el => {
+      el.onclick = ()=> openGemmaKoppeling(el.dataset.gemma || el.dataset.gemmaApp, ()=> renderCategory("software"));
+    });
+    const naarSw = prEl.querySelector("[data-afd-naar-sw]");
+    if (naarSw) naarSw.onclick = ()=> switchAfdTab("software");
+  }
+  document.getElementById("afdGemmaWizard").onclick = ()=>
+    openGemmaWizard(()=> renderCategory("software"), getItems(naam, "software").map(i => i.name));
   for (const cat of CATS) renderCategory(cat);
 
   // Add buttons

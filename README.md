@@ -82,7 +82,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - de gekoppelde functioneel beheerders en externe inhuur.
 - **Organogram.** Je ziet de bestuurlijke opbouw: raad, griffie, College B&W, Control, de gemeentesecretaris en de sectoren met hun afdelingen. Per collegelid houd je de portefeuille, acties en notities bij. De burgemeester, de gemeentesecretaris en de directeuren van de sectoren kies je hier uit je contacten.
   - Je exporteert het organogram als afbeelding (PNG of SVG) voor een presentatie of document, of als PDF om af te drukken. Je kiest zelf of namen, foto's en teams erin staan, voor de hele organisatie of één sector. Je kunt het ook direct kopiëren en in PowerPoint, Word of Teams plakken.
-  - Met **Organisatieoverzicht** maak je een webpagina om te delen. Bovenaan staat het organogram, daaronder per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software met de functioneel beheerders. Klik op een afdeling in het organogram om naar de gegevens te gaan. Activiteiten, notities en financiën gaan er nooit in.
+  - Met **Organisatieoverzicht** maak je een webpagina om te delen. Bovenaan staat het organogram, daaronder per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software met de functioneel beheerders en de processen volgens GEMMA. Klik op een afdeling in het organogram om naar de gegevens te gaan. Activiteiten, notities en financiën gaan er nooit in.
 - **Functioneel beheerders.** Je registreert wie welke applicaties beheert, voor welke afdelingen.
 - **Externe inhuur.** Hier staan per inhuur:
   - de contractperiode, het aantal mogelijke verlengingen en de verlengduur;
@@ -118,6 +118,8 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Met één knop koppel je al je applicaties aan een pakket. Een exacte naam staat al aangevinkt, de rest kies of zoek je zelf.
   - Per applicatie zie je het pakket, de referentiecomponenten en de processen. Gebruiken jullie een breed pakket maar voor een deel? Haal dan weg wat niet klopt.
   - Onder Processen zie je ook andersom welke applicaties een proces ondersteunen.
+  - Bij elke afdeling zie je per applicatie de processen, en per proces de software van die afdeling.
+  - De processen gaan mee in het applicatie-overzicht, het organisatieoverzicht en de export naar Excel.
 - **Processen en wet- en regelgeving.** Je ziet welke processen en wetten bij meerdere afdelingen terugkomen.
 - **Beleid.** Leg je beleidsstukken vast, zoals het informatiebeveiligingsbeleid of het privacybeleid. Per stuk bewaar je een korte uitleg, de documenten, links (bijvoorbeeld naar de openbare versie), tags en wie er meer van weet.
   - Je noteert de status, de versie, de eigenaar, het zaaknummer uit het zaaksysteem en wanneer en door wie het beleid is vastgesteld.
@@ -139,10 +141,10 @@ Alles staat bij elkaar onder Instellingen → **Importeren & exporteren**.
 
 - **Volledige back-up** als JSON-bestand.
 - **Basisdata delen** met een collega. Dat is alleen de organisatiestructuur, managers, processen, wetten, software en beheerders, zonder je activiteiten en notities.
-- **Exporteren naar Excel, CSV of PDF** voor afdelingen, activiteiten, functioneel beheerders, applicaties, externe inhuur, begroting en contacten. Je kiest zelf de kolommen.
+- **Exporteren naar Excel, CSV of PDF** voor afdelingen, activiteiten, functioneel beheerders, applicaties, processen volgens GEMMA, externe inhuur, begroting en contacten. Je kiest zelf de kolommen.
 - **Organogram** als afbeelding (PNG of SVG) of als PDF.
-- **Organisatieoverzicht** als losse webpagina: het organogram, met per afdeling de manager, teams, processen, wetten en software. Iedereen kan het openen, doorzoeken en afdrukken.
-- **Applicatie-overzicht** als losse webpagina die iedereen kan openen, doorzoeken en afdrukken.
+- **Organisatieoverzicht** als losse webpagina: het organogram, met per afdeling de manager, teams, processen, wetten en software, met de processen volgens GEMMA. Iedereen kan het openen, doorzoeken en afdrukken.
+- **Applicatie-overzicht** als losse webpagina die iedereen kan openen, doorzoeken en afdrukken. Per applicatie staan de beheerders en de processen volgens GEMMA erin, en onderaan per proces de applicaties.
 - **Contacten importeren** uit CSV of Excel, met elke indeling. Bestaande contacten worden aangevuld.
 - **Markdown-bestand per activiteit** in je gekoppelde map. Zo vind je activiteiten ook terug met Spotlight, Verkenner of Obsidian.
 
