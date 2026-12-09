@@ -114,6 +114,10 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Software-catalogus.** Per applicatie zie je de Middel-ID, de BIV-classificatie, welke afdelingen hem gebruiken en wie de functioneel beheerders zijn.
   - Filters tonen bijvoorbeeld applicaties zonder Middel-ID, zonder beheerder of met een hoge BIV.
   - Je kunt importeren uit een Topdesk-export (Excel), dubbele applicaties opsporen en samenvoegen, en een deelbaar applicatie-overzicht maken.
+- **Processen per applicatie, volgens GEMMA.** Per applicatie zie je welke processen hij ondersteunt. De tool zoekt het pakket op in de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl) en leest in [GEMMA](https://www.gemmaonline.nl) welke processen bij de referentiecomponenten van dat pakket horen. GEMMA noemt die processen bedrijfsfuncties.
+  - Met één knop koppel je al je applicaties aan een pakket. Een exacte naam staat al aangevinkt, de rest kies of zoek je zelf.
+  - Per applicatie zie je het pakket, de referentiecomponenten en de processen. Gebruiken jullie een breed pakket maar voor een deel? Haal dan weg wat niet klopt.
+  - Onder Processen zie je ook andersom welke applicaties een proces ondersteunen.
 - **Processen en wet- en regelgeving.** Je ziet welke processen en wetten bij meerdere afdelingen terugkomen.
 - **Beleid.** Leg je beleidsstukken vast, zoals het informatiebeveiligingsbeleid of het privacybeleid. Per stuk bewaar je een korte uitleg, de documenten, links (bijvoorbeeld naar de openbare versie), tags en wie er meer van weet.
   - Je noteert de status, de versie, de eigenaar, het zaaknummer uit het zaaksysteem en wanneer en door wie het beleid is vastgesteld.
@@ -123,7 +127,9 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Vink eisen aan en exporteer ze naar Excel, Word of CSV als startpunt voor een PvE. De eisnummers worden bij het exporteren automatisch toegekend.
 - **Apps.** Je eigen bibliotheek met links naar applicaties en portalen, gegroepeerd per categorie.
 
-![De software-catalogus met Middel-ID, BIV, afdelingen en functioneel beheerders](screenshots/software.png)
+![De software-catalogus met Middel-ID, BIV, afdelingen, functioneel beheerders en de processen volgens GEMMA](screenshots/software.png)
+
+![Het venster van één applicatie: het pakket uit de Softwarecatalogus, de GEMMA-referentiecomponenten en de processen die daarbij horen](screenshots/gemma.png)
 
 ![De eisenbibliotheek voor een Programma van Eisen: per eis de bron-standaard, prioriteit en categorie, met een aangevinkte selectie klaar voor export](screenshots/eisen.png)
 
@@ -167,6 +173,7 @@ De ingebouwde **Help & handleiding** (de knop **?** rechtsboven, of F1) legt elk
 - De app maakt maar een paar verbindingen met internet:
   - Voor de tegels in **Apps** haalt hij het icoon van een website op, van de website zelf of via de icoondienst van Google. Interne adressen, zoals intranet en SharePoint, worden nooit naar buiten gestuurd.
   - De LinkedIn-knoppen bij contacten openen LinkedIn in een nieuw tabblad.
+- De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Om te zien welke processen een applicatie ondersteunt, gaat er dus niets naar buiten. Alleen als je op een link klikt, open je GEMMA Online of de Softwarecatalogus in een nieuw tabblad.
 
 ---
 
@@ -203,6 +210,7 @@ Map koppelen gebruikt de *File System Access API*, die alleen Chrome en Edge ond
 - **Eén bestand** (`index.html`) met HTML, CSS en JavaScript. Er is geen build-stap, geen framework en geen installatie.
 - De enige externe bibliotheek is [SheetJS](https://sheetjs.com) voor Excel (Apache-licentie 2.0). Die staat in de map `vendor` en wordt pas geladen als je hem nodig hebt. Er is geen internetverbinding voor nodig.
 - Iconen: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), inline opgenomen als SVG.
+- GEMMA-gegevens: referentiecomponenten en bedrijfsfuncties uit het [GEMMA-model van VNG Realisatie](https://github.com/VNG-Realisatie/GEMMA-Archi-repository) (EUPL), en pakketten uit de openbare export *Alle pakketten* van de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl/Beschikbare%20downloads). Ze zitten compact in `index.html`, met de datum van de bronnen erbij. Een nieuwere export van de Softwarecatalogus kun je in de tool zelf inlezen.
 - Gegevens worden opgeslagen als JSON. Oudere gegevensbestanden blijven altijd inlaadbaar.
 - De contacten-sync gebruikt alleen Python 3 uit macOS zelf, zonder extra pakketten.
 

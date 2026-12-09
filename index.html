@@ -1750,7 +1750,7 @@
   /* ---- Software table ---- */
   .sw-table{display:flex;flex-direction:column}
   .sw-row{
-    display:grid;grid-template-columns:1.4fr 95px 60px 1.3fr 1.2fr 32px;gap:12px;
+    display:grid;grid-template-columns:1.3fr 95px 50px 1.1fr 1.1fr 1.35fr 58px;gap:12px;
     padding:10px 12px 10px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:13px;
   }
   .sw-row > div{min-width:0}
@@ -1771,6 +1771,54 @@
   .sw-name{font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .sw-afds, .sw-fbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
   .sw-missing{color:var(--muted);font-size:12px;display:inline-flex;align-items:center;gap:8px}
+
+  /* ---- GEMMA: processen per applicatie ---- */
+  .gemma-cel{display:flex;flex-wrap:wrap;gap:4px;cursor:pointer;align-items:center}
+  .gemma-chips{display:flex;flex-wrap:wrap;gap:4px}
+  .gemma-chip{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(16,124,65,.09);color:#0e6b38;
+    white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .gemma-cel:hover .gemma-chip{background:rgba(16,124,65,.16)}
+  .gemma-meer{font-size:11px;color:var(--muted);font-weight:600}
+  .gemma-leeg{font-size:12px;color:var(--muted);cursor:pointer;border-bottom:1px dashed var(--border-strong)}
+  .gemma-leeg:hover{color:var(--accent);border-color:var(--accent)}
+  .gemma-muted{color:var(--muted);font-size:12px;font-weight:400}
+  .gemma-sectie{padding:12px 0;border-top:1px solid var(--border)}
+  .gemma-sectie:first-child{border-top:0;padding-top:0}
+  .gemma-kop{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+  .gemma-tel{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;background:rgba(16,124,65,.12);color:#0e6b38;font-size:10.5px}
+  .gemma-rij{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+  .gemma-sug{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .gemma-sug .ghost-btn{font-size:13px;text-align:left}
+  .gemma-rc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .gemma-rc-chip{display:inline-flex;align-items:center;gap:2px;font-size:12px;padding:2px 4px 2px 10px;border-radius:999px;
+    background:var(--panel-soft);border:1px solid var(--border)}
+  .gemma-rc-chip a{color:var(--text);text-decoration:none}
+  .gemma-rc-chip a:hover{color:var(--accent);text-decoration:underline}
+  .gemma-rc-chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 5px;border-radius:999px}
+  .gemma-rc-chip button:hover{color:var(--danger);background:rgba(215,0,21,.08)}
+  .gemma-kanook{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:8px}
+  .gemma-kanook-btn{border:1px dashed var(--border-strong);background:transparent;color:var(--muted);border-radius:999px;
+    font-size:11.5px;padding:1px 8px;cursor:pointer;font-family:inherit}
+  .gemma-kanook-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .gemma-groep{margin:0 0 10px}
+  .gemma-pad{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+  .gemma-bron{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .gemma-bron a{color:var(--accent)}
+  .gemma-link-btn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+  .gemma-wiz-rij{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:12px;align-items:start;padding:8px 10px;border-radius:8px}
+  .gemma-wiz-rij:nth-child(even){background:var(--panel-soft)}
+  .gemma-wiz-rij.is-aan{background:rgba(16,124,65,.06)}
+  .modal label.gemma-wiz-app{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--text);cursor:pointer;min-width:0;margin:6px 0 0}
+  .modal label.gemma-wiz-app input{width:auto;margin:0;flex-shrink:0;accent-color:var(--accent)}
+  .modal label.gemma-wiz-app b{font-weight:600}
+  .gemma-wiz-exact{font-size:10.5px;font-weight:600;color:#0e6b38;background:rgba(16,124,65,.10);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .modal .gemma-wiz-keuze select{width:auto;flex:1 1 260px;min-width:0;max-width:460px;padding:5px 8px;font-size:12.5px}
+  .gemma-wiz-keuze .ghost-btn.active{background:var(--accent);color:#fff}
+  .gemma-wiz-zonder{margin-top:12px}
+  .gemma-wiz-zonder summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);padding:4px 0}
+  .gemma-proc-rij{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:14px;align-items:start;padding:8px 12px;border-radius:9px}
+  .gemma-proc-rij:nth-child(even){background:var(--panel-soft)}
+  .gemma-proc-naam{font-size:13px;font-weight:500}
 
   /* ---- Overlap view ---- */
   .overlap-list{display:flex;flex-direction:column;gap:8px}
@@ -2120,8 +2168,16 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.58.0";
+const APP_VERSION = "4.59.0";
 const CHANGELOG = [
+  { version: "4.59.0", datum: "2026-12-09", items: [
+    "Nieuw: per applicatie zie je welke processen hij ondersteunt, volgens GEMMA. Onder ICT → Software staat daarvoor de kolom Processen (GEMMA).",
+    "Met de knop GEMMA koppelen zoekt de tool voor al je applicaties het bijbehorende pakket in de GEMMA Softwarecatalogus. Een exacte naam staat al aangevinkt. De rest kies je zelf, of je zoekt een ander pakket.",
+    "Via het pakket weet de tool de GEMMA-referentiecomponenten, en daarmee de processen (GEMMA noemt die bedrijfsfuncties). Klik in de kolom voor alle details. Daar haal je ook referentiecomponenten weg die jullie niet gebruiken, of voeg je er een toe.",
+    "Onder Kennis → Processen zie je ook andersom: per proces de applicaties die het ondersteunen.",
+    "Zoeken werkt nu ook op pakket, referentiecomponent en proces, in de softwarelijst en bovenin de app. Nieuw filter: Zonder GEMMA.",
+    "De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Er gaat niets over je applicaties naar buiten. Een nieuwere export van de Softwarecatalogus kun je zelf inlezen.",
+  ]},
   { version: "4.58.0", datum: "2026-12-08", items: [
     "Nieuw: Organisatieoverzicht exporteren. Je krijgt één HTML-pagina om te delen, met bovenaan het organogram en daaronder per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software met de functioneel beheerders.",
     "Klik in het organogram op een afdeling om naar de gegevens te gaan. De ontvanger kan erin zoeken en het afdrukken of opslaan als PDF.",
@@ -4259,6 +4315,10 @@ function mergeSoftwareInto(canonicalName, duplicateName){
     if (!e.software.some(x => normName(x) === normName(canonicalName))) e.software.push(canonicalName);
   }
 
+  // 2d) GEMMA-koppeling: die van de canonieke naam blijft; heeft die er geen, dan gaat die van het duplicaat mee
+  verplaatsGemmaKoppeling(duplicateName, canonicalName);
+  if (state.softwareGemma) delete state.softwareGemma[normName(duplicateName)];
+
   // 3) Duplicate uit globale pool halen
   const gp = getGlobalSoftware();
   for (let i = gp.length - 1; i >= 0; i--){
@@ -4305,6 +4365,7 @@ function deleteSoftwareEverywhere(softwareName){
   for (const e of (state.eisen||[])){
     if (Array.isArray(e.software)) e.software = e.software.filter(s => normName(s) !== k);
   }
+  if (state.softwareGemma) delete state.softwareGemma[k];
   return removed;
 }
 
@@ -4320,6 +4381,1971 @@ function afdelingenForSoftware(softwareName){
     }
   }
   return list;
+}
+
+/* ---------- GEMMA: welke processen ondersteunt een applicatie? ----------
+   Keten: applicatie → pakket in de GEMMA Softwarecatalogus → GEMMA-referentiecomponent(en)
+   → applicatieservices → bedrijfsfuncties. In de tool heten die bedrijfsfuncties "processen volgens GEMMA".
+   Bronnen, allebei openbaar: het GEMMA-model van VNG Realisatie (EUPL, op GitHub) en de export
+   "Alle pakketten" van softwarecatalogus.nl. GEMMA_DATA hieronder wordt gemaakt door
+   gemma-data/maak-gemma-data.py (buiten de repository); verander het blok niet met de hand.
+   Een nieuwere Softwarecatalogus-export kan de gebruiker zelf inlezen; die komt in state.gemmaCatalogus.
+   Koppeling per applicatie (op naam, net als FB's en standaarden):
+     state.softwareGemma[normName(app)] = { pakket?, leverancier?, rc: [referentiecomponenten], geen?: true, gewijzigd } */
+/* GEMMA_DATA:begin */
+const GEMMA_DATA = {
+  gemmaRelease: "2026-09-09", swcDatum: "2026-12-05",
+  /* bedrijfsfuncties: [naam, plek in het bedrijfsfunctiemodel] */
+  bf: [
+    ["Belastingoplegging",""],
+    ["Plan",""],
+    ["Release",""],
+    ["Secure & Feedback",""],
+    ["Sturing",""],
+    ["Risicomanagement","Bewaking"],
+    ["Dienstverlening servicemanagement","Bewaking › Performance management"],
+    ["Ontvangst","Klant- en keteninteractie"],
+    ["Samenwerking en participatie","Klant- en keteninteractie"],
+    ["Zelfredzaamheidstimulering","Klant- en keteninteractie"],
+    ["Aanmaken c.q. wijzigen klantafspraak","Klant- en keteninteractie › Contactbeheer"],
+    ["Afhandeling klantcontactmoment","Klant- en keteninteractie › Contactbeheer"],
+    ["Klantgeleiding","Klant- en keteninteractie › Informering"],
+    ["Vertrouwelijke informering","Klant- en keteninteractie › Informering"],
+    ["Zoekondersteuning","Klant- en keteninteractie › Informering › Klantgeleiding"],
+    ["Algemene content publicatie","Klant- en keteninteractie › Informering › Openbare informering"],
+    ["Informatieobjecten publicatie","Klant- en keteninteractie › Informering › Openbare informering"],
+    ["Lokale bekendmakingen publicatie","Klant- en keteninteractie › Informering › Openbare informering"],
+    ["Klanttevredenheids meting","Klant- en keteninteractie › Klantenservice"],
+    ["Autorisatievaststelling","Klant- en keteninteractie › Ontvangst"],
+    ["Identiteitvaststelling","Klant- en keteninteractie › Ontvangst"],
+    ["Indiening c.q. wijziging aanvraag","Klant- en keteninteractie › Ontvangst"],
+    ["Informatieextractie en opslag","Klant- en keteninteractie › Ontvangst"],
+    ["Algemene online samenwerking facilitering","Klant- en keteninteractie › Samenwerking en participatie"],
+    ["Beleid cocreatie (nieuw)","Klant- en keteninteractie › Samenwerking en participatie"],
+    ["Burgerinitiatieven facilitering","Klant- en keteninteractie › Samenwerking en participatie"],
+    ["Onderhouden van sociale netwerken","Klant- en keteninteractie › Samenwerking en participatie"],
+    ["Signalen routering","Klant- en keteninteractie › Signaalverwerking"],
+    ["Documentcreatie","Klant- en keteninteractie › Verstrekking"],
+    ["Output archivering","Klant- en keteninteractie › Verstrekking"],
+    ["Output-opmaak","Klant- en keteninteractie › Verstrekking"],
+    ["Output-verzending","Klant- en keteninteractie › Verstrekking"],
+    ["Waarmerking","Klant- en keteninteractie › Verstrekking"],
+    ["Kennis beschikbaarstelling","Klant- en keteninteractie › Zelfredzaamheidstimulering"],
+    ["Vraag en aanbod matching","Klant- en keteninteractie › Zelfredzaamheidstimulering"],
+    ["Automatiseringsmanagement","Ondersteuning"],
+    ["Communicatiemanagement","Ondersteuning"],
+    ["Financieel management","Ondersteuning"],
+    ["Gegevensanalyse","Ondersteuning"],
+    ["Huisvesting","Ondersteuning"],
+    ["Informatiseringsmanagement","Ondersteuning"],
+    ["Inkoop- en contractmanagement","Ondersteuning"],
+    ["Personeelsmanagement","Ondersteuning"],
+    ["Kantoorwerkzaamheden-ondersteuning","Ondersteuning › Administratieve ondersteuning"],
+    ["Middeleninzet planning","Ondersteuning › Administratieve ondersteuning"],
+    ["Externe communicatie","Ondersteuning › Communicatiemanagement"],
+    ["Interne communicatie","Ondersteuning › Communicatiemanagement"],
+    ["Begrotingbeheer","Ondersteuning › Financieel management"],
+    ["Debiteurenbeheer","Ondersteuning › Financieel management"],
+    ["Vastgoedbeheer","Ondersteuning › Huisvesting"],
+    ["Algemeen beheer duurzame opslag informatieobjecten","Ondersteuning › Informatie- en archiefbeheer"],
+    ["Duurzaam bewaren en beheren van informatieobjecten","Ondersteuning › Informatie- en archiefbeheer"],
+    ["In bewaring nemen van informatieobjecten","Ondersteuning › Informatie- en archiefbeheer"],
+    ["Ontsluiten van informatieobjecten","Ondersteuning › Informatie- en archiefbeheer"],
+    ["Kennismanagement","Ondersteuning › Informatiseringsmanagement"],
+    ["Bezwaar- en beroepafhandeling","Ondersteuning › Juridische ondersteuning"],
+    ["Salaris- en declaratieverwerking","Ondersteuning › Personeelsmanagement"],
+    ["Tijdregistratie","Ondersteuning › Personeelsmanagement"],
+    ["Programmabeheer","Ondersteuning › Projectmanagement"],
+    ["Projectbeheer","Ondersteuning › Projectmanagement"],
+    ["Projectportfoliobeheer","Ondersteuning › Projectmanagement"],
+    ["Beveiliging- en privacymanagement","Ondersteuning › Veiligheidsmanagement"],
+    ["Gebouwen- en ruimtenbeveiliging","Ondersteuning › Veiligheidsmanagement"],
+    ["Afronden procedures WRO-plannen","Ontwikkeling › Fysieke leefomgeving ontwikkeling"],
+    ["Ontwikkeling algemeen verbindende voorschriften fysieke leefomgeving","Ontwikkeling › Fysieke leefomgeving ontwikkeling"],
+    ["Ontwikkeling realisatiebeleid fysieke leefomgeving","Ontwikkeling › Fysieke leefomgeving ontwikkeling"],
+    ["Opdrachtbewaking","Regievoering"],
+    ["Maken van bestekken fysieke leefomgeving","Regievoering › Opdrachtverstrekking"],
+    ["Strategievorming fysieke leefomgeving","Sturing › Strategie"],
+    ["Begroting en verantwoording","Sturing › Verantwoording"],
+    ["Besluitvormings verantwoording","Sturing › Verantwoording"],
+    ["Beheren fysieke leefomgeving","Uitvoering › Uitvoering fysieke leefomgeving"],
+    ["Afvalinzameling","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["Archeologische objectenbeheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["BAG Beheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["BGT Beheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["BRO Beheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["Erfgoed- en monumentenbeheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["Gemeentelijke eigendommenbeheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["Kabels- en leidingenbeheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["Verkeerbeheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving"],
+    ["Curatief beheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving › Beheren fysieke objecten"],
+    ["Preventief beheer","Uitvoering › Uitvoering fysieke leefomgeving › Beheren fysieke leefomgeving › Beheren fysieke objecten"],
+    ["Exploiteren van accommodaties","Uitvoering › Uitvoering fysieke leefomgeving › Exploitatie fysieke leefomgeving"],
+    ["Exploiteren van afvalopslag en -verwerking","Uitvoering › Uitvoering fysieke leefomgeving › Exploitatie fysieke leefomgeving"],
+    ["Exploiteren van begraafplaatsen","Uitvoering › Uitvoering fysieke leefomgeving › Exploitatie fysieke leefomgeving"],
+    ["Exploiteren van havens","Uitvoering › Uitvoering fysieke leefomgeving › Exploitatie fysieke leefomgeving"],
+    ["Exploiteren van parkeerplaatsen","Uitvoering › Uitvoering fysieke leefomgeving › Exploitatie fysieke leefomgeving"],
+    ["Exploiteren vastgoed en terreinen","Uitvoering › Uitvoering fysieke leefomgeving › Exploitatie fysieke leefomgeving"],
+    ["Erfpachtuitgifte","Uitvoering › Uitvoering fysieke leefomgeving › Producten- en dienstenrealisatie fysieke leefomgeving"],
+    ["Subsidieverlening ruimtelijk","Uitvoering › Uitvoering fysieke leefomgeving › Producten- en dienstenrealisatie fysieke leefomgeving"],
+    ["Toestemmingverlening activiteit fysieke leefomgeving","Uitvoering › Uitvoering fysieke leefomgeving › Producten- en dienstenrealisatie fysieke leefomgeving"],
+    ["Ruimtelijke ontwerpen","Uitvoering › Uitvoering fysieke leefomgeving › Realiseren fysieke leefomgeving"],
+    ["Ruimtelijke uitvoering","Uitvoering › Uitvoering fysieke leefomgeving › Realiseren fysieke leefomgeving"],
+    ["Rampenbestrijding (warm)","Uitvoering › Uitvoering openbare orde en veiligheid › Beheren openbare orde en veiligheid"],
+    ["Rampenoefening en opleiding","Uitvoering › Uitvoering openbare orde en veiligheid › Beheren openbare orde en veiligheid"],
+    ["Horeca vergunningverlening","Uitvoering › Uitvoering openbare orde en veiligheid › Producten- en dienstenrealisatie veiligheidsdomein"],
+    ["Vergunningenbeheer evenementen","Uitvoering › Uitvoering openbare orde en veiligheid › Producten- en dienstenrealisatie veiligheidsdomein"],
+    ["Data-analyse, verwerking en visualisatie criminaliteit","Uitvoering › Uitvoering openbare orde en veiligheid › Veiligheidsdata-analyse"],
+    ["Data-analyse, verwerking en visualisatie integrale veiligheid","Uitvoering › Uitvoering openbare orde en veiligheid › Veiligheidsdata-analyse"],
+    ["Dataverwerving georganiseerde criminaliteit","Uitvoering › Uitvoering openbare orde en veiligheid › Veiligheidsdata-analyse"],
+    ["Dataverwerving integrale veiligheid","Uitvoering › Uitvoering openbare orde en veiligheid › Veiligheidsdata-analyse"],
+    ["Waardering en heffing","Uitvoering › Uitvoering Publieksdiensten"],
+    ["Balie beheer","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Bedrijfsadvies en ondersteuning","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Bevolkingsadministratie bijhouding","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Burgerlijke stand diensten","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Call center beheer","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["City marketing en toeristische promotie","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Economische acquisitie en accountmanagement","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Ideeën verwerking","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Klachten afhandeling","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Media beheer","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Nederlanderschap diensten","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Officiële documenten verstrekking","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Schade gerelateerde diensten","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Subsidieverlening Publieksdiensten","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Vergunningenbeheer Publieksdiensten","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Verkiezingen gerelateerde diensten","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Verloren en gevonden voorwerpen beheer","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Winkels, markt- en straathandel beheer","Uitvoering › Uitvoering Publieksdiensten › Producten- en dienstenrealisatie publieksdiensten"],
+    ["Handhaving","Uitvoering › Uitvoering Publieksdiensten › Toezicht en handhaving Publieksdiensten"],
+    ["Toezicht","Uitvoering › Uitvoering Publieksdiensten › Toezicht en handhaving Publieksdiensten"],
+    ["Belasting subject- en objectregistratie","Uitvoering › Uitvoering Publieksdiensten › Waardering en heffing"],
+    ["Kwijtschelding","Uitvoering › Uitvoering Publieksdiensten › Waardering en heffing"],
+    ["Waardering onroerende zaken","Uitvoering › Uitvoering Publieksdiensten › Waardering en heffing"],
+    ["Casusregievoering sociaal domein","Uitvoering › Uitvoering Sociaal Domein"],
+    ["Arbeidsmarktbemiddeling","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Beheer sociale werkvoorziening","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Budgetbeheer","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Jeugdzorg","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Kredietverstrekking","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Leerlingenadministratie","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Leerlingenvervoer","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Schuldhulpverlening","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Voorzieningenverstrekking","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+    ["Zelfredzaamheidontwikkeling","Uitvoering › Uitvoering Sociaal Domein › Producten- en dienstenrealisatie sociaal domein"],
+  ],
+  /* referentiecomponenten: [naam, id op GEMMA Online, [bedrijfsfuncties]] */
+  rc: [
+    ["Aanwezigheid- en toegangscontrolecomponent","1c2ce840-6683-4f51-844f-04d3c8a6f2cc",[39,62]],
+    ["Accommodatiebeheercomponent","46214411-71a5-4533-a813-b44e3da2aafc",[83]],
+    ["Afsprakenbeheercomponent","e3a3a9b3-b778-4e12-a6a3-f72384a7fac7",[10]],
+    ["Afvalbeheercomponent","f1038d7e-b993-44ae-b325-3bf00993334a",[84]],
+    ["Afvalinzamelingcomponent","640c8ef1-9ca3-4efe-b3e8-ec978f89aba3",[72]],
+    ["Agressieregistratie-component","a5f7ee0a-4825-47c0-9e1a-5435099f695f",[5]],
+    ["AI-component","d916dfed25f2447e99e5ccc72a80b387",[]],
+    ["Anonimiseringscomponent","",[]],
+    ["Anti-DDOS-component","d7ce409e-19c8-4ed8-9764-2ebada7021cc",[]],
+    ["Anti-Malware-component","a8d9d887-7054-49ad-a5bd-ae92f8c530f2",[]],
+    ["Anti-spamcomponent","5c0d0728-945f-4158-a9e4-691ad6a0e9e4",[]],
+    ["Archeologiecomponent","05ce3b90-af37-4e73-b280-540edd315897",[73]],
+    ["Archiefbeheercomponent","b209fee8-d39a-4699-b0b4-02273c35c8c1",[22,29,50,53]],
+    ["Archiefportaalcomponent","6244d235-9319-48dd-b7b8-8701e0bde21d",[16,53]],
+    ["Archiefregistratiecomponent","215355e8-af2a-4274-bd42-b57c214166fe",[51,52,53]],
+    ["Architectuur- en ontwerpcomponent","2df9670c-a8d8-4a7b-b7d1-a52c404dc6fd",[1,40]],
+    ["BAG-beheercomponent","65eaff18-c9e2-4f97-83b1-d9fb3aa366ad",[74]],
+    ["Baliecomponent","5d477b04-7301-4964-853f-11ba15d851df",[103]],
+    ["Bedrijfscontinuïteitsbeheercomponent","dc8b8d78-2c0f-4b15-b0a0-fd0c6b0d1291",[]],
+    ["Bedrijfsproces beheercomponent (BPM)","4c78e213-df3c-4644-9ea5-6593ffb180c6",[]],
+    ["Bedrijven- en instellingen-registratiecomponent","cd0ddeb9-42dc-4385-9a78-0cca5e835e5e",[]],
+    ["Belastingencomponent","dd600708-7aa3-48c3-aad9-056e15b3245c",[0,123,124]],
+    ["Bestekkencomponent","966115bb-02c5-4f10-8575-3717073aa666",[67]],
+    ["Bestuur- en Raadsinformatiecomponent","caa38667-222c-48da-8c5e-c643b7a7657a",[4,70]],
+    ["Bestuurlijk activiteiten bewakingcomponent","78153895-50be-4f02-aedb-083406347952",[6]],
+    ["Beveiliging- en privacycomponent","5f6a0d8d-0335-43c5-a83c-e22a155c46df",[61]],
+    ["Bezwaar- en beroepcomponent","ec221e15-9b3c-411b-b2f0-c4527d59f25f",[55]],
+    ["BGT-beheercomponent","5f236166-7794-4cfa-9ff8-740ca549c130",[75]],
+    ["BI-component","2eebab83-14b7-4e91-ac89-a2a702dcb81d",[]],
+    ["Bodembeheercomponent","0f881114-f4ef-4b07-9336-46507a295775",[93]],
+    ["BOR-component","6d7fba88-cb82-49cc-be4b-e0001f056ba7",[81,82]],
+    ["BPM-engine component","757b06e4-89a6-4253-9e23-9709cabcf747",[]],
+    ["BRO-beheercomponent","bb57b0c0f07a447c9170fbdd32f10167",[76]],
+    ["Budgetadvies- en schuldhulpverleningcomponent","0eb4669c-f394-4376-8dcc-88a46ce54555",[129]],
+    ["Burgerzakencomponent","a69a3d2f-6129-423d-9e7b-12f82f1e6f66",[106,113,114]],
+    ["Buurtmarktplaatscomponent","ade41f53-7c9b-48c7-8f35-561a770e575f",[34]],
+    ["Callcentercomponent","9d127615-3b66-4d9e-9071-2a85f9cd44d8",[107]],
+    ["Cameratoezichtcomponent","3feb68e2-5799-45e0-aeff-5b6bfa567306",[121,122]],
+    ["Cocreatiecomponent","589df473-fc19-4ae9-bdfc-c84884de873a",[24,25]],
+    ["Contractbeheercomponent","f2c4e665-ff0c-456e-9359-181cd64283f3",[41]],
+    ["CRIB-component","2c2289cf-0517-4726-aa10-7a2c6da2d495",[94,95]],
+    ["Crisismanagementcomponent","eb7f4955-9704-4180-b23c-bf1c6de29e0c",[94,95]],
+    ["Data-analyse criminaliteit component","c5563784-9ada-48b2-94e5-5d253a90f00e",[98,99]],
+    ["Data-back-up-en-herstel-component","b76c70df-1570-479b-8341-cd2982443858",[]],
+    ["Data-laad-en-transformatiecomponent","e64d7120-5d0e-42b2-ba4b-a72658839b5a",[100,101]],
+    ["Data-warehousecomponent","3e79874f-3a37-49bd-86ef-d48d0f2ed4a1",[]],
+    ["Digitaal ontwerpencomponent","b1c320cc-ed92-41f0-82ed-e16d347d9ade",[92]],
+    ["Digitale-handtekeningcomponent","0ebbe1f6-406e-4cc6-9607-eac786646a99",[32]],
+    ["Documentbeheercomponent","25ee9ea7-be66-4bdd-b40c-191777a88b35",[]],
+    ["Documentcreatiecomponent","d6a2d1a8-23be-4808-b5ac-69e00de528c9",[22,28]],
+    ["Documentregistratiecomponent","0e99ec6c-283a-4ec9-8efa-e11468e6b878",[22,28,29]],
+    ["E-formulieren publicatie-en-beheercomponent","5c9f683b-4454-4e3e-b93c-da50dfd6934a",[21]],
+    ["Erfpachtrechtcomponent","956f2e8c63c54357a4db8480625889f1",[89]],
+    ["Facilitair reserveer- en uitleencomponent","20492152-ebb3-40b9-8256-9627dd878cda",[39]],
+    ["Financieel component","45d49c0d-ef2c-48fa-9ebf-9b5b84678445",[37]],
+    ["Firewall component","120929af-1488-4d0e-9951-2cb0204e5182",[]],
+    ["Forensisch-onderzoekscomponent","e6fdc941-17b8-41d0-ba4e-248bf6bb73ae",[]],
+    ["GBA-administratiecomponent","6a282e83-5d30-4815-a0c5-ad7538f7e5f6",[105]],
+    ["Gebouwinstallatiecomponent","ea7f4f73-822d-4bab-a1b4-bdee9adcc400",[49]],
+    ["Gebruikersbeheercomponent","b05eaafa-9381-45ae-a41d-7a9affaa43cd",[19,20]],
+    ["Gegevensdistributiecomponent","6c681cd8-9401-4103-82fc-51c0492d67e7",[]],
+    ["Gegevensmagazijncomponent","06321658-50d1-4153-b007-6630ffabcd80",[]],
+    ["Gemeentelijke eigendommencomponent","575afffa-5d26-4e27-96b3-9007ac3ed71d",[78]],
+    ["Gemeentelijke servicebuscomponent","8c2cf498-380a-4fc1-b8ce-becf802d6371",[27]],
+    ["Generiek zaakafhandelcomponent","f2dfbd0b-9d36-405c-bdbe-827f3296de29",[]],
+    ["Geo-gegevens analysecomponent","c47a1b6e-e143-4108-b5eb-5a94347b15b8",[38]],
+    ["Geo-gegevens inwincomponent","b9c3b132-1ec8-4c05-9357-d762e360e15b",[71]],
+    ["Gevonden en verloren voorwerpencomponent","51ae79f8-1917-4760-b259-4fd561b8cfe9",[119]],
+    ["Gravenbeheercomponent","6d928d61-febe-4994-9b20-3df92ad1cf6c",[85]],
+    ["Havencomponent","d7a401fe-619e-4955-b8cf-95c097e7dee6",[86]],
+    ["Helpdeskcomponent","3c8f0d1d-0d4a-4517-9299-409ad59c294f",[3,35,39]],
+    ["Ideeëncomponent","b15876ad-bae4-4d0a-9ed8-0f6535eb51cb",[110]],
+    ["IDS-IPS-beheercomponent","f370ccf9-e8bc-4546-bb40-0a4a02e5bd20",[]],
+    ["Inkomenscomponent","ed6eb5b8-b139-4857-bd5f-2018fd8adf22",[]],
+    ["Inkoopcomponent","7c017cc4-26c1-4880-8af1-5f162ea559fe",[41]],
+    ["Inningencomponent","f7d148a7-351e-4d82-911f-983ad5fdf083",[48]],
+    ["Inspectiecomponent","2c47c0aa-c9ad-4644-bfd8-9929ddafc6c0",[82]],
+    ["Intranetcomponent","dc4fe2ef-4df2-40eb-a42a-5e632f19da43",[36]],
+    ["IT-objectencomponent","18f98c1f-b811-4cc3-a9ce-60182262dfc5",[2,3,35]],
+    ["Jeugdzorgcomponent","fb876933-6779-42e1-ae44-d7c1074f6c61",[126,135]],
+    ["JUBES-component (voorheen CORV)","fadacf22-43a3-4dc9-8f21-8d70f9e3c958",[130]],
+    ["Kantoorautomatiseringcomponent","ab033a6e-cc25-47f3-be19-e36a1f16930c",[1,43]],
+    ["Kascomponent","058a6e89-c36e-46ce-819b-7d8637fd3980",[]],
+    ["Kennisbeheercomponent","61317842-5a62-4e32-9f9e-34e377436929",[33,40,54,103,104,107]],
+    ["Ketenpartner-portaalcomponent","faac7877-09ef-4a5e-95fb-48c98c1209aa",[]],
+    ["Keuringcomponent","8bddf6560da14b6c9fe483d93f420ec0",[66]],
+    ["Klachten- en meldingencomponent","d2d0679e-1fe3-4ec3-9b56-e11d693d1408",[111]],
+    ["Klantfeedbackcomponent","e06df156-e4b8-4ae5-a913-868bdf6eb0fb",[]],
+    ["Klantgeleidingcomponent","4fb80905-d79b-4cde-aeab-7459fec668b1",[12]],
+    ["Klanttevredenheidcomponent","38f0aa7b-db82-4fbb-902d-81207116b0bc",[18]],
+    ["KLIC-component","93705ada-cb96-430b-8fd7-a9d03623455f",[79]],
+    ["Kredietverstrekkingcomponent","79d457db-7162-4f93-9f16-925116be3db8",[131]],
+    ["Leerlingenbeheercomponent","1d73f304-c484-4243-82d8-598b6e622f7c",[132]],
+    ["Leerlingenvervoercomponent","44104cef-ebe7-4550-a247-6afbdf1d2dcf",[133]],
+    ["Medewerker-registratiecomponent","f15f6526-62b3-477e-97ea-d1e6e669b6e9",[]],
+    ["Media-behandelingcomponent","4aa05fa5-22eb-4d9b-869b-3f61312f0257",[]],
+    ["Mediamonitor- en webcarecomponent","dcdd3ea0-730b-445e-90f6-17eb664dd1df",[112]],
+    ["Meldingen openbare ruimtecomponent","2a53ea44-7822-4a0b-a80e-355ae715d477",[7]],
+    ["Mijngemeentecomponent","96f66a08-8e0b-4602-944b-73ca3ba659f2",[13]],
+    ["Mobiel-toezicht-en-handhavingcomponent","f6140c23-112b-4859-a6da-ca96c89898a2",[121,122]],
+    ["Mobile-device-managementcomponent","1cdb21e9-978d-44f6-b76d-3b38baaa62fa",[]],
+    ["Modelbeheercomponent","87a96407f1da4e5d9dea7fd338a3bcda",[38]],
+    ["Monumentencomponent","0ffce83b-d3e8-4a8c-b9b2-dc71d86f937d",[77]],
+    ["Narrowcasting component","8f3030f7-aca7-4225-9962-915a11694b1a",[45,46]],
+    ["Netwerkbeheercomponent","983cd422-096a-4d99-8444-dc76561c9a9d",[]],
+    ["Omgevingsbeleidcomponent","482b112b-dc5e-49b6-879c-a22f22cb6941",[64,65,68]],
+    ["Omgevingsdocumentviewercomponent","1c0d82b9-05c7-4bf7-94cb-67283a60a36e",[]],
+    ["Onlinebetalingcomponent","0b4bdf69-8db4-4a90-8121-56221612423a",[]],
+    ["Open-data-portaalcomponent","c48436af-1f4e-433c-a748-19b2bd28ac0b",[]],
+    ["Outputmanagementcomponent","15064617-043a-4b22-bc68-718d915bcfc1",[30,31]],
+    ["Parkeerbeheercomponent","cfbb571c-0aca-4b73-86af-115c0dcc7dec",[87]],
+    ["Personeelsinformatiecomponent","4e06db9f-a70b-4e5e-9ddf-cb3c75abfe61",[42]],
+    ["Planning en control component","adf9a814-810d-4e75-abc8-bff0f3578490",[47,69]],
+    ["Politieke data-analyse component","96b10611-f296-4817-bbb5-01dfa0b28d4f",[]],
+    ["Preventie-dataverliescomponent","d6a75ce7-522b-411d-8f00-80bb14f30389",[]],
+    ["Producten-en-dienstencataloguscomponent","3f12eec9-2b11-4388-869d-9507453e3707",[12,15]],
+    ["Projectmanagementcomponent","1d59c320-ab94-4cdd-97c5-dfcebfc8d20e",[1,58,59,60]],
+    ["Regelbeheercomponent","",[]],
+    ["Regiecomponent","b3fbda6b-f7c0-4887-8f5d-b4dcb68c7599",[126,134,135]],
+    ["Relatiebeheercomponent (CRM)","eb436669-87b4-4134-b59b-dbfda11de5bc",[11,108,109]],
+    ["Reïntegratie- en werkzoekendencomponent","e109cb7f-11a0-41f7-a157-27113519ae25",[127]],
+    ["Risicobeheercomponent","f2859f92-83e8-41ac-8db6-c394680d8d4f",[]],
+    ["Roosterbeheercomponent","2972ec6c-d817-4669-b0c6-6f04d560173c",[44]],
+    ["Salarisadministratie en -verwerkingcomponent","cbee6dba-0fe3-4007-a537-e11b6c38b3be",[42,56]],
+    ["Samenwerkingscomponent","d845fe29-3810-4e50-970a-b48330d19f7b",[8,23,26]],
+    ["Scanning-en-imagingcomponent","89d557be-4c18-464e-b5fd-4f56c66c8b66",[22]],
+    ["Schadeafhandelcomponent","3f626de6-89f2-4b21-9804-b88843bffd04",[115]],
+    ["Schuldenadministratiecomponent","dcebbee5-864e-488e-b9e6-82f7544fc8a6",[134]],
+    ["Serviceregistercomponent","c39c9b8f-efb0-47b5-a288-fb7a8f57393e",[]],
+    ["SIEM-beheercomponent","90b5871c-727f-40dd-b36f-ed229386ae57",[]],
+    ["Sociale mediacomponent","d477e1d3-bf92-4b6f-b08d-78348dd0360f",[15]],
+    ["Sociale werkvoorzieningcomponent","74e7887e-cde6-476f-9e16-05fb8e4c4639",[128]],
+    ["Software-licentiebeheercomponent","dc3a14c1-9dd4-44d0-8f94-7e6956768cca",[35]],
+    ["Software-ontwikkelcomponent","99642f7f-3b83-467a-9e51-1ddb101a92b9",[]],
+    ["Software-releasecomponent","ca45eb58-3aa9-4fd2-b271-d7f4504aa28a",[2]],
+    ["Software-testcomponent","7e05f940a9ea4b2f93883e4f78d98e5c",[]],
+    ["Sonderingenregistercomponent","",[]],
+    ["Subsidiecomponent","fe60b335-3b0a-431b-963e-ae38adea4ae1",[90,116]],
+    ["Terreinexploitatiecomponent","996f1af6-7c15-4e8f-8d0d-9036c2a1491e",[88]],
+    ["Terugmeldingen-registratiecomponent","f284907e-1ac9-4742-a5a7-1e583838afc4",[]],
+    ["Tijdregistratiecomponent","152df797-5e65-43d9-b993-68468dfb4f42",[42,57]],
+    ["Toepasbare regelscomponent","7f053bcc-9558-41ce-8a17-d3fa81fb7c17",[64]],
+    ["Toezicht- en handhavingcomponent sociaal domein","01c26b42-e047-4322-95ba-46d53a1696c0",[121,122]],
+    ["Vacaturematchingcomponent","f6b3fe4f-280c-4b84-83f4-5dca59b6a8d7",[127]],
+    ["Vastgoedexploitatiecomponent","d983181a-e925-47d5-9c50-12aaf65c863c",[88]],
+    ["Veiligheidsmanagementcomponent","35e8e8a7-c4ae-4d32-9f09-3c2da733432b",[5]],
+    ["Vergunning- Toezicht- en Handhavingcomponent fysieke leefomgeving","0777c4b6-e7c5-4d42-9fe8-9b98e6bca8a6",[91,121,122]],
+    ["Vergunning- Toezicht- Handhavingcomponent","ca98dd6d-1c0b-43dc-a26e-61ebd1cd810d",[17,96,97,117,120,121,122]],
+    ["Verkeer- en vervoerinformatiecomponent","d8741019-760a-4924-b836-99e07af15e39",[80]],
+    ["Verkeersregelinstallatiecomponent","a2be59ff-2359-4bc0-b11b-26021bfb8c70",[80]],
+    ["Verkiezingencomponent","7b27736a-da81-47ce-90fc-c768876129bc",[118]],
+    ["Verwerkingenloggingcomponent","7861c49e-ba18-4ff2-84e3-facd593a0c30",[]],
+    ["Verwerkingenregistercomponent","5dc36bfc-8f5f-4112-8f71-f472f058436b",[]],
+    ["Verzamelcomponent","dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4",[]],
+    ["VOA-component","daae027c-53fc-449f-94f1-4bfb897d1bf2",[105]],
+    ["Voorraadbeheercomponent","e9b160b1-6c22-44f2-9712-41f54bb9a2c3",[44]],
+    ["VPN-beheercomponent","9e2de725-c726-4df0-ab87-94c452c9d03e",[]],
+    ["Vulnerability-beheercomponent","0e6a7170-d3c6-48a9-a8f2-1e2e0bdd401e",[]],
+    ["Wachtwoordbeheercomponent","d1189167-663b-4766-a109-480bcad54e24",[]],
+    ["Webcontentpublicatie- en beheercomponent","8c8117ec-8fcf-4e2c-ab31-cda3f4570642",[15]],
+    ["Wkpb-component","",[]],
+    ["Wmo-component","291f6de3-eb33-499d-a6b4-012eb53781a2",[126,135]],
+    ["WOZ-beheercomponent","61131a7a-acaa-4d5d-b245-c2745366d8b5",[102]],
+    ["WOZ-taxatiecomponent","1635ed89-de35-415c-a842-e38cc9c523d8",[125]],
+    ["WOZ-voormeldingcomponent","4f95c5a2-88f1-4d7c-8607-ec8e210cf782",[125]],
+    ["WRO-component","11f3dab1-1915-459d-a3da-fa9447173c14",[63]],
+    ["Zaakregistratiecomponent","a97b6545-d5a7-485d-9b13-3ce22db5b9cf",[]],
+    ["Zaaktypecataloguscomponent","3ef9cdd9-631c-4d3e-88c3-f756423d6314",[]],
+    ["Zelfdiagnosecomponent","9ecb8b9c-30d2-455e-b2ad-ffbd33eb62ea",[9]],
+    ["Zelfredzaamheidontwikkelcomponent","4b346b86-d0be-4fb7-8dcd-839fe1e519e6",[136]],
+    ["Zoekmachinecomponent","8f74eb85-3980-4fee-87c7-6113d85092bf",[14]],
+  ],
+  /* pakketten: [naam, leverancier, aantal gemeenten, [referentiecomponenten waarvoor gemeenten het
+     gebruiken], [wat de leverancier daarnaast opgeeft]] */
+  pk: [
+    ["360° Collect","Wortell",0,[51],[]],
+    ["3D - Digital Twin","Future Insight Group",1,[65],[]],
+    ["3Di","Nelen & Schuurmans",0,[41,65,66,133,153],[]],
+    ["4Woz","xxllnc",27,[163],[164]],
+    ["7-Zip","Open Source pakketten",23,[45,81],[]],
+    ["AAG (Assurantie Administratie voor Gemeenten)","Bentis B.V.",20,[39,126,153],[]],
+    ["Aanbestedingenportaal","Zorgverkeer",0,[39],[]],
+    ["Aanbiedermonitor","A-INSIGHTS",0,[6,28,45,74,79,118,142,161],[]],
+    ["Aanbodportaal","Zorgverkeer",0,[39,170],[]],
+    ["Adeptia (Enable U 2Orchestrate)","Enable U",39,[19,44,60,63,80],[31,49,50,61,66,97,98,128,166]],
+    ["Aeolus Back Debiteuren","Horlings & Eerbeek Automatisering B.V.",1,[75],[28,54,73]],
+    ["Aeolus Back Hoogwaardig handhaven","Horlings & Eerbeek Automatisering B.V.",0,[28,73,142],[]],
+    ["Aeolus Back Jeugd","Horlings & Eerbeek Automatisering B.V.",7,[33,54,79,161],[28,73]],
+    ["Aeolus Back Leerlingenvervoer","Horlings & Eerbeek Automatisering B.V.",2,[93],[28]],
+    ["Aeolus Back Rapportage (Rechtmatigheid / Participatiewet)","Horlings & Eerbeek Automatisering B.V.",1,[73],[28]],
+    ["Aeolus Back Schuldhulpverlening","Horlings & Eerbeek Automatisering B.V.",0,[28,33],[]],
+    ["Aeolus Back Sma","Horlings & Eerbeek Automatisering B.V.",0,[28,161],[]],
+    ["Aeolus Back Trajecten","Horlings & Eerbeek Automatisering B.V.",0,[28,73,120,153],[]],
+    ["Aeolus Back Zorg","Horlings & Eerbeek Automatisering B.V.",8,[33,54,161],[28,73]],
+    ["Aeolus Front","Horlings & Eerbeek Automatisering B.V.",7,[17,88,118,119],[51,80]],
+    ["AIComplianceHub Core","AIComplianceHub",0,[121],[]],
+    ["AIComplianceHub Maatwerk","AIComplianceHub",0,[121,152],[]],
+    ["AIComplianceHub Scale","AIComplianceHub",0,[121,152],[]],
+    ["AIM","Decos Information Solutions",4,[147],[51,153]],
+    ["Alfamail VISI","TECHNIA B.V.",1,[153],[31,39,50,124]],
+    ["Alice enterprise search","Open-T",3,[48,83,170],[49]],
+    ["Allegro","Kred'it",16,[33],[]],
+    ["Amyyon CRM","Amyyon",0,[119],[]],
+    ["Analyse/Data Intelligence/Predictive Analitics","Data Kitchen B.V.",0,[23,28,83],[]],
+    ["Anonify","Anonify",0,[6,7,25],[]],
+    ["AntwoordPlus","AntwoordPlus",0,[6,36,88,89],[]],
+    ["Apollo","Shintō Labs",0,[42,145,166],[]],
+    ["Aqqo (voorheen Accommodatiehuur)","Aqqo (voorheen Accommodatiehuur)",9,[0,1,53],[]],
+    ["ArcGIS Desktop","Esri",87,[44,61,65,66,159],[]],
+    ["ArcGIS Enterprise","Esri",30,[44,45,61,66,159,165],[]],
+    ["ArcGIS Online","Esri",47,[46,61,65,66,84,108,159],[]],
+    ["ArcGIS Pro","Esri",28,[65,66],[]],
+    ["Archi","Open Source pakketten",26,[15],[]],
+    ["ArchiMedes™","ArchiXL",0,[15],[]],
+    ["Arrangeren (eerder MetaRegie)","Metaobjects",3,[51,80],[118]],
+    ["AssetPoint","HTA Software",0,[39,62],[]],
+    ["AssetPoint Archiveren","HTA Software",0,[12,39,62],[]],
+    ["AssetPoint Digitale Plattegronden","HTA Software",0,[27],[]],
+    ["AssetPoint Financiën","HTA Software",0,[54],[]],
+    ["AssetPoint Mobile","HTA Software",0,[39,62],[]],
+    ["AssetPoint Zaakgericht","HTA Software",0,[64],[]],
+    ["Atabix Suite","Atabix",1,[51],[12,14,28,47,48,49,50,61,64,98,107,119,124,166,167]],
+    ["Atlantis Archief- en Inventarisbeheer","DEVENTit",9,[12,13],[14]],
+    ["Atlantis Bouwdossiers","DEVENTit",2,[12,13],[14]],
+    ["Atlantis Collectiebeheer","DEVENTit",3,[11,12],[13,14]],
+    ["Atlas","Delta10",3,[65],[]],
+    ["Atlas","Pantyr",4,[145,166],[]],
+    ["Atos e-Suite","Eviden",22,[2,12,17,51,64,166,167],[14,19,23,28,44,48,50,59,60,61,63,66,77,81,83,84,86,87,89,97,98,108,115,119,124,159]],
+    ["AVM 2020 Online","HTA Software",12,[1],[0]],
+    ["AVOI Manager","NTREE Solutions",6,[142,147],[]],
+    ["AXIVO Cockpit","AXIVO",0,[97,118],[]],
+    ["AXIVO Inzichten","AXIVO",0,[44,45],[]],
+    ["AXIVO Parkeren","AXIVO",0,[110,146,147],[]],
+    ["AXIVO Rechten","AXIVO",0,[0,20,25,43,50,51,59,64,86,110,146,147],[]],
+    ["B&S Civiel","Bakker & Spees",54,[22,39,61],[]],
+    ["B&S VISI","Bakker & Spees",5,[39,48,124],[50,119]],
+    ["B3P BRMO (Basisregistratie MidOffice)","B3Partners",2,[61,66],[44]],
+    ["B3P Catalog","B3Partners",0,[60,159],[]],
+    ["B3P WION","B3Partners",0,[90],[]],
+    ["BABS - Bestuurlijk activiteiten bewakingsysteem (nu iBabs)","iBabs",10,[23],[]],
+    ["BAG","GISkit",11,[16],[]],
+    ["BAG Postcodebase 2018","Data Kitchen B.V.",0,[17,30,61,66,92],[]],
+    ["BAM 2020 Online","HTA Software",38,[68],[119]],
+    ["BasisBeeld","BasisBeeld",1,[39],[]],
+    ["Basisgemeentesuite BRK - bg0310 converter","Osano",0,[63],[]],
+    ["Basisgemeentesuite Gemeentelijke Servicebus (Berichtenbuffer en scheduler)","Osano",0,[63],[]],
+    ["Basisgemeentesuite LV BAG-bg0310 converter","Osano",0,[63],[]],
+    ["Basisgemeentesuite NHR - bg0310 converter","Osano",1,[63],[]],
+    ["Basisgemeentesuite Optellen","Osano",0,[60],[]],
+    ["Basisgemeentesuite RGBZ Zakenmagazijn","Osano",0,[166],[]],
+    ["Basisgemeentesuite RSGB Gegevensmagazijn","Osano",0,[61],[]],
+    ["Basisgemeentesuite Vermenigvuldigen","Osano",0,[60],[]],
+    ["BasisKaart","GISkit",15,[27],[]],
+    ["Basisregistratie Gezin en Jeugd (BReGJe)","CoolProfs",1,[79],[28,45,48,49,50,74,80,84,118,124,159]],
+    ["BAZ (Basis App Zelfredzaamheid)","MoGuide",0,[169],[]],
+    ["BCM – Business Continuity Management","Fully In Control",0,[153],[]],
+    ["BCPI R7","BCPI.eu",0,[8,9,18,25,43],[]],
+    ["Bedrijven Internet Portaal","Shift2",3,[98],[]],
+    ["BegrippenXL™","ArchiXL",0,[83],[]],
+    ["Bekendmakingen & Vergunningen (End of Life)","Shift2",6,[147,153],[]],
+    ["Bereken uw recht (inzicht recht van burger op landelijke regelingen).","Stimulansz",10,[33,84,159],[17,64,108]],
+    ["Bereken uw recht Plus (online aanvragen minimaregelingen en afhandeling).","Stimulansz",4,[17,33,84],[64,108,139,159,166]],
+    ["Berkeley Publisher","xxllnc",8,[83],[]],
+    ["Betaaldienstverlening","DataB. Mailservice",3,[54],[]],
+    ["Beveiligingsmonitor Suwinet","Stimulansz",11,[28,73],[]],
+    ["BGT Converters","GISkit",11,[27,44,66],[]],
+    ["BI rapportages BAG","Synaxion",2,[28],[]],
+    ["BIM","Future Insight Group",0,[46],[]],
+    ["BinnenBeter","Progresity",12,[86,97],[]],
+    ["BitStop pre-ingest","Van Kaliber Software",0,[12,14],[]],
+    ["BLITTS","BLITTS BV",1,[147],[165]],
+    ["BMdataprotector","BMconsultants",1,[25],[157,159]],
+    ["BRK Datamanager","GISkit",21,[61,160,165],[]],
+    ["Burger- en BedrijvenBoxx","Gemboxx",0,[40,57,68,150,153],[]],
+    ["Business Intelligence- en data-analyseplatform (Omniscope EVO)","Verbynd",0,[28,45,153],[]],
+    ["BySpy Touch Registratie","BySpy",13,[99,110,142],[]],
+    ["C-SAM beheer BGT","The People Group",14,[27,66],[30,46]],
+    ["Cadac Carto","Cadac Group",9,[65,66],[]],
+    ["Cadac Compass","Cadac Group",7,[105,165],[]],
+    ["Cadac Control","Cadac Group",0,[44],[]],
+    ["Cadac Infra","Cadac Group",0,[46],[]],
+    ["Capaciteiten/Intelligentie (ACT)","LDC Business",0,[73],[]],
+    ["CardAccess Toegangscontrole software","ARAS Security",0,[0],[]],
+    ["CAReL 3","Eljakim IT",12,[92,93],[28]],
+    ["Carp Classifier","TM7",0,[12,14,48,50,119],[]],
+    ["Carp Language Technology Suite","TM7",0,[25,48],[]],
+    ["CARP-E Anonimiseren","TM7",0,[6,12,15,25,48,50,86,125,138,146,147],[]],
+    ["Caseload","WoningNet",0,[34],[]],
+    ["Catalogi Importer","Maykin",0,[167],[]],
+    ["CBM 2020 Online","HTA Software",8,[39,62],[]],
+    ["Ceelo","Visma Circle",3,[12,14],[]],
+    ["Celon360 Portfoliomanagement","Celon Solutions BV",0,[116,118,121],[]],
+    ["Central Station","Simac Triangle BV",2,[33,161],[2,17,20,28,36,38,39,45,47,48,49,50,51,53,79,80,81,83,84,93,94,98,111,115,118,119,123,127,140,143,153,159,166,167,168,169]],
+    ["Centric Begraven","Centric",119,[28,68],[]],
+    ["Centric Betalen","Centric",14,[17,54,82],[]],
+    ["Centric BRP-V","Centric",129,[17,51,57,60,63],[]],
+    ["Centric Burgerzaken","Centric",128,[17,28,34,57,150],[40]],
+    ["Centric Financiën","Centric",119,[54],[]],
+    ["Centric Leefomgeving","Centric",22,[12,49,146,147],[45,99,124]],
+    ["Centric Objectregistratie / (Key2)BAG","Centric",56,[16],[]],
+    ["Centric Objectregistratie / (Key2)Percelen","Centric",54,[16,21,61,66,138,153],[]],
+    ["Centric Objectregistratie / (Key2)WOZ","Centric",16,[162],[]],
+    ["Centric VOA","Centric",117,[154],[]],
+    ["ChaloIS BGTlink","HawarIT",1,[27],[30,66]],
+    ["ChaloIS GISviewer","HawarIT",1,[66],[27,28]],
+    ["Cipers iSeries","PinkRoccade Local Government",99,[34,49,57,150,153,154],[48]],
+    ["Cipers Kwaliteit","PinkRoccade Local Government",38,[57,115],[]],
+    ["Cipers Unix","PinkRoccade Local Government",5,[34,57,154],[150]],
+    ["CityControl","Sigmax",16,[99,146,147],[0,110,139,166]],
+    ["Citymarketing","Elkander",0,[35,159,170],[]],
+    ["CityPermit","Sigmax",14,[110,146],[]],
+    ["CiVision Adressen en Gebouwen","PinkRoccade Local Government",33,[16],[]],
+    ["CiVision Belastingen en Kadaster","PinkRoccade Local Government",48,[16,21,160,162],[26,28,50,61,64,166]],
+    ["CiVision Gemeentelijke Servicebus","PinkRoccade Local Government",64,[28,59,60,61,63],[]],
+    ["CiVision Innen","PinkRoccade Local Government",40,[75],[54,82]],
+    ["CiVision Integraal Raadplegen (JBOSS)","PinkRoccade Local Government",28,[28,34,60,66,153,159],[]],
+    ["CiVision Integraal Raadplegen (NODEJS)","PinkRoccade Local Government",42,[20,61,66,159,170],[]],
+    ["CiVision Kadaster","PinkRoccade Local Government",39,[21,60,61,66,108,160],[]],
+    ["CiVision Klant Contact Centrum/KCS","PinkRoccade Local Government",5,[2,17,36,119],[]],
+    ["CiVision Makelaar Gegevens","PinkRoccade Local Government",58,[60],[]],
+    ["CiVision Makelaar Gegevensmagazijn","PinkRoccade Local Government",50,[34,61,63],[]],
+    ["CiVision Makelaar Landelijke Voorziening","PinkRoccade Local Government",51,[60,61,63],[]],
+    ["CiVision Makelaar Services","PinkRoccade Local Government",38,[34,60,63,167],[]],
+    ["CiVision Makelaar Services/Zaak-DMS Services","PinkRoccade Local Government",7,[48,64],[]],
+    ["CiVision Makelaar Services/Zaaktypecatalogus","PinkRoccade Local Government",10,[64,167],[]],
+    ["CiVision Makelaar Zakenmagazijn","PinkRoccade Local Government",15,[60,166],[]],
+    ["CiVision Managementinformatie","PinkRoccade Local Government",3,[28],[]],
+    ["CiVision Middelen","PinkRoccade Local Government",60,[54,75],[82,116]],
+    ["CiVision Operationele Overzichten (JBOSS)","PinkRoccade Local Government",23,[28],[]],
+    ["CiVision Operationele Overzichten (NODEJS)","PinkRoccade Local Government",38,[28,44],[]],
+    ["CiVision Samenlevingszaken","PinkRoccade Local Government",69,[2,12,17,28,48,49,50,54,63,64,73,75,79,83,92,93,118,120,142,153,161],[14,51,74,84,86,115,119,127,143,154,159,166,167]],
+    ["CiVision Waarderen","PinkRoccade Local Government",29,[21,162,163],[]],
+    ["CiVision WKPB","PinkRoccade Local Government",19,[160],[]],
+    ["CiVision Zaakafhandeling","PinkRoccade Local Government",10,[64],[]],
+    ["CJG plus","Elkander",3,[84,159],[35,108,170]],
+    ["Clearly","Future Insight Group",0,[2,28,46,65,70,71,81,86,90,97,105,108,116,124,126,146],[]],
+    ["Clearly VISI","Future Insight Group",0,[2],[]],
+    ["Cleo VLTrader (Digikoppeling)","Enable U",54,[63,80,84,139],[79,124]],
+    ["Client Volg Systeem - Subsidies","CoolProfs",0,[45,48,49,50,54,137,166,167],[]],
+    ["Client Volg Systeem - Wmo","CoolProfs",0,[45,48,49,50,161,166,167],[]],
+    ["Clientele ITSM","Mproof",1,[36],[70,115]],
+    ["Cloud Connector","Enable U",11,[55,156],[]],
+    ["CMIS 1.0 Adapter for OpenText eDOCS","One Fox",1,[50],[48,49,167]],
+    ["CMIS 1.1 Adapter for OpenText eDOCS","One Fox",0,[12,14,48,50],[]],
+    ["CMIS koppeling Zaak-DMS","Unisys",2,[50],[]],
+    ["Cocoon - Media Management Software - GROW","Cocoon - Media Management Software",1,[48],[59,60]],
+    ["Cocoon - Media Management Software - START","Cocoon - Media Management Software",3,[49,95],[48,59,60,116]],
+    ["COCOON Subsidiedatabase","Cocoon Subsidiesoftware",0,[137],[]],
+    ["COCOON Subsidiescan","Cocoon Subsidiesoftware",0,[137],[]],
+    ["Cogo Collect","MapGallery & Cogo Collect",1,[66],[45,46,59,65]],
+    ["Collabora Office","Nou&Off",0,[49,81],[]],
+    ["Communicatie Cockpit","Communicatie Cockpit",0,[119],[]],
+    ["CommunicatieBoxx","Gemboxx",0,[2,51,77,83,84,98,108,119,124,130,159],[]],
+    ["COMPAS","Emergo Systems",11,[20,50,111,119,120,131],[5,28,39,59,94,123,125,137,140,143]],
+    ["CompetenSYS®","CompetenSYS",12,[28,73,120,168],[]],
+    ["Conclusion CVS","Conclusion",3,[80,118],[2,79,161,168]],
+    ["Condor","Condor",1,[52],[1,28,39,62,76,86,102,112,124,137,138,144]],
+    ["Conductor","Centric",34,[19,61,63,64,166],[167]],
+    ["Connext Go! / Centraal Aansluitpunt","Yenlo Cloud Services",5,[63],[]],
+    ["Content service platform Tezza","Contezza",1,[50],[12,13,14,38,47,48,49,118,124,125,166,167,170]],
+    ["COOK Geo Viewer","GISArts BV",1,[65],[66]],
+    ["Cordiplan","Cordiplan",0,[1,3,16,22,28,30,36,66,78,84,86,97,139,140,153],[]],
+    ["Corsa","Corsa / BCT",89,[12,14,23,39,48,49,50,125],[19,28,31,47,64,81,86,94,97,109,111,119,137,147,166,167]],
+    ["CS DMS Alfresco","Simac Triangle BV",2,[48,50],[]],
+    ["CyberManager","IRM360 B.V.",3,[25],[18,28,112,121,157]],
+    ["Dagboek applicatie","CoreCubes",0,[6],[]],
+    ["Dariuz Works® Assessment","Dariuz BV",0,[120],[]],
+    ["Dariuz Works® Diagnose","Dariuz BV",0,[120],[]],
+    ["Dariuz Works® Loonwaarde","Dariuz BV",5,[120],[137]],
+    ["Dariuz Works® Matching (2TTM)","Dariuz BV",1,[120],[]],
+    ["Dariuz Works® Mentorwijs","Dariuz BV",0,[120],[]],
+    ["Dariuz Works® Plan van Aanpak","Dariuz BV",0,[120],[]],
+    ["Dariuz Works® PRO-werk","Dariuz BV",0,[120],[]],
+    ["Dariuz Works® Wegwijzer","Dariuz BV",1,[120],[]],
+    ["Dariuz Works® Wegwijzer Sonar","Dariuz BV",1,[120],[]],
+    ["Databrush","Onited",11,[28],[]],
+    ["DataCatalogus","Civity",0,[45],[]],
+    ["Datadistributie Platform","Enable U",6,[60,61],[63,128,151,154]],
+    ["DataFactory","EntrD",0,[133],[]],
+    ["DataFitness","Dataether",0,[25,28,48,65],[]],
+    ["DataMask - Documenten anonimiseren","DataMask",33,[12,48],[]],
+    ["De Besluitstraat","Green Valley Belgium",6,[23],[49]],
+    ["De Peutermonitor","De Peutermonitor",12,[84,137],[]],
+    ["De Spreekkamer diagnose en ontwikkeling","Matchcare",2,[73],[120]],
+    ["De Waardechecker","Kondar",0,[162],[]],
+    ["Decentraal Loket (DCL)","Sogelink",2,[25,51],[65,141,147]],
+    ["Decos D5","Decos Information Solutions",14,[12,14,48,50,81,137],[23,28,39,44,49,61,63,64,83,86,87,89,97,109,119,124,125,128,147,166,167]],
+    ["Demo archief","VNG Realisatie Demo",0,[12,14,48,50],[]],
+    ["Demo Belastingen test wijziging","VNG Realisatie Demo",1,[21],[0,1,2,5,17,20,49,75,98,162,163,164]],
+    ["Demo digitale toegankelijkheid","VNG Realisatie Demo",0,[159],[]],
+    ["Demo Financieel systeem test wijziging","VNG Realisatie Demo",0,[19,39,54,74,82,94,111,123,137,140,170],[]],
+    ["Demo Integraal Geopakket","VNG Realisatie Demo",0,[16,27,28,30,41,45,60,61,62,66,86,87,89,97,147,159,160,165],[]],
+    ["Demo Mijn gemeente (PIP)","VNG Realisatie Demo",0,[51,66],[]],
+    ["Demo omgevingswet omgevingsbeleid","VNG Realisatie Demo",0,[105],[]],
+    ["Demo omgevingswet toepasbare regels","VNG Realisatie Demo",0,[141],[]],
+    ["Demo omgevingswet VTH","VNG Realisatie Demo",0,[146],[]],
+    ["Demo Persoonsregistratie","VNG Realisatie Demo",0,[17,34,51,57,88,153,154],[]],
+    ["Demo SaaS","VNG Realisatie Demo",0,[1],[]],
+    ["Demo Sociaal Domein naamswijziging","VNG Realisatie Demo",0,[33,35,39,73,74,79,80,92,118,120,124,153,161,168],[]],
+    ["Demo Technische componenten","VNG Realisatie Demo",0,[44,45,60,61,63,128,139,154],[]],
+    ["Demo Zaaksysteem","VNG Realisatie Demo",0,[0,1,23,26,48,49,50,64,115,124,125,137,142,147,166,167],[]],
+    ["Dezta IMRO Tekenen","roxit",8,[46,165],[]],
+    ["Dezta Plan","roxit",70,[81,165],[]],
+    ["Dezta RO Viewer","roxit",7,[66,84,159,165],[108]],
+    ["dg DIALOG BGT","Sweco Nederland B.V.",63,[16,27,44,46,61,66],[110]],
+    ["Diagnose & Matching","CompetenSYS",10,[28,120],[119,131,169]],
+    ["Diamond Forms, Flows & Docs","Fenêtre Online Solutions",0,[25,47,49,51,59],[]],
+    ["Dienst - Base27","Axxemble",0,[153],[]],
+    ["Dienst - Consultancy","VNG Realisatie Demo",0,[83],[]],
+    ["Dienst - Control & Audit software","Fully In Control",0,[153],[]],
+    ["Dienst - E-learning klantcontact","moveXM",0,[36,83],[]],
+    ["Dienst - Klanttevredenheidsonderzoek","moveXM",4,[87,89],[17,28]],
+    ["Dienst - Security Awareness Platform","moveXM",0,[25,83,145],[]],
+    ["Dienst - Stembureaumanager","Partners4IT",4,[150],[]],
+    ["Dienst - StembureauSucces","moveXM",1,[150],[83]],
+    ["DigEplan","Lifecycle Technology",18,[48,50,76,146],[47,49,59,99,106,124]],
+    ["Digitaal Loket","Redkiwi",0,[84,98,108,159],[]],
+    ["Digitaal ondertekenen","Zynyo",6,[47],[]],
+    ["Digitaal Ondertekenen (Skribble)","Verbynd",0,[47],[]],
+    ["Digitaal Onderwijs Loket","xxllnc",5,[51,83],[]],
+    ["Digital Insights Platform (DIP)","DIP, Digital Insights Platform",8,[12,48,96,159],[83,109,121,132]],
+    ["Digitale Balie","Gemeente Rotterdam",0,[2,17,47,107],[]],
+    ["Digitale Belasting Balie (DBB)","Centric",10,[21,51,98],[]],
+    ["Digitale Deurmat CORV","KPN Lokale Overheid",19,[63,80],[]],
+    ["DigiTwin","Argaleo",0,[28],[]],
+    ["DiVault E-depot / Pre-depot","DiVault",8,[12,76],[13,14,170]],
+    ["DiVault Pre-depot","DiVault",0,[12,13,14,48],[]],
+    ["Divosa Benchmark Armoede en Schulden","Stimulansz",3,[28,33],[73,124,153]],
+    ["Divosa Benchmark Werk en Inkomen","Stimulansz",7,[28,73],[]],
+    ["Djuma","Visma Circle",22,[12,14,48,50,51,64,166],[13,17,23,39,47,49,89,98,107,119,124,167]],
+    ["Djuma OpenInfo","Visma Circle",2,[108],[12,14,47,50,98,159,170]],
+    ["DKD Berichten Logging","Wolters Kluwer Schulinck",1,[60],[]],
+    ["DMN Modeler/Toepasbare Regels DSO","xxllnc",18,[117,141,146,153],[]],
+    ["DocSys","B-ware Business Software",0,[28,39,45,48,49,50,51,57,59,63,81,119,130,159],[]],
+    ["Document Builder Server","eformity",1,[49],[]],
+    ["DocZend","KPN Lokale Overheid",11,[25,28,81,124],[]],
+    ["DoelgroepAnalyseSysteem (DAS)","DA Systems",1,[124],[]],
+    ["Dragon1","Dragon1",1,[15],[19,48,77,78,83,159]],
+    ["Drupal","Open Source pakketten",3,[96,159],[115]],
+    ["Drupal","Wowww",6,[77,84,159],[10,17,25,41,51,83,87,108,115,170]],
+    ["Drupal voor Gemeenten (DVG)","Intracto",14,[17,41,83,84,159],[108,170]],
+    ["E-depot","Zeticon",0,[6,8,9,12,13,14,28,31,48,50,59,129,170],[]],
+    ["e-HRM Suite","Redkiwi",0,[94,111,123,140,159],[]],
+    ["Easy bus  ESB Microservices platform","Itrajectum",0,[31,44,63],[]],
+    ["Easy bus Digikoppeling","Itrajectum",0,[0,16,19,25,28,44,51,63],[]],
+    ["Easy bus NEXUS","Itrajectum",0,[0,8,11,12,13,14,16,19,25,31,44,47,49,50,63,64,72,134,166],[]],
+    ["Easy Park","PinkRoccade Local Government",2,[110],[]],
+    ["Easyfunders - Subsidie Management Software","Ivengi.com",3,[48,137],[28,49,51,54,59,88,166,167]],
+    ["eBalie bijzondere bijstand","CoolProfs",0,[17,48,49,51,73,115],[]],
+    ["EBB-Zorg","Horlings & Eerbeek Automatisering B.V.",1,[161],[28]],
+    ["ECW hosting luchtfoto's","IDgis",0,[66],[]],
+    ["eData Anonimiseren","eData",1,[48],[6,13]],
+    ["eData Publiceren","eData",0,[13],[]],
+    ["eData Waarmerken","eData",0,[47],[]],
+    ["eData Zoeken","eData",0,[170],[]],
+    ["eDiensten voor Aanvragen (Snelbalie)","Centric",12,[17,51,88],[]],
+    ["Effectmeting Jongerenwerk","DA Systems",0,[124],[]],
+    ["Effectmonitor (voor sociaal domein: Wmo, Participatie- en Jeugdwet).","Stimulansz",0,[28,39,109,118,124],[]],
+    ["eGem Digikoppeling","eGem",2,[63],[]],
+    ["eGem Diginetwerk","eGem",2,[25],[]],
+    ["eGouw","Gouw Informatie Technologie",8,[17,21,84,98,159],[]],
+    ["eHerkenningsmakelaar","KPN Lokale Overheid",35,[20,21,47,51,63,84,98,147],[86,87,89,97]],
+    ["Elektor","TSA Verkiezingen",21,[150],[]],
+    ["Elektronisch Factureren","Lucom Benelux BV",4,[54],[12,14,109]],
+    ["Embrace Social","Embrace",33,[71,77],[83,124]],
+    ["Energiemonitor","Fenêtre Online Solutions",0,[10,25,44,47],[]],
+    ["Energiemonitor voor gemeentelijke energiebeheer, energie-inkoop, factuurcontrole, verbruik- en energiemanagement","Energiemissie B.V.",3,[28,39],[144]],
+    ["Engage Process","Engage Process",17,[19,31,46,81,83,124],[28,86,101,111,115,116,121,132,133,145,152,169]],
+    ["Enquête stembureauleden","TSA Verkiezingen",0,[150],[]],
+    ["Ephesoft: Intelligent Document Capture","Contezza",0,[50,125],[]],
+    ["ERDAS APOLLO","IMAGEM",2,[66,159],[61]],
+    ["ERDAS IMAGINE","IMAGEM",0,[16],[]],
+    ["Ervaringwijzer","Ervaringwijzer",5,[59,83,87,89],[133]],
+    ["ESG – Environmental, Social Governance","Fully In Control",1,[153],[]],
+    ["Eternis","HTA Software",2,[68],[]],
+    ["Eternis Archiveren","HTA Software",0,[14,68],[]],
+    ["Eternis Digitale Plattegronden","HTA Software",0,[68],[]],
+    ["Eternis Financiën","HTA Software",0,[54,68],[]],
+    ["Eternis Mobile","HTA Software",0,[68],[]],
+    ["Eternis Uitvaartagenda","HTA Software",1,[68],[]],
+    ["Eternis Workflows","HTA Software",0,[68],[]],
+    ["Eternis Zaakgericht","HTA Software",0,[12,68,166],[]],
+    ["EvenementAssistent","Decos Information Solutions",6,[48,51,145],[17,30,41,49,83,99,118,124,147]],
+    ["Expertviewer","Planviewer",0,[12,14,61,66,138,147,159],[]],
+    ["Exxellence  Suite (tot 2023)","xxllnc",8,[2,36,61,64,98,166],[25,28,48,49,50,51,63,71,83,86,87,88,89,97,107,115,119,153,167]],
+    ["Exxellence Beheerportaal (tot 2015)","xxllnc",1,[98],[2,51]],
+    ["Exxellence DataDistributie  (tot 2023)","xxllnc",1,[60],[61,63]],
+    ["Exxellence Digitaal Loket (tot 2015)","xxllnc",1,[51],[60,61,63,98,162,163]],
+    ["Exxellence eFormulieren Creator (tot 2015)","xxllnc",2,[51],[61,63,98,162,163,166,167]],
+    ["Exxellence Intelligente eFormulieren (tot 2015)","xxllnc",0,[2,51,66,83,98,107,115,167],[]],
+    ["Exxellence KlantContactSysteem (tot 2015)","xxllnc",2,[64,115],[51,60,61,63,98,162,163]],
+    ["Exxellence ManagementRapportages (tot 2015)","xxllnc",2,[28],[51,60,61,63,98,162,163]],
+    ["Exxellence MidOffice (tot 2015)","xxllnc",0,[51,60,61,63,98,162,163],[]],
+    ["Exxellence Zaaksysteem (tot 2015)","xxllnc",2,[166],[51,61,63,98,162,163,167]],
+    ["Fabreasy PDFixer, PDF Editor","Fabreasy",0,[47,95],[]],
+    ["Factuurportal","Factuurportal B.V.",6,[54],[]],
+    ["Felix - PDC","Shift2",8,[115],[]],
+    ["FileFactory","EntrD",0,[48,95],[]],
+    ["FileZilla","Open Source pakketten",17,[81],[]],
+    ["Fincent - Saas","Innovadis",2,[33],[84,124,127]],
+    ["FIT (TNO en LDC)","LDC Business",0,[73,120,168],[]],
+    ["Fixi","Decos Information Solutions",23,[38,86,97],[17,28,36,70,87,89,99,166,170]],
+    ["FLAIM","Fugro NL Land B.V.",0,[27,30,66],[]],
+    ["Flamingo GeoCMS","B3Partners",4,[66,98,159],[61,77,84,108]],
+    ["Flow","Verder Outsourcing",0,[2,12,26,39,48,49,57,59,79,80,93,115,118,161,166],[]],
+    ["FM Analyst","Fugro NL Land B.V.",0,[16,27,30,66],[]],
+    ["Formatiecalculatiemodel (berekening formatie).","Stimulansz",1,[64],[28,54,109]],
+    ["FormCycle","WIND Internet BV",3,[2,51],[87,88]],
+    ["Fortes Change Cloud Insights","Fortes Solutions",0,[18,19,28,116],[]],
+    ["Fortes Change Cloud Portfoliomanagement","Fortes Solutions",1,[116],[15,19,140]],
+    ["Fortes Change Cloud Projectmanagement","Fortes Solutions",3,[116],[140]],
+    ["Fortes Change Cloud Strategische richting en doelstellingen","Fortes Solutions",0,[18,19,28],[]],
+    ["Fortes Change Cloud Tijdschrijven","Fortes Solutions",1,[140],[]],
+    ["Foto Interesse Vragenlijst (FIV)","LDC Business",0,[73,120],[]],
+    ["Frank!Framework","WeAreFrank!",0,[60,63,133],[]],
+    ["FreeMind","Open Source pakketten",2,[81],[]],
+    ["G-BOS (uitgefaseerd. Zie JCC Klantgeleiding)","JCC Software",72,[2,17,21,88],[]],
+    ["G-KAS (uitgefaseerd, zie JCC betalen)","JCC Software",59,[17,54,82],[]],
+    ["G-ROOSTER (uitgefaseerd, zie JCC-Personeelsplanning)","JCC Software",14,[17,94,122,140],[111]],
+    ["G4net voor onderwijshuisvesting","xxllnc",12,[1,16,30,58,118],[]],
+    ["GB Beheer","Groenestein Beheersoftware",11,[30,66],[102]],
+    ["GBI","Antea Group",70,[30,61,62,66],[83]],
+    ["Geavanceerde elektronische handtekening","ValidSign",30,[47],[]],
+    ["Gegevensmagazijn","Centric",16,[61],[]],
+    ["Gegevensportaal i-WMO & i-JW (alle berichttypes)","Betty Blocks",3,[63,161],[]],
+    ["Gekwalificeerde elektronische handtekening","ValidSign",15,[47],[]],
+    ["Geldwijzer","Elkander",0,[88],[]],
+    ["GEM 2020 Online","HTA Software",4,[39,62],[1,30,138]],
+    ["Gemeenschappelijke data catalogus (GDC)","Common Ground Pakketten",1,[159],[108]],
+    ["Gemeente-app (PWA)","Yard Digital Agency",0,[98],[]],
+    ["Gemeentebox website en CMS","CARE Internet Services BV",2,[4,84],[2,23,51,107,108,115,159]],
+    ["Gemeentelijke Service Bus","Gemboxx",1,[63],[44,51,60,139]],
+    ["Gemeenten standaardpakket 2023","Monsido website monitoring",5,[83,109,159,170],[132,141]],
+    ["GEMMA-2 pakket nieuw","VNG Realisatie Demo",0,[30,51,57,80,115,159],[]],
+    ["Generieke Berichten Platform","KPN Lokale Overheid",8,[63],[]],
+    ["GeoApps","MapGear",0,[60,61,65,66,124,159],[]],
+    ["GeoBORG BAG","HawarIT",2,[16],[]],
+    ["Geoboxx","Gemboxx",0,[16,27,29,30,46,61,66,90,102,159,165],[]],
+    ["GeoBRK","Esri",0,[65],[]],
+    ["GEOCAD","Cadac Group",38,[27,46,66],[]],
+    ["GeoCMS","Redkiwi",0,[159],[]],
+    ["GeODin","Fugro NL Land B.V.",0,[66],[]],
+    ["GeoDSO","Esri",0,[106],[]],
+    ["GeoHR","Esri",0,[65],[]],
+    ["GeolinQ","IntellinQ",5,[44,45,61],[32,60,65,66,78,90,108,124,153,158]],
+    ["GeoMedia Desktop","IMAGEM",2,[66],[]],
+    ["GeoNetwork","Open Source pakketten",0,[66],[]],
+    ["Georizon geodata platform","360GEO",0,[16,27,65,66],[]],
+    ["GeoServer","Open Source pakketten",9,[16,66],[]],
+    ["GeoSticker","Esri",9,[66],[]],
+    ["GeoTopo","MUG Ingenieursbureau",1,[66],[]],
+    ["GeoVisia","Progresity",53,[27,30,66],[78,102]],
+    ["GeoWeb","Esri",32,[28,66,77,159],[]],
+    ["GeoWeb","Sweco Nederland B.V.",9,[66,153,170],[41,60,61,77,86,97,99,108,124,159]],
+    ["Gfacility","Gfacility",2,[53,70],[1,28,39,59,78,83,86,87,89,118,124,128,144,155]],
+    ["GFS/EnterpriseOne","Capgemini",11,[20,54],[21,39,70,74,75,94,109,137,140,144,155]],
+    ["Gidso CORV","Topicus",3,[80],[]],
+    ["Gidso Financieel","Topicus",6,[39,54,79],[161]],
+    ["Gidso Portaal","Topicus",0,[118],[]],
+    ["Gidso Regie","Topicus",16,[2,17,79,80,118],[12,14,28,35,38,39,48,49,50,54,61,63,64,66,73,83,86,87,89,92,93,115,120,124,153,159,161,166,168,169]],
+    ["gisib","DG Groep",12,[30,66],[27,28,29,35,61,78,102]],
+    ["GISkit GDS kadaster","GISkit",5,[16,61],[19]],
+    ["GISkit WKPB","GISkit",14,[160],[]],
+    ["GISVG","Centric",17,[21,147,162],[75]],
+    ["GML Viewer","GISkit",37,[66,165],[]],
+    ["Go deapr","Deapr",0,[25,28],[]],
+    ["GO. app - android","GemeenteOplossingen",1,[23],[]],
+    ["GO. cms enterprise","GemeenteOplossingen",6,[77,84,159],[51,98,108]],
+    ["GO. cms enterprise - formulierenserver","GemeenteOplossingen",3,[51],[]],
+    ["GO. digitale dienstverlening","GemeenteOplossingen",4,[23,51,84],[77,83,86,87,89,97,98,108,159]],
+    ["GO. koppelvlak","GemeenteOplossingen",2,[60],[23]],
+    ["GO. raadsinformatie - raadsinformatiesysteem, bestuursinformatiesysteem, stateninformatiesysteem","GemeenteOplossingen",7,[23],[24,59,130,134,158,159,170]],
+    ["GO. vergaderen (iOS app)","GemeenteOplossingen",12,[23],[]],
+    ["Gouw Belastingen","Gouw Informatie Technologie",26,[14,17,21,162],[26,75,163]],
+    ["Gouw5 Belastingen","Gouw Informatie Technologie",13,[21],[]],
+    ["Gouw5 Taxatie","Gouw Informatie Technologie",2,[163],[]],
+    ["Gouw5 WOZ","Gouw Informatie Technologie",3,[21,162],[]],
+    ["Gouw6 BAG","Gouw Informatie Technologie",4,[16],[48,50,60,61,66]],
+    ["Gouw6 Wkpb","Gouw Informatie Technologie",0,[160],[]],
+    ["Gouw7 BAG","Gouw Informatie Technologie",7,[16],[]],
+    ["Gouw7 Wkpb","Gouw Informatie Technologie",4,[160],[]],
+    ["Gouw7 WOZ","Gouw Informatie Technologie",8,[14,21,162],[]],
+    ["GouwBasis","Gouw Informatie Technologie",2,[60],[61]],
+    ["GouwInnen","Gouw Informatie Technologie",2,[75],[]],
+    ["GouwInnen7","Gouw Informatie Technologie",1,[75],[]],
+    ["GouwKadaster7","Gouw Informatie Technologie",5,[61,170],[]],
+    ["GouwParkeervergunning","Gouw Informatie Technologie",0,[110,147],[]],
+    ["GouwTaxatie","Gouw Informatie Technologie",4,[163],[]],
+    ["GoverMaxx Modules","Split~Vision",1,[49],[12,13,14,17,20,23,26,28,36,41,44,48,50,51,60,61,63,64,74,77,81,83,84,86,87,88,89,97,108,115,116,119,124,137,140,147,153,159,166,167,170]],
+    ["Governance Controller","Split~Vision",1,[167],[128,159]],
+    ["GovMetric CX","KLANTINFOCUS B.V.",23,[17,28,87,89,159],[45,77,84]],
+    ["GRC - Governance Risk & Compliance management","Fully In Control",0,[153],[]],
+    ["Green Valley Zaaksysteem","roxit",13,[12,50,64,167],[13,14,26,28,44,47,48,61,63,66,81,86,87,89,97,109,110,116,119,137,142,147,159,161,166]],
+    ["Greenpoint","Greenpoint Advies",19,[27,30],[68,86,87,89,97]],
+    ["GreetMe Afspraken","HTA Software",0,[2],[]],
+    ["GreetMe Digitale Receptie","HTA Software",0,[2],[]],
+    ["GreetMe Klantgeleiding","HTA Software",0,[88],[]],
+    ["GreetMe Klanttevredenheid","HTA Software",0,[88,89],[]],
+    ["GreetMe Queue Manager","HTA Software",0,[88],[]],
+    ["GREX10","Sweco Nederland B.V.",14,[138],[]],
+    ["Groei Premium abonnement: HRM tests & tools","Testcentrum Groei B.V.",0,[94,111,168],[]],
+    ["Groei Premium abonnement: Re-integratie tests & tools","Testcentrum Groei B.V.",0,[79,120,131,161,168,169],[]],
+    ["GT-AXXERION","GeoTax",4,[1,62,144],[]],
+    ["GT-BAG","GeoTax",6,[16],[]],
+    ["GT-Bezwaar","GeoTax",2,[26],[]],
+    ["GT-Gegevensmagazijn","GeoTax",0,[61],[]],
+    ["GT-Heffen","GeoTax",1,[21],[]],
+    ["GT-Innen","GeoTax",0,[21],[]],
+    ["GT-LOKET","GeoTax",7,[84,98,159],[108]],
+    ["GT-WKPB","GeoTax",3,[160],[]],
+    ["GT-WOZ","GeoTax",12,[162,163],[61]],
+    ["GVOP","Redkiwi",6,[84,108,159],[]],
+    ["GWW-CAD","NTI CAD & Company",0,[46],[]],
+    ["HelloID Access Management","Tools4ever",3,[59,158],[]],
+    ["HelloID Provisioning","Tools4ever",3,[59],[70,132,158]],
+    ["HelloID Service Automation","Tools4ever",2,[59],[70,132,158]],
+    ["HelloMe","Centric",20,[59],[]],
+    ["Het Informatiepunt","Elkander",0,[35,88,170],[]],
+    ["HIOR","Cell[0]",0,[85],[]],
+    ["HRM & Payroll","AFAS Software",13,[111,123],[]],
+    ["Huisbezoek app","Montr",2,[25,147],[47,142]],
+    ["Huishoudboekje","Common Ground Pakketten",0,[33],[]],
+    ["I-Controler","Split~Vision",14,[15,64,167],[14,19,31,78,94,115,128,153,166]],
+    ["IAM 2020 Online","HTA Software",1,[88],[2,17,28,34,51,94,111,115,119,122,140]],
+    ["iArchief","PinkRoccade Local Government",9,[12,48],[]],
+    ["iASSET BOR Beheersoftware","iASSET",6,[30,62],[78]],
+    ["iBabs","iBabs",129,[23,48,50,124],[]],
+    ["Ibis Besteksadministratie voor Infra","Aceve",14,[22,116],[124]],
+    ["Ibis Calculeren voor Bouw","Aceve",0,[144],[]],
+    ["Ibis Calculeren voor Infra","Aceve",10,[22],[]],
+    ["Ibis Calculeren voor Vastgoed","Aceve",0,[112],[]],
+    ["Ibis Specificeren voor RAW","Aceve",8,[22],[]],
+    ["iBurgerzaken","PinkRoccade Local Government",99,[2,17,34,57],[19,28,31,45,49,50,68,107,150]],
+    ["Identity & Access Management (Zitadel)","Verbynd",0,[0,81,153],[]],
+    ["iDocumenten","PinkRoccade Local Government",11,[12,48,50],[]],
+    ["iGGIS  - Gemeente App","Seneca B.V.",1,[159],[2,86,87,89,97,98,115]],
+    ["IGOS","Cadac Group",20,[27,46,66],[]],
+    ["iLogboek","PinkRoccade Local Government",7,[25],[]],
+    ["IMGeo Datamanager","GISkit",12,[27,66],[]],
+    ["IMP - Integraal Management Platform","Fully In Control",1,[121],[153]],
+    ["INCA","Fugro NL Land B.V.",1,[66],[30]],
+    ["Infomaniak Workspace (kSuite)","Verbynd",0,[81],[]],
+    ["Informatie op de Kaart","One Fox",0,[16,27,48,66,76,84,124,147,153,170],[]],
+    ["Informatiebeveiliging met Mavim (ISMS)","Mavim",0,[28,121],[]],
+    ["InfraCAD","Arkance Systems",8,[46],[]],
+    ["InfraCAD CE","Arkance Systems",1,[46],[]],
+    ["InfraCAD Map","Arkance Systems",9,[46],[]],
+    ["INKIS – Business Intelligence tool (app)","INKIS",0,[28],[]],
+    ["INKIS – Enquête tool (app)","INKIS",0,[28,89],[]],
+    ["INKIS – Samenwerken en Regisseren","INKIS",0,[4,18,19,47,48,79,84,118,124,161],[]],
+    ["InkomensAssistent Bijzondere Bijstand","Decos Information Solutions",1,[73],[17,33,51,83,168]],
+    ["InkomensAssistent Levensonderhoud","Decos Information Solutions",0,[17,33,51,73,83,168],[]],
+    ["Inszicht app","Maxdoro",3,[142],[]],
+    ["Inuvika OVD Enterprise","Verbynd",0,[153],[]],
+    ["Invis sociale kaart","Elkander",7,[20,33,35,115,159],[66]],
+    ["InvoiceIN","Lucom Benelux BV",3,[12,54,74],[14,125]],
+    ["InwonerCloud","Gemboxx",0,[35,38,168],[]],
+    ["Inwonerportaal Sociaal Domein","Centric",6,[73,98,118],[108,159]],
+    ["Inzicht  module Jeugd","Stimulansz",1,[83],[17,26,38,153]],
+    ["Inzicht module Bezwaar en Beroep","Stimulansz",0,[17,26,38,83,153],[]],
+    ["Inzicht module Inkomen","Stimulansz",0,[17,26,33,38,73,83,153],[]],
+    ["Inzicht module Naleving en privacy","Stimulansz",0,[26,38,83,112],[]],
+    ["Inzicht module Schuldhulp","Stimulansz",1,[33],[17,26,38,64,73,83,153]],
+    ["Inzicht module Werk en participatie","Stimulansz",4,[73,83],[17,26,38,64,166]],
+    ["Inzicht module Wmo","Stimulansz",5,[83,161],[17,26,64,79,166]],
+    ["Inzicht modules Digitale Grote Almanak en Regelingen en Voorzieningen","Stimulansz",1,[83],[17,21,38,73,108,153,159]],
+    ["Inzicht sociaal domein: online kennisbank voor uw gemeente  (ISD)","Stimulansz",7,[26,73,83,161],[17,33,38,79,153]],
+    ["iParticipatie","PinkRoccade Local Government",8,[51,73,88,120],[118]],
+    ["iprox.open - complete publicatie-oplossing voor de Woo","iprox.",0,[13],[]],
+    ["Iris Intranet","triptic - Iris Intranet",6,[77,130],[2,9,10,48,49,51,59,70,71,83,103,115,124,151,158,159,168,170]],
+    ["IRIS Zaaksysteem","OIS Softwaremakers",0,[19,23,24,47,48,166,167],[]],
+    ["iSamenleving","PinkRoccade Local Government",40,[33,80,88,118,124,153,168],[169]],
+    ["ISMS","SEP",4,[25],[]],
+    ["ISMS Informatie-beveiliging en PIMS Privacy Management","Fully In Control",0,[153],[]],
+    ["iSuite (= iObjecten + iBelastingen)","PinkRoccade Local Government",28,[16,21,27],[26,28,49,61,65,66,118,124,153,160,162,167]],
+    ["IT Portfolio Management met Mavim (GEMMA Softwarecatalogus compliant)","Mavim",2,[78],[]],
+    ["iWRITER","Templafy",37,[49,109],[81]],
+    ["iWRITER 365","Templafy",3,[49,81],[109]],
+    ["iw³ cliëntvolgsysteem","Stipter",3,[120,153],[28,54,73,131]],
+    ["iZaaksuite","PinkRoccade Local Government",5,[48,49,64],[50,166,167]],
+    ["Jalp (inwonersportaal sociaal domein)","Elkander",14,[35,38,159,168],[20,66,84,88,108,170]],
+    ["JCC-Afspraken","JCC Software",125,[1,2,17,53,88],[28,81]],
+    ["JCC-Betalen","JCC Software",77,[54,82,107],[]],
+    ["JCC-Klantgeleiding","JCC Software",71,[17,88,89],[]],
+    ["JCC-Personeelsplanning","JCC Software",35,[2,94,122],[17,19,28,34,36]],
+    ["Jeugdbeschermingstafel (JBT)","CoolProfs",0,[49,50,79,80],[]],
+    ["Jobport - coaching & matching software - module werkgeversdienstverlening","Jobport",1,[20],[28,98,119,120,124,131,143]],
+    ["Jobport - coaching & matching software - module werkzoekendendienstverlening","Jobport",1,[88],[28,73,98,119,120,130,131,143,168,169]],
+    ["JOIN Agenderen","Decos Information Solutions",10,[23],[]],
+    ["JOIN E-Formulieren","Decos Information Solutions",6,[51],[26,28,34,86,88,97,98,107,166]],
+    ["JOIN Klantcontact","Decos Information Solutions",28,[2,17,36,83,88,119],[28,34,50,70,81,86,115,130,153]],
+    ["JOIN Zaak en Document","Decos Information Solutions",57,[12,14,39,48,50,64,166],[28,49,61,81,109,124,125,137,167]],
+    ["JOIN Zaaktypen","Decos Information Solutions",30,[167],[]],
+    ["Jongerenapp","MoGuide",0,[79],[]],
+    ["Juno","Shintō Labs",0,[44,45,65],[]],
+    ["JuriChange","Softbots",0,[15,18,19,25,39,74,78,115,116,132,152,167],[]],
+    ["JVS (Leerplicht, RMC en Leerlingenvervoer)","Metaobjects",53,[28,92,93],[]],
+    ["KaartViewer","GeoNovation B.V.",26,[30,60,61,65,66,108,159],[77,84,97,162]],
+    ["KAM/QHSE Kwaliteit, Arbeids-veiligheid en Milieu","Fully In Control",0,[153],[]],
+    ["Kcc monitor","Synaxion",0,[28,36,45,98],[]],
+    ["KeDo","Xlab Cloud Services B.V.",11,[118,119],[17,28]],
+    ["KeePass","Open Source pakketten",16,[81,158],[]],
+    ["Kennisbank","Decos Information Solutions",0,[17,36,51,53,83,88,115,159],[]],
+    ["Ketensamenwerking","Contezza",0,[12,38],[]],
+    ["Key Control Dashboard als één integrale oplossing voor uw interne beheersing","Yellowtail",8,[19,25,28,112],[23,116,133]],
+    ["Key Control Dashboard BPM","Yellowtail",0,[133],[]],
+    ["Key Control Dashboard PMS","Yellowtail",0,[133],[]],
+    ["Key2Belastingen/Centric Belastingen","Centric",13,[21,162],[]],
+    ["Key2Beperkingen","Centric",22,[66,160],[]],
+    ["Key2Betalen","Centric",49,[17,82],[]],
+    ["Key2Control GRC","Key2Control",8,[25,112],[83]],
+    ["Key2Datadistributie","Centric",136,[20,60,61,63],[84,108]],
+    ["Key2Geo","Centric",5,[66],[]],
+    ["Key2Handhaving","Centric",0,[99,153],[]],
+    ["Key2Informatie","Centric",14,[44,60,61,66],[23,63,108]],
+    ["Key2Klantcontact","Centric",10,[86,87,119],[17,51]],
+    ["Key2Onderwijs","Centric",12,[92,93],[]],
+    ["Key2Parkeren / Centric Parkeren (SaaS)","Centric",15,[54,110],[28,51,75,142]],
+    ["Key2Subsidies","Centric",18,[137],[]],
+    ["Key2Waarderen","Centric",4,[163],[]],
+    ["KiC, Kwaliteit in Controle (kwaliteit, sturing en verantwoording).","Stimulansz",35,[21,28,30,33,54,73,109,112,120,142,161],[23,57,64,74,93,118,137,147,166]],
+    ["Kikker - Veelzijdig GIS instrument voor het slim, efficiënt en makkelijk beheer van de openbare ruimte !","Riodesk",73,[19,27,30,62,65,66,76,90,97,138],[]],
+    ["KIM®","Atabix",4,[64,86],[2,12,14,19,23,28,44,48,49,50,60,61,63,66,77,81,83,84,87,89,97,98,107,108,109,115,119,125,128,159,166,167]],
+    ["KLIC Genius","the Right Direction BV",0,[44,65,90],[]],
+    ["KLIC GraafManager","The People Group",3,[90],[]],
+    ["Klic Service","KPN Lokale Overheid",24,[90],[]],
+    ["KLIC-Robot","The People Group",0,[90],[]],
+    ["KLIC-WIN Service","The People Group",3,[78,90],[]],
+    ["KlicConverter 3D","KlicConverter",0,[46,65,66,90],[]],
+    ["KlicConverter Bestanden","KlicConverter",0,[46,65,66,90],[]],
+    ["KlicConverter Cloud","KlicConverter",0,[46,65,90],[]],
+    ["Kofax Capture","BMconsultants",17,[50,125],[54,124,166]],
+    ["Kofax Robotic Process Automation (RPA)","BMconsultants",1,[31],[44,50,166]],
+    ["Kofax Total Agility (KTA)","BMconsultants",4,[49,50,125],[166]],
+    ["KoppelHet Enterprise Service Bus (ESB)","KoppelHet",0,[19,44],[]],
+    ["Kwaliteitsmonitor BAG","Synaxion",8,[16,28],[]],
+    ["Kwaliteitsmonitor BAG-LV","Synaxion",5,[16,28],[]],
+    ["Kwaliteitsmonitor Dienstverlening","Synaxion",1,[28],[17,36,45,48,50,51,64,84,86,87,89,97,108,159,166]],
+    ["Kwaliteitsmonitor Gegevensbeheer","Synaxion",14,[28,45,60,168],[154]],
+    ["Kwaliteitsmonitor WABO","Synaxion",0,[28,147],[]],
+    ["Kwaliteitsmonitor WIZ","Synaxion",1,[45],[28,33,38,73,79,92,120,161]],
+    ["Kwaliteitsmonitor Wkpb","Synaxion",0,[28,45,160],[]],
+    ["Kwaliteitsmonitor WOZ","Synaxion",1,[162],[21,28,163]],
+    ["Kwaliteitsmonitor Zaken","Synaxion",0,[28,45,48,50,64,166,167],[]],
+    ["Landelijk aanmeldformulier Jeugdhulp","Zorgverkeer",0,[79],[]],
+    ["Layer7 Gateway (Enable U 2Secure)","Enable U",31,[59,60,61,63,78,98,128],[31,108,154]],
+    ["LBA software","xxllnc",21,[57,92],[61]],
+    ["LDA software - CRM voor stichtingen, verenigingen, goede doelen en non profit","LDA software",0,[119],[]],
+    ["LDC Interesses en Competenties (LINC)","LDC Business",0,[73,120],[]],
+    ["LEEF","Stadsbeheer b.v.",11,[28,30,147],[19,29,51,61,66,97,137,162]],
+    ["LEEF-Buiten","Stadsbeheer b.v.",0,[146],[]],
+    ["Leerlingenvervoer.nu","Decos Information Solutions",4,[48,49,93],[17,51,64,83,161,168]],
+    ["LeerSaam","xxllnc",0,[92,93],[]],
+    ["LIAS Analytics","ilionx",0,[28],[]],
+    ["LIAS BUIG","ilionx",4,[54,112],[]],
+    ["LIAS Enterprise","ilionx",8,[54,112],[]],
+    ["LIAS Horizontaal Toezicht","ilionx",2,[54],[121]],
+    ["LIAS InControl","ilionx",10,[112,159],[]],
+    ["LIAS INFO","ilionx",1,[28],[112]],
+    ["LIAS ISMS","ilionx",7,[121],[]],
+    ["LIAS PAUW","ilionx",9,[54,112],[]],
+    ["Liber Behandelaar- en Baliemedewerkerportaal","Corsa / BCT",10,[48,49,61,64,166],[5,12,14,17,19,28,44,47,50,51,63,66,81,84,86,93,94,97,109,115,118,119,125,137,147,153,167,170]],
+    ["LibreOffice","Open Source pakketten",6,[81],[]],
+    ["Lizard","Nelen & Schuurmans",2,[45,65],[16,29,41,66,105,108,136,153]],
+    ["LL-Connect","xxllnc",1,[63],[]],
+    ["LLV","xxllnc",7,[93],[]],
+    ["Loonwaarde met Loonbalans","CompetenSYS",4,[73,120],[28,137]],
+    ["LTC","Andes",19,[30,50,148],[]],
+    ["Lumen Civitas","Lumen Business Solutions B.V.",0,[28,54,74,75,125,140],[]],
+    ["M.App Enterprise","IMAGEM",0,[23,28,61,65,66,108,113,159],[]],
+    ["Maatschappelijk Ondersteuningsplatform (MO-platform)","Stipter",4,[39,54,79,161],[2,26,48,49,57,64,74,80,89,118,119,166,169]],
+    ["Maatschappelijk Ondersteuningsplatform (MO-platform) [OUD]","Stipter",2,[74,82],[2,12,14,28,35,38,39,45,48,49,50,51,54,57,60,64,75,80,81,84,86,87,88,89,97,108,118,119,120,139,153,159,161,166]],
+    ["Maatwerk mobiele applicaties","Auxilium",0,[1,2,51,77,83,84,98,108,119,142,147,159],[]],
+    ["Maatwerk webapplicaties","Auxilium",0,[1,2,51,77,83,84,98,108,119,142,147,159],[]],
+    ["Mailstroom - Nieuwsbrieven + Persberichten","Mailstroom",0,[159],[]],
+    ["MAIS-(M)DWS","DE REE - Onderdeel van xxllnc",3,[13],[]],
+    ["MAIS-eDepot","DE REE - Onderdeel van xxllnc",0,[12,13,14],[]],
+    ["MAIS-Flexis","DE REE - Onderdeel van xxllnc",6,[12],[13,14]],
+    ["Makelaarsuite","PinkRoccade Local Government",98,[44,45,48,49,60,61,63,154,166,167],[50,64,66,124,128,139,159]],
+    ["Managed Integrations Platform","Enable U",10,[25,55,63],[8,31,43,47,64,72,79,80,84,128,132,134,146,156,157,158,161,166]],
+    ["MapGallery","MapGallery & Cogo Collect",1,[66],[45,59,61,65,159]],
+    ["Matomo","Open Source pakketten",1,[96],[]],
+    ["Mavim & GEMMA (Enterprise Architectuur volgens ArchiMate)","Mavim",3,[78],[]],
+    ["Mavim & TOPdesk (Asset Management) API","Mavim",0,[15,78,132],[]],
+    ["Meedoen-omgeving","Yard Digital Agency",0,[115],[]],
+    ["MeldDesk","Progresity",44,[86,97],[87,89]],
+    ["MensCentraal","xxllnc",26,[17,19,79,80,92,118,161],[33,39,54,64,73,74,119,120,124,153,166,169]],
+    ["Mensontwikkeling en EVC","CompetenSYS",0,[28,48,131,168,169],[]],
+    ["Mercato - Markten","CoolProfs",1,[54],[19,28,49,50,75,97,124,147,159]],
+    ["Mett formulieren en enquêtes","Mett",0,[38,71,87,89,124,159],[]],
+    ["Mett Social (communities en intranetten)","Mett",0,[38,71,77,83,124,159],[]],
+    ["Mett Studio (projectwebsites)","Mett",0,[38,71,89,124,159],[]],
+    ["Mett Studio Projecten (participatieplatform)","Mett",0,[38,71,124,159],[]],
+    ["Mextra","Mextra",0,[28,38,47,48,50,70,79,124,168,169],[]],
+    ["MiddelenBoxx","Gemboxx",0,[0,1,21,30,39,53,54,62,74,75,78,94,111,123,128,138,140,163],[]],
+    ["Mijn Gemeente Portaal","xxllnc",0,[51,88,98,168],[]],
+    ["Mijn Vergaderingen","GemeenteOplossingen",3,[23],[]],
+    ["MijnOmgeving (klantportaal)","Atabix",0,[34,84,98,105,139,146,147],[]],
+    ["MijnStembureau","Shift2",1,[150],[]],
+    ["MijnVerkiezing","Shift2",1,[150],[]],
+    ["Milieu Klachten Applicatie","Solid Digital",0,[146],[]],
+    ["MindYourPass Online Security Risk Assessment","MindYourPass",2,[157],[158]],
+    ["MindYourPass Wachtwoordmanager 2.0","MindYourPass",2,[158],[59,157]],
+    ["Minimagids","Elkander",0,[35,170],[]],
+    ["Mobile Alert","IMAGEM",0,[3,5,28,38,66,71,76,86,94,97,99],[]],
+    ["Mobile device management (AppTec360 MDM / UEM)","Verbynd",0,[81],[]],
+    ["module Documentenuitvoer","Centric",112,[49,109],[]],
+    ["MoGuide, een unieke tool bij alle gesprekken. Een ideaal instrument voor wijkteams.","MoGuide",0,[17,19,28,34,47,49,51,60,61,64,79,88,89,118,161,168,169],[]],
+    ["MOOR Platform®","roxit",84,[29,30,64,90,97,99,124,136,147,153],[]],
+    ["Motion","Centric",32,[111,123],[]],
+    ["Mozard Suite","Mozard",12,[2,12,36,64,166],[14,17,19,23,26,28,30,34,39,44,48,50,51,61,62,66,67,68,70,77,79,81,83,84,86,87,88,89,92,93,94,97,98,99,107,108,110,111,115,118,119,123,137,140,142,147,159,161,167,170]],
+    ["MultiChannel","DataB. Mailservice",17,[48,51,84,98,159,163],[50,108]],
+    ["MULTIsignaal","Centrum voor publieke innovatie",5,[70,79,118,153],[81]],
+    ["Mutatiesignalering - DELTA","IMAGEM",0,[16,27,65,66,147,162],[]],
+    ["MY-LEX Hub®","MY-LEX",0,[13,48,83,170],[]],
+    ["MY-LEX Insight®","MY-LEX",0,[13,48,83,170],[]],
+    ["MY-LEX Intranet®","MY-LEX",1,[77],[83,124]],
+    ["MY-LEX Legacy®","MY-LEX",12,[12,13,170],[83]],
+    ["MY-LEX Maps®","MY-LEX",1,[170],[66,83,124,159]],
+    ["MY-LEX Overheid®","MY-LEX",36,[13,23,36,83,153,170],[]],
+    ["MY-LEX Pro®","MY-LEX",3,[13,170],[48,83]],
+    ["MY-LEX Sociaal Domein®","MY-LEX",1,[83],[84,88,108,119,168,170]],
+    ["MY-LEX Text-Hide®","MY-LEX",0,[34,48,64,83,170],[]],
+    ["MY-LEX WebFinder®","MY-LEX",0,[84,88,108,170],[]],
+    ["MyCumulus - Cloud Data Collection","MyCumulus",0,[97],[]],
+    ["MyExports Raadplegen","MyExports",2,[45],[]],
+    ["MyExports Rapportages","MyExports",0,[54],[]],
+    ["myneva","Myneva",6,[79,118],[80,153]],
+    ["n-Adres","NTREE Solutions",0,[119],[]],
+    ["n-Digisign","NTREE Solutions",1,[49],[]],
+    ["n-Office","IntraData",1,[49],[109]],
+    ["n-Office","NTREE Solutions",1,[49],[109]],
+    ["n-Office Server","NTREE Solutions",0,[49,109],[]],
+    ["n-Office Server (NOSE 365)","IntraData",1,[48],[49,109]],
+    ["NARIS GRC","NARIS",20,[19,25,28,112,121,126,153],[23,24,84,116]],
+    ["Nazca-i Arid Sensorbeheer","Nazca Solutions",0,[125],[]],
+    ["Nazca-i Asbestsysteem","Nazca Solutions",0,[30],[]],
+    ["Nazca-i Bodem","Nazca Solutions",36,[29],[]],
+    ["Nazca-i Fleetmanager","Nazca Solutions",0,[0,28,49,78,118],[]],
+    ["Nazca-i Grondstromensysteem","Nazca Solutions",0,[78],[]],
+    ["Nazca-i Rapportagesysteem","Nazca Solutions",3,[49,66,159],[53]],
+    ["Nazca-i Workflow Management","Nazca Solutions",0,[125,153],[]],
+    ["NedBGT","Cadac Group",51,[27,66],[]],
+    ["NedBRK","Cadac Group",39,[61,160],[]],
+    ["NedBrowser","Cadac Group",73,[60,61,65,66,159],[]],
+    ["NedCore","Cadac Group",0,[27,66],[]],
+    ["NedGeoberichten","Cadac Group",25,[16,27],[]],
+    ["NedGeomagazijn","Cadac Group",54,[61],[]],
+    ["NedGeoservices","Cadac Group",38,[60,61,66,153],[65]],
+    ["NedInfra suite","Cadac Group",17,[46],[]],
+    ["NedInwinning","Cadac Group",21,[27,46,66],[]],
+    ["NedMagazijn Basis","Cadac Group",23,[25,44,61],[60,66]],
+    ["NedMagazijn Kern","Cadac Group",2,[44],[61]],
+    ["NedPlan","Cadac Group",47,[165],[]],
+    ["NedValidatie","Cadac Group",0,[46,84],[]],
+    ["NedView GIS","Cadac Group",8,[66],[]],
+    ["NedView Pro","Cadac Group",11,[46,66],[]],
+    ["NedWIBON","Cadac Group",6,[90],[]],
+    ["NedWion","Cadac Group",10,[90],[]],
+    ["Neoforce","Neoforce",1,[18],[2,36,39,49,70,78,81,83,86]],
+    ["Nerve Centre","KPN Lokale Overheid",1,[41],[30,124]],
+    ["Neuron BAG","Vicrea",89,[16],[]],
+    ["Neuron BGT","Vicrea",31,[27],[]],
+    ["Neuron BRK","Vicrea",45,[61,66,153,160],[162]],
+    ["Neuron BRK Monitor","Vicrea",5,[44],[]],
+    ["Neuron Databank","Vicrea",9,[44,45,61],[60]],
+    ["Neuron ESB","Vicrea",2,[60],[63]],
+    ["Neuron Inwinning","Vicrea",6,[27,44],[66]],
+    ["Neuron Smartmaps","Vicrea",0,[65],[]],
+    ["Neuron Stroomlijn","Vicrea",18,[61,65,66,153,159],[]],
+    ["Neuron WKPB","Vicrea",60,[160],[]],
+    ["Neuron WOZ Analyse","Vicrea",8,[61,66,162],[]],
+    ["Neuron WOZ Registratie","Vicrea",7,[61,162],[]],
+    ["NextHuman Platform","NextHuman",0,[6,28,118,119,120],[]],
+    ["Nexus","StellaSpark",0,[41,44,45,65,108],[]],
+    ["NGdW","Cadac Group",69,[27,45,66],[]],
+    ["Normity","Normity",0,[19,20,25,39,48,49,50,59,70,86,121,152],[]],
+    ["NotuBox","NotuBiz Nederland",7,[23],[]],
+    ["OBI Bots","OBI4wan",3,[36,170],[2,19,51,70,84,87]],
+    ["Obsurv","Sweco Nederland B.V.",58,[30,78,90],[]],
+    ["Octopus | cloud","TrueLime",2,[26],[19,28,49,50,64,86,99,166,167]],
+    ["Octopus | on-premise","TrueLime",8,[26],[19,28,39,49,50,64,86,99,166]],
+    ["OIS DigiForm R4","OIS Softwaremakers",0,[17,51,86,87,89,97],[]],
+    ["OIS Document Management","OIS Softwaremakers",2,[12],[14,19,44,48,49,50,51,60,81,86,87,89,97,125,167]],
+    ["OIS Proces Management","OIS Softwaremakers",0,[19,48,63,64,73,110,147,161,166,167],[]],
+    ["OKcomply","OKcomply",0,[19,28,31,48,50,58,60,76,84,159],[]],
+    ["Omgevingsloket online (Olo)","Valueresult",13,[51,64,147],[124,166]],
+    ["Omgevingsserver","Argaleo",0,[45,60],[]],
+    ["Omgevingswet Framework","Mavim",0,[105,146,147],[]],
+    ["Onegov","ilionx",11,[12,17,48,50,61,64,119],[13,14,19,20,23,25,26,28,30,36,39,47,49,51,63,67,68,74,81,83,84,86,87,88,89,97,98,99,109,114,115,118,124,129,130,133,137,139,142,146,147,153,166,167,170]],
+    ["Onegov Teamwork","ilionx",1,[12],[38,81,124]],
+    ["OneGround","roxit",1,[48],[50,151,166,167,170]],
+    ["Onemap","NieuwlandGeo",2,[65],[17,23,25,41,66,77,84,97,99,108,133,159]],
+    ["Online Media Monitor OBI4wan","OBI4wan",49,[89,96,130,153],[103]],
+    ["OnView","OnView",1,[33],[]],
+    ["Op Orde","Op Orde",0,[12,14,19,30,48,49,50,66,102,110,118,142,147,153],[]],
+    ["Open Archiefbeheer","Maykin",0,[12],[]],
+    ["Open Formulieren","Delta10",0,[51],[]],
+    ["Open Formulieren","Maykin",7,[51],[]],
+    ["Open Inwoner Platform","Maykin",1,[98],[]],
+    ["Open Zaak","Common Ground Pakketten",2,[50,166],[167]],
+    ["Open Zaak","Maykin",1,[166],[50,167]],
+    ["Open Zaakbrug","Common Ground Pakketten",2,[63],[]],
+    ["OPEN.connector - Kofax naar zaaksysteem connector","OPEN.satisfaction",0,[50],[]],
+    ["OPEN.edepot","OPEN.satisfaction",0,[12],[]],
+    ["OPEN.email","OPEN.satisfaction",1,[50],[]],
+    ["OPEN.email 365","OPEN.satisfaction",0,[50],[]],
+    ["OPEN.files","OPEN.satisfaction",0,[48],[]],
+    ["OPEN.opslaan","OPEN.satisfaction",0,[50],[]],
+    ["OPEN.print","OPEN.satisfaction",0,[50],[]],
+    ["OPEN.suite","OPEN.satisfaction",0,[50,166],[]],
+    ["OpenPDC | Producten en Diensten Catalogus","Yard Digital Agency",2,[115],[]],
+    ["OpenPDD | Formulierenmodule","Yard Digital Agency",1,[51],[]],
+    ["OpenPDD | MijnOmgeving","Yard Digital Agency",0,[98],[]],
+    ["OpenPUB | Publicatieplatform voor gemeenten","Yard Digital Agency",1,[159],[]],
+    ["OpenRegelingen","Gemeentewinkel",0,[19,28,51,54,73,88,112,159,166,170],[]],
+    ["OpenStad Cloud","Your Move",0,[71],[]],
+    ["OpenTunnel","Enable U",59,[44,60,63],[51,128,139]],
+    ["OpenWave","REM Automatisering bv",10,[28,142,147],[61]],
+    ["Optimize GeoDATA","The People Group",4,[46],[]],
+    ["Optimize NLCS","The People Group",8,[46],[]],
+    ["Optimize Street Smart","The People Group",2,[46],[]],
+    ["Opus-D PRO","Kred'it",2,[33],[]],
+    ["OrtaX","Ortec Finance",0,[163],[]],
+    ["Overige Object Registraties","Maykin",0,[97,165],[]],
+    ["OWMS Drupal aansluiting overheid.nl","Wowww",0,[147,165],[]],
+    ["P8","P8 Software",0,[1,2,12,16,29,39,45,48,49,54,61,62,66,74,99,116,119,138,144,153],[]],
+    ["PageFreezer","Pagefreezer",12,[12,14,84,159],[]],
+    ["Pandora Intelligence","Pandora Intelligence",0,[60],[]],
+    ["ParQ (GPS)","Qualogy Solutions",2,[147],[]],
+    ["Participatiekaart-(gemeente)  (voorheen de sociale kaart)","MoGuide",0,[35,60,71,84,88,108,159,170],[]],
+    ["Participatiewet framework","Mavim",0,[131,142],[]],
+    ["PDC (Producten en Diensten Catalogus)","xxllnc",8,[39,74,115],[54,79,80,118,161,169]],
+    ["PDC met VAC","Redkiwi",1,[115],[159]],
+    ["PerfectView CRM Citymarketing","PerfectView",0,[119],[]],
+    ["PerfectView CRM Contractmanagement","PerfectView",1,[35],[39]],
+    ["PerfectView CRM Economische Zaken","PerfectView",4,[28,119],[]],
+    ["PerfectView CRM Relatiebeheer","PerfectView",6,[119],[28]],
+    ["PerfectView CRM Sociale Zaken","PerfectView",1,[20],[]],
+    ["PerfectView CRM Sportstimulatie","PerfectView",0,[1,20],[]],
+    ["PerfectView Fietsendepot","PerfectView",7,[64,147],[]],
+    ["PerfectView Verloren of Gevonden","PerfectView",73,[67],[]],
+    ["Permento AXP (Adoptie eXperience Platform)","Permento BV",1,[81],[169]],
+    ["Permit","Desyde",10,[110],[]],
+    ["Persoonlijk Internet Portaal","Shift2",5,[98],[]],
+    ["Petear","WIND Internet BV",0,[23,48,50],[]],
+    ["PGAx","Ranshuijsen BV",14,[80,118,124],[28]],
+    ["Phishwise Phishingsimulaties & Security Awareness","Phishwise",0,[157],[]],
+    ["PIM platform","PIM.info B.V.",1,[84],[26,28,38,45,46,66,71,105,116,121,124]],
+    ["PIMS@all","Centric",47,[94,111,123],[140]],
+    ["Piwik Pro - Cloud (webanalyse/webanalytics)","Piwik PRO",2,[44],[]],
+    ["Piwik PRO - OnPremise","Piwik PRO",0,[28],[]],
+    ["Plandeck","Plandeck",0,[112,116,124],[]],
+    ["PlanKaart","GISkit",25,[165],[]],
+    ["PlanTekst","GISkit",14,[165],[]],
+    ["Planviewer","Planviewer",2,[66,159],[23,61,84,108]],
+    ["Planviewer Uploadaccount","Planviewer",0,[66,159,165],[]],
+    ["Plato","Gemeente Rotterdam",0,[48,111],[]],
+    ["Plek Sociaal Intranet","Plek",2,[77],[]],
+    ["Plus-Plan 2.1","Jeugdweb.nl",2,[79],[]],
+    ["Politiek Portaal","NotuBiz Nederland",24,[23],[]],
+    ["Portal Genius","the Right Direction BV",0,[65],[]],
+    ["Postex platform","Postex Nederland BV",6,[48,49,98],[50,51,84,107,108,159,163]],
+    ["PowerBIS","Genetics",2,[29],[28,49,66,147,160]],
+    ["PowerBrowser","Genetics",20,[19,29,48,115,142,147,166],[2,14,20,26,28,31,44,49,50,61,63,64,66,76,83,86,87,89,97,119,140,159,160,165,167]],
+    ["PowerForms","Genetics",5,[48,147],[29,49,50,61,66,86,87,89,97,142]],
+    ["PowerMobiel","Genetics",2,[64],[166]],
+    ["PowerZis","Genetics",0,[64,166],[]],
+    ["Privacy Workspace","Centric",7,[25],[]],
+    ["Privacytool","SEP",2,[25],[]],
+    ["PRO600","IMAGEM",0,[16,27,30,66],[]],
+    ["Probleem in kaart brengen met Discovery (process mapping, service blueprint)","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Proceseditor (processen beschrijvingen).","Stimulansz",0,[64,73,161,166],[]],
+    ["Procesmanagement & Kwaliteitsmanagement met Mavim","Mavim",9,[19,28,78],[]],
+    ["Process Services","Contezza",0,[19,31],[]],
+    ["ProcessPro VTH","CenterOne Group",2,[64,147],[]],
+    ["Procura Verkiezingen","Shift2",99,[150],[]],
+    ["Productieverantwoording.nl","Kurtosis",0,[54],[]],
+    ["ProjectComfort","ProjectComfort",0,[116],[]],
+    ["ProjectReports","ProjectReports",0,[24,116,121],[]],
+    ["Public 360","Wortell",0,[6,12,13,14,47,48,50,64,166],[]],
+    ["Publiceer IMRO 2012","GISkit",25,[159,165],[]],
+    ["Putty","Open Source pakketten",8,[81],[]],
+    ["QGIS","Open Source pakketten",40,[65,66],[]],
+    ["Qmatic Experience Cloud","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Experience Cloud - Appointment Booking API","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Experience Cloud - Appointments","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Experience Cloud - Interaction Panel","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Experience Cloud - Kiosk","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Experience Cloud - Mobile Ticket","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Experience Cloud - Playlist","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Experience Cloud - Visits","Qmatic Holland B.V.",0,[2,17],[]],
+    ["Qmatic Orchestra - Beat","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra - Calendar","Qmatic Holland B.V.",20,[2,17,88],[]],
+    ["Qmatic Orchestra - Context Marketing","Qmatic Holland B.V.",1,[17],[88]],
+    ["Qmatic Orchestra - Digital Signage","Qmatic Holland B.V.",3,[88],[]],
+    ["Qmatic Orchestra - Score (onderdeel van Orchestra Platform)","Qmatic Holland B.V.",2,[17],[88]],
+    ["Qmatic Orchestra - SMS","Qmatic Holland B.V.",2,[2],[88]],
+    ["Qmatic Orchestra - Surface Editor (onderdeel van Orchestra Platform)","Qmatic Holland B.V.",1,[17],[88]],
+    ["Qmatic Orchestra - user licentie (webbased terminal)","Qmatic Holland B.V.",6,[2,88],[17]],
+    ["Qmatic Orchestra 6 - Appointment Management","Qmatic Holland B.V.",5,[2],[17,88]],
+    ["Qmatic Orchestra 6 - Business Intelligence","Qmatic Holland B.V.",3,[2],[17,88]],
+    ["Qmatic Orchestra 6 - Connectivity","Qmatic Holland B.V.",2,[2],[17,88]],
+    ["Qmatic Orchestra 6 - Digital Communication","Qmatic Holland B.V.",4,[2],[17,88]],
+    ["Qmatic Orchestra 6 - Enterprise Operations","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra 6 - Essential","Qmatic Holland B.V.",4,[2],[17,88]],
+    ["Qmatic Orchestra 6 - Mobile Ecosystem","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 6 Platform","Qmatic Holland B.V.",4,[2,88],[17]],
+    ["Qmatic Orchestra 6.1 Appointment management (Einde ondersteuning)","Qmatic Holland B.V.",0,[88],[]],
+    ["Qmatic Orchestra 7 - Appointment Manager Standard","Qmatic Holland B.V.",3,[2],[17,88]],
+    ["Qmatic Orchestra 7 - Concierge module","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Connect module","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Counter module","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra 7 - Customer Feedback Basic","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Customer Feedback SAAS","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Customer Notification module","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Deliverd Services","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Digital Signage","Qmatic Holland B.V.",2,[2],[17,88]],
+    ["Qmatic Orchestra 7 - Digital Signage Integration","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Journey Manager Entry","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra 7 - Journey Manager Premium","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Journey Manager Standard","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - LDAP","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra 7 - Media Display","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Mobile ticket","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Operations Panel","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Reception module","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Reports","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra 7 - Reports via Insights (Managed Service)","Qmatic Holland B.V.",0,[2,17,88],[]],
+    ["Qmatic Orchestra 7 - Staff Notification module","Qmatic Holland B.V.",1,[88],[2,17]],
+    ["Qmatic Orchestra 7 - Surface editor","Qmatic Holland B.V.",1,[2],[17,88]],
+    ["Qmatic Orchestra 7 Platform","Qmatic Holland B.V.",8,[2,17],[4,88]],
+    ["Qmatic Orchestra Enterprise (multi branche)","Qmatic Holland B.V.",3,[2],[17,88]],
+    ["Qmatic Orchestra Enterprise - Platform/Capaciteitlicentie","Qmatic Holland B.V.",2,[2],[17,88]],
+    ["Qmatic Orchestra One - Platform/Base licentie (single branche - toepasbaar tot maximaal 40 user licenties)","Qmatic Holland B.V.",1,[88],[2,17]],
+    ["Qualigraf (voorheen Parlaeus)","Qualigraf",2,[23],[]],
+    ["Quick Big Five (QBF)- Persoonlijkheid","LDC Business",0,[73,120],[]],
+    ["QX","AllSolutions",0,[45,47,54,63,74,125,137],[]],
+    ["RaadDigitaal (Uitgefaseerd)","Shift2",15,[23],[124]],
+    ["Raadskompas","Raadskompas",0,[6,23,49,81],[]],
+    ["RBM 2020 Online","HTA Software",2,[119],[2]],
+    ["regeldienst.nl B1 taal check","regeldienst.nl",1,[141],[]],
+    ["regeldienst.nl Vragenbomen","regeldienst.nl",4,[141],[]],
+    ["Regie op Zorg (RoZ) oplossing voor het Gemeentelijk Sociaal Domein","CIMSOLUTIONS",0,[169],[]],
+    ["RegieBoxx","Gemboxx",3,[80],[33,73,79,92,93,118,120,153,161]],
+    ["Regio Dashboard","Zorgverkeer",0,[79,161],[]],
+    ["Registratie toeristische verhuur woonruimte","Common Ground Pakketten",0,[1],[]],
+    ["Rental Scanner","Rental Scanner",0,[6,21],[]],
+    ["RIS Jeugd","xxllnc",0,[118],[]],
+    ["RIS Sociaal Team","xxllnc",2,[118],[]],
+    ["RIS Vroeg Er op af","xxllnc",37,[33,54],[]],
+    ["RIS WMO","xxllnc",0,[161],[]],
+    ["RIS Zorg & Overlast","xxllnc",0,[64,118,166],[]],
+    ["Risicoscan (implementatie Wmo/AWBZ, Participatiewet en Jeugdzorg).","Stimulansz",0,[28,54,64,73,120,161],[]],
+    ["RO viewer","Planviewer",2,[165],[61,66,84,108,159]],
+    ["RoConsolideer","roxit",0,[165],[]],
+    ["ROIBOT Anaconda","ROIBOT",0,[6,112],[]],
+    ["RoPlan","roxit",42,[165],[]],
+    ["RoTekst","roxit",25,[165],[]],
+    ["RoView","roxit",8,[84,165],[23,108,159]],
+    ["Roxit KCS","roxit",20,[2,36,51,83,115],[17,28]],
+    ["RSGB Gegevensmagazijn","Gemboxx",0,[61],[]],
+    ["Rx.Base","roxit",37,[105],[]],
+    ["Rx.Enterprise ( voorheen InProces)","roxit",14,[12,48,49,51,64],[14,28,47,50,61,63,66,77,81,83,84,86,87,89,97,115,116,119,142,147,166,167]],
+    ["Rx.Front","roxit",37,[23,51,77,83,84,115,159],[38,48,50,98,107,108,130]],
+    ["Rx.Launch","roxit",8,[51,98],[]],
+    ["Rx.Mission","roxit",45,[48,64,76,99,105,124,146,147,166],[50,59,66,86,167]],
+    ["Rx.Open","roxit",0,[12,49,108,170],[]],
+    ["Rx.Zone","roxit",31,[165],[]],
+    ["Samenwerkingsplatform Belastingheffing","PAQT.com",0,[21,64],[]],
+    ["SAP S/4HANA voor lokale overheden","SAP Nederland B.V.",2,[18,54],[28,39,74,82,155]],
+    ["SBA Forms","Stadsbeheer b.v.",10,[50,110,147],[1,26,28,29,30,48,51,61,62,66,68,81,86,87,89,97,115,118,137,142,162,165]],
+    ["SBA-Mobile","Stadsbeheer b.v.",3,[142,147],[19]],
+    ["Schulinck In-Form","Wolters Kluwer Schulinck",1,[51],[73,84,159]],
+    ["Schulinck In-Form | ProfPortaal","Wolters Kluwer Schulinck",0,[51,73,84,159],[]],
+    ["Schulinck In-Spect Dossier","Wolters Kluwer Schulinck",13,[28,42,49,73,142],[]],
+    ["Schulinck In-Spect Herberekenen","Wolters Kluwer Schulinck",7,[73],[]],
+    ["Schulinck In-Spect Signaal","Wolters Kluwer Schulinck",13,[28,49,73],[]],
+    ["Self-Service - Stembureauleden","TSA Verkiezingen",0,[150],[]],
+    ["Self-Service - Stembureaulocaties","TSA Verkiezingen",0,[150],[]],
+    ["SelfGuide","SelfGuide",0,[83,169],[]],
+    ["Seneca E-Loket Suite v3","Seneca B.V.",3,[51],[98,107,115]],
+    ["Seneca Formulierenserver","Seneca B.V.",3,[51],[98,107,115,139,147]],
+    ["Seneca KCS","Seneca B.V.",0,[36],[]],
+    ["Seneca Kennisbank","Seneca B.V.",0,[83],[]],
+    ["Seneca Smartsite Toptaken website & intranet","Seneca B.V.",9,[23,51,77,84,159],[98,108,115]],
+    ["Seneca Sociaal Intranet","Seneca B.V.",1,[77],[]],
+    ["Sensus BPM Online","Sensus process management",1,[31],[]],
+    ["Signalen","Common Ground Pakketten",8,[6,97],[]],
+    ["Signalen","Delta10",1,[97],[]],
+    ["Silicon Low Code platform","Fenêtre Online Solutions",0,[19,44,45,48,49,51,54,59,133,141,158],[]],
+    ["SIM Monitor Digitaal","Shift2",0,[28],[]],
+    ["SIManalytics","Shift2",21,[28,84,159],[]],
+    ["SIMarchivering","Shift2",12,[12],[14]],
+    ["SIMbri, bestuurs- en raadsinformatiesysteem (End of Life)","Shift2",30,[23],[]],
+    ["SIMeForm (end of life)","Shift2",26,[2,51],[]],
+    ["SIMform","Shift2",47,[2,51],[]],
+    ["SIMform (einde ondersteuning)","Shift2",10,[51],[2,98]],
+    ["SIMgeo","Shift2",1,[66],[159]],
+    ["SIMintra (Einde ondersteuning)","Shift2",23,[77],[]],
+    ["SIMkcr (End of Life)","Shift2",2,[119],[88]],
+    ["SIMkcs","Shift2",3,[170],[]],
+    ["SIMkluis (End of Life)","Shift2",14,[98],[]],
+    ["SIMloket (Einde ondersteuning)","Shift2",45,[83,115],[]],
+    ["SIMloket en SIMregelgeving (End of Life)","Shift2",18,[115],[]],
+    ["SIMmeldpunt (End of Life)","Shift2",4,[86],[87,89,97]],
+    ["SIMsearch","Shift2",20,[83,84,159,170],[]],
+    ["SIMsite 3, Content Management Systeem (End of Life)","Shift2",69,[77,83,84,108,130,159],[]],
+    ["SIMsite powered by Drupal - Content Management Systeem","Shift2",11,[159],[]],
+    ["SIMsocial intranet (Einde ondersteuning)","Shift2",9,[38,77,124],[83]],
+    ["SIMwebcast (Einde ondersteuning)","Shift2",2,[23],[]],
+    ["Smart CX - Klantenbegeleidingssysteem","Smart CJM",0,[2,88],[]],
+    ["Smart CX - Online Afsprakensysteem","Smart CJM",0,[2,88],[]],
+    ["Smart Document Analyzer","GlobeScope",0,[12,14,48,49,50,51,125],[]],
+    ["Smart M.Apps Energie Transitie Dashboard","Cadac Group",0,[28,66],[]],
+    ["Smart Privacy Analyzer","GlobeScope",0,[25,48,49,50,51,109,125],[]],
+    ["SMART-Veiligheid - Applicatie - CRM","C3Group",0,[2,20,25,39,119,124,130,170],[]],
+    ["SMART-Veiligheid - Applicatie - DMS","C3Group",0,[25,49,50,83,124,170],[]],
+    ["SMART-Veiligheid - Applicatie - Human Talent Matching","C3Group",0,[73,120,124,143,170],[]],
+    ["SMART-Veiligheid - Applicatie - Jeugdzorg en CORV","C3Group",0,[80],[]],
+    ["SMART-Veiligheid - Applicatie - Jeugdzorg en CORV (Deurmat)","C3Group",1,[80],[28,63,119]],
+    ["SMART-Veiligheid - Applicatie - KlantContactCenter (KCC)","C3Group",0,[20,25,71,78,119,124,170],[]],
+    ["SMART-Veiligheid - Applicatie - SoP Veiligheid","C3Group",0,[5,20,25,41,124,145,170],[]],
+    ["SMART-Veiligheid - BRP Koppeling","C3Group",0,[17,57],[]],
+    ["SMART-Veiligheid - KING-API","C3Group",0,[118],[]],
+    ["SMART-Veiligheid - Software Suite","C3Group",4,[49,79,118],[2,17,25,28,35,38,48,50,63,64,80,81,83,86,87,88,89,94,97,111,119,123,124,130,140,153,159,166,168]],
+    ["SmartAIM Autorisation Management","SmartAIM",1,[59],[]],
+    ["SmartDocuments","SmartDocuments Nederland B.V.",79,[49,109],[]],
+    ["SMILE","KLANTINFOCUS B.V.",1,[87],[89]],
+    ["Snelbalie Vergunningen","xxllnc",1,[147],[51,88]],
+    ["Snelle innovatie die werkt met Fixxx","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Sociaal Domein app","Montr",1,[169],[47,79,161]],
+    ["Sociaal Domein regelingen bij elkaar met VraagMij","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Social Intranet","Redkiwi",2,[77,83],[2,115,159]],
+    ["Sociale kaart Nederland","Sociale kaart Nederland",7,[35,83,168,169],[39,170]],
+    ["Sociale Monitor (MI)","xxllnc",2,[28],[]],
+    ["Sophie","Mensken",1,[124],[]],
+    ["SpaceNow","HTA Software",1,[1],[]],
+    ["SpaceNow Archiveren","HTA Software",0,[1,12],[]],
+    ["SpaceNow Financiën","HTA Software",0,[1,54],[]],
+    ["SpaceNow Mobile App","HTA Software",0,[0,1],[]],
+    ["SpaceNow Online Klantenportaal","HTA Software",0,[1],[]],
+    ["SpaceNow Toegangscontrole","HTA Software",0,[0,1],[]],
+    ["SpaceNow Zaakgericht","HTA Software",0,[1,166],[]],
+    ["Spend- en Contractanalyse & Rechtmatigheidsverantwoording","Purfaction",0,[28],[]],
+    ["Spendanalyse","Zorgverkeer",1,[54],[]],
+    ["Squit 20/20 - VTH-Oplossing","roxit",15,[20,26,48,49,64,147],[12,14,19,25,28,45,50,51,61,63,66,76,84,86,97,99,102,115,124,153,166,167]],
+    ["Squit 20/20 Omgevingsdossier","roxit",5,[20,84,147],[60,63,66,76,86,124]],
+    ["Squit 20/20 Publiceren","roxit",15,[147,159],[]],
+    ["Squit iBis","roxit",24,[29,66],[]],
+    ["Squit XO","roxit",97,[14,29,49,64,86,142,147,166],[28,66,97,167]],
+    ["Squit2Go","roxit",31,[99,142,147],[]],
+    ["Statushouders (SH)","WoningNet",0,[34],[]],
+    ["Stembureautraining.nl","TSA Verkiezingen",1,[150],[]],
+    ["Stemhulp","TSA Verkiezingen",3,[150],[]],
+    ["Stempas Scanner App","TSA Verkiezingen",2,[150],[]],
+    ["Stereo Analyst for ArcGIS","IMAGEM",3,[66],[]],
+    ["Straatbeeld Online","Solid Digital",0,[3,4,97],[]],
+    ["Stratech Perspectief","Stratech",24,[28,33],[]],
+    ["Stratech Perspectief Cloud","Stratech",0,[33],[]],
+    ["Stratech Subsidiebeheerapplicatie","Stratech",10,[137],[28,48,49,50,51,54,98,119,166]],
+    ["Stratech-CVS","Stratech",4,[49,54,88,120],[28,39,61,98,142,153]],
+    ["StreetSpotter","GlobeScope",0,[16,20,76,99,147],[]],
+    ["STTR Builder","Sogelink",21,[141,153],[]],
+    ["Studytube Leerplatform","Studytube",9,[83,92,95],[59]],
+    ["StUF Geo-BAG connector","Cadac Group",7,[27,60],[]],
+    ["StUF Geo-IMGeo connector","Cadac Group",9,[27,60],[]],
+    ["StUF-ZKN & CMIS Adapter for OpenText eDOCS","One Fox",1,[48],[12,14,50,64,166,167]],
+    ["Subsidiedatabase (Vindsubsidies.nl)","Ignite Group",1,[137],[]],
+    ["SubsidieVolgSysteem Inkomend","Ignite Group",2,[137],[28,48,54,140,166]],
+    ["SubsidieVolgSysteem Uitgaand","Ignite Group",2,[137],[28,48,54,166]],
+    ["Suite4Jeugdzorg","Centric",38,[79,80,161],[]],
+    ["Suite4Sociale Regie","Centric",36,[17,79,80,115,118,119],[98,161,169]],
+    ["Suite4Werk en Inkomen","Centric",75,[28,33,73,79,80,120,142,153,161,166],[]],
+    ["Suite4Zorg","Centric",46,[161,166],[]],
+    ["Supportbook | We are Cerios B.V.","Supportbook Testmanagementtool",0,[28,50,78,112,116,153],[]],
+    ["Survey Interface","Cadac Group",0,[27,46],[]],
+    ["Synaxion Portaal Centrumgemeenten","Synaxion",1,[161],[28,33,44,45,54,73,79,92,120]],
+    ["SZeebra Bestandsanalyse","Matchcare",1,[142],[28,73,118,120,153]],
+    ["SZeebra Loonwaarde","Matchcare",2,[73,131],[28,98,120,153]],
+    ["SZeebra Management Informatie","Matchcare",0,[28],[]],
+    ["SZeebra ProfessionalCenter","Matchcare",3,[73,120],[28,98,118,131,142,153,159,168]],
+    ["SZeebra TalentCenter","Matchcare",2,[73,120],[98,168]],
+    ["SZeebra Vacature","Matchcare",0,[73],[]],
+    ["SZeebra Werkgeversportaal","Matchcare",0,[73,84,108,120,159],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform","TIMEBLOCKR",6,[2,88],[1,17,18,19,28,34,36,59,89,103,107,112,122]],
+    ["T:MEBLOCKR Saas afsprakenplatform - Module Afspraakverzoeken","TIMEBLOCKR",0,[2,17,34],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Agenda Connector","TIMEBLOCKR",0,[2,17,34],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Betalingen","TIMEBLOCKR",0,[2,54],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Bezettingsgraad & Capaciteitsplanning","TIMEBLOCKR",1,[2],[18,19,28]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module BI-Connector","TIMEBLOCKR",0,[2,28],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Geautomatiseerd Anonimiseren (AVG)","TIMEBLOCKR",1,[25],[2]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Klantgeleiding","TIMEBLOCKR",1,[2],[88]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Klanttevredenheid","TIMEBLOCKR",0,[2,89],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Locatiesturing","TIMEBLOCKR",0,[2,18,19],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Managementsturing","TIMEBLOCKR",1,[28],[2,18,19]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Meertaligheid","TIMEBLOCKR",0,[2,17,18,19,34,88,89],[]],
+    ["T:MEBLOCKR Saas afsprakenplatform - Module Mobiel Aanmelden","TIMEBLOCKR",0,[0,2,17,34],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module My T:MEBLOCKR","TIMEBLOCKR",0,[2,89],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Narrowcasting","TIMEBLOCKR",1,[103],[2,88]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Online Authenticatie","TIMEBLOCKR",0,[2,47],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Reistijdoptimalisatie","TIMEBLOCKR",0,[2,18,19],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Single-Sign On","TIMEBLOCKR",1,[25],[2,18,19]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module SMS-Notificaties","TIMEBLOCKR",2,[2],[17,18,19,88]],
+    ["T:MEBLOCKR Saas afsprakenplatform - Module Teach Me","TIMEBLOCKR",0,[2,17,34],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Termijnbewaking","TIMEBLOCKR",0,[1,2,17,18,19,28,34,112],[]],
+    ["T:MEBLOCKR SaaS afsprakenplatform - Module Videobellen","TIMEBLOCKR",0,[2,18,19],[]],
+    ["T:MEBLOCKR Trouwloket SaaS platform","TIMEBLOCKR",0,[1,2,18,19,28,47,119,122],[]],
+    ["TabSign","GemeenteOplossingen",3,[23,124],[]],
+    ["Taccent","Kondar",0,[16,17,27,60,61,162,163,164],[]],
+    ["TaxIQ","Kondar",0,[17,139,163,164],[]],
+    ["TCare","Terbit Information",0,[79,161],[]],
+    ["Techview beheer openbare ruimte","Techview assist bv",1,[62],[28,66,78]],
+    ["Templafy","Templafy",6,[49],[]],
+    ["TERCERA – BEHEER","xxllnc",12,[153,165],[]],
+    ["TERCERA – PLANNENBANK","xxllnc",2,[165],[]],
+    ["TERCERA – PLANVERGELIJKER","xxllnc",0,[165],[]],
+    ["TERCERA – SCAN","xxllnc",0,[165],[]],
+    ["TERCERA – TEKST","xxllnc",2,[165],[]],
+    ["TERCERA – VIEWER","xxllnc",6,[66,165],[]],
+    ["TerraStudio","TerraScope",0,[65,66],[]],
+    ["Textmetrics","Textmetrics",0,[6,134],[]],
+    ["Thesaurus Zorg en Welzijn (trefwoorden, woordenboek en synoniemen).","Stimulansz",0,[61,83,108,159],[]],
+    ["ThorAI","Verbynd",0,[6,83],[]],
+    ["Tidal Control","Tidal Control",0,[25,121],[]],
+    ["Tiltshift Explore - kansen snel in kaart","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Tiltshift Ideation - samen slimme tools ontwerpen","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Tingit platform Sociaal Domein","Tingit",0,[20,28,44,45,59,60,70,86,87,89,94,120,130,133,140,143,159,169],[]],
+    ["TJOONER","JCC Software",61,[2,17,77,88,103],[130]],
+    ["Toegangsportaal","Zorgverkeer",0,[79,161],[]],
+    ["Toets je idee met Design Sprint","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Toezicht app","Montr",0,[47,99],[]],
+    ["Toezichthoudersapp","Werktools | andSafety",2,[99],[]],
+    ["ToezichtsApp","GlobeScope",0,[99,147],[]],
+    ["Toolkit e-formulieren","xxllnc",21,[17,51,88],[87,168]],
+    ["TOPdesk","TOPdesk",150,[1,17,39,51,53,70,78,83,86,118],[28,87,89,94,97,115,116,128,132,134,145,155]],
+    ["TopoCAD","Cadac Group",36,[27,46,66],[]],
+    ["Tourbus informatie op de kaart met TourBuzz","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["TriniCo (voorheen Trinicom, KANA Express, Verint Express)","Harbers Solutions BV",0,[17,36,49,50,59,63,64,70,77,83,84,86,87,89,94,104,111,119,130,132,133,139,166],[]],
+    ["TriplEforms®","Atabix",19,[49,51],[2,21,28,57,66,77,81,83,84,86,87,88,89,97,98,107,108,109,115,120,128,137,147,150,159,161,162,163]],
+    ["TRiW Asset Governance","TRiW Solutions B.V.",0,[15,16,19,25,27,28,30,32,59,66,78,83,94,101,145,168,170],[]],
+    ["TrustBound GRC","TrustBound (Thirdwave PCS)",1,[25],[19,24,121,142]],
+    ["TSMS","VDSS stopt gijzelsoftware/ransomware",0,[77,78],[]],
+    ["Tygron Platform","Tygron",0,[105],[]],
+    ["Typo3","Open Source pakketten",7,[51,159],[77]],
+    ["TYPO3","Proud Nerds",15,[159],[]],
+    ["TYPO3","WIND Internet BV",3,[77,159],[]],
+    ["TYPO3 Grotere Gemeentekit","Redkiwi",9,[2,84,108,115,159],[63,77,83,107,170]],
+    ["UDS BAG","GeoTax",3,[16],[]],
+    ["Uitagenda","Yard Digital Agency",0,[159],[]],
+    ["uMeet","Unisys",1,[50],[]],
+    ["Uniform Case Management","Uniform Case Management",0,[6,19,31,49,51,59,64,115,117,166,167],[]],
+    ["UNIT4 Decade","UNIT4",39,[54],[28,137,140]],
+    ["UNIT4 ERP(x)","UNIT4",11,[54],[28,53,74,78,94,111,123,140]],
+    ["UNIT4 Financials (voorheen Coda Financials)","UNIT4",29,[54,75],[28]],
+    ["uWork","Unisys",1,[50],[]],
+    ["Vacaturevinder","Stipter",0,[120],[]],
+    ["VastgoedBeheerSysteem VBSonline®","Metafoor Vastgoed en Software",31,[1,30,39,62,138],[28]],
+    ["VDSS","VDSS stopt gijzelsoftware/ransomware",0,[23,25,42,111,145],[]],
+    ["Veilig mailen (SEPPmail)","Verbynd",0,[9,10,25,81],[]],
+    ["Veilig Mobiel","Capgemini",0,[78,145],[]],
+    ["Veilig notities op straat met Straatnotes","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["VeldAssistent","TerraScope",0,[99],[]],
+    ["Veras","Sweco Nederland B.V.",6,[30,148],[]],
+    ["Verbynd Cyberdefense Managed Services","Verbynd",0,[3,8,19,25,55,56,129,157],[]],
+    ["Vergunningen Informatie Systeem (VIS)","xxllnc",9,[49,147],[]],
+    ["Vergunningverlening (VGS)","WoningNet",0,[34,49],[]],
+    ["Verkiezingsportal","TSA Verkiezingen",13,[150],[]],
+    ["Verloren of Gevonden","ilionx",3,[67,119],[28,48,50,87,88,153,170]],
+    ["Verseon E-Suite","Visma Circle",32,[2,12,14,23,39,48,50,51,64,166],[0,17,19,26,28,49,54,61,63,74,81,83,86,87,89,93,97,98,107,109,110,115,119,125,137,139,147,161,167]],
+    ["Vertex Objecten","xxllnc",17,[16],[]],
+    ["VIA (van inrichting naar milieubelastende activiteit)","GlobeScope",0,[20,30,146],[]],
+    ["VIND Antwoord","Sdu",3,[17,83,159],[36,38,70,77,84,87,88,115,169,170]],
+    ["VIND Informatiemanagement (i-Navigator, model-DSP)","Sdu",109,[12,13,14,15,48,49,50,64,83,115,167],[16,28,39,57,61,70,81,102,108,109,118,153,159,166]],
+    ["Virtuele Gemeente Assistent (Gem)","Maykin",0,[51],[]],
+    ["Voorrangverlening (VRS)","WoningNet",0,[34],[]],
+    ["VraagMijnOverheid - Interactief voorportaal voor de Woo","Thoughtful Oasis",0,[6,78,132,170],[]],
+    ["vrijBRP","Shift2",10,[17,34,57],[]],
+    ["VRiS","xxllnc",27,[16,21,162,163],[61,75]],
+    ["VRiS Berichtenverkeer","xxllnc",8,[60,63],[]],
+    ["VRiS E-Loket","xxllnc",21,[84,159,162],[]],
+    ["Waarderen (vervallen pakketversies)","Centric",9,[163],[]],
+    ["WachtlijstOplosser","ZorgInzicht",0,[161],[]],
+    ["Warmtetransitie Volgsysteem","Outbirds",0,[28,65,119],[]],
+    ["We Watch Buurtpreventie App","WeWatch Buurtpreventie",0,[97,99,145,146],[]],
+    ["WebGIS Publisher","NieuwlandGeo",2,[66],[17,28,76,77,97,99,108,159]],
+    ["WebIS Digikoppeling","BakerWare",0,[63,162],[]],
+    ["WebIS Digitale Balie","BakerWare",2,[17],[98]],
+    ["WebIS Digitale Post","BakerWare",0,[12,14],[]],
+    ["WebIS E-Formulieren","BakerWare",1,[51],[12,14]],
+    ["WebIS GIS-Portaal","BakerWare",0,[61,66],[]],
+    ["WebIS Historie","BakerWare",0,[12,14],[]],
+    ["WebIS Kwijtschelding","BakerWare",0,[75],[]],
+    ["WebIS Meet","BakerWare",0,[21],[]],
+    ["WebIS Mijn Overheid","BakerWare",0,[98],[]],
+    ["WebIS Mobiele Portal","BakerWare",0,[17,36],[]],
+    ["WebIS Notaris","BakerWare",0,[61],[]],
+    ["WebIS Onvermogen","BakerWare",0,[33],[]],
+    ["WebIS Portal (KCC)","BakerWare",0,[17,36],[]],
+    ["WebIS Rapportages","BakerWare",0,[28],[]],
+    ["WebIS Voormelding WOZ","BakerWare",0,[162],[]],
+    ["WebNext","PinkRoccade Local Government",5,[2,51,64,98,166],[]],
+    ["Webshop om abonnementen door inwoners te laten afsluiten op het gebied van cultuur/sport (Regeling schoolgaande kinderen)","Betty Blocks",1,[28],[63,159,169]],
+    ["Wereld van Werk","LDC Business",0,[73,120],[]],
+    ["Werkcentrum Centraal","NextHuman",0,[6,28,83,119],[]],
+    ["Werkervaring","LDC Business",0,[73,120],[]],
+    ["WhatsApp Business API","OBI4wan",4,[36,96],[41,86,124]],
+    ["Wijkteam app","Montr",0,[47,79,161],[]],
+    ["WikiXL™","ArchiXL",0,[83],[]],
+    ["WinSCP","Open Source pakketten",3,[81],[]],
+    ["WiSZ (overzicht managementinformatie W&I).","Stimulansz",4,[28],[54,64,73,109,161,166]],
+    ["WIZportaal","Stipter",22,[38,50,80,118,161,168],[2,5,25,28,43,44,45,48,49,51,59,60,63,64,70,79,84,95,98,104,115,120,124,151,153,166,167,169]],
+    ["Wordpress","Open Source pakketten",5,[159],[]],
+    ["Workboard procesmanagement","Fenêtre Online Solutions",0,[19,31,59],[]],
+    ["Workforce management","C-quential Roosterplaning",0,[111,112,121,123,140],[]],
+    ["X-Information","Blinqt",0,[28],[]],
+    ["X-Works","Blinqt",8,[47,73,79,161],[28,48,49,50,64,80,109,118,120,142,166]],
+    ["XDAP","Xerdi",0,[48,49],[]],
+    ["Xential","xential",75,[49],[109]],
+    ["Yarado RPA Software voor Gemeenten","Yarado",0,[9],[]],
+    ["Youforce","Youforce",76,[94,111,123],[]],
+    ["z Wmo App (ondersteuning keukentafelgesprek)","Stimulansz",0,[17,88,139,161,168],[]],
+    ["Zaak- en documentservices","Shift2",6,[153,166],[]],
+    ["Zaaksysteem op zak met Clean Street","Tiltshift - uitvoerend leiderschap in digitale transformatie",0,[153],[]],
+    ["Zaaksysteem.nl","xxllnc",40,[2,12,23,48,49,50,51,64,97,107,166,167],[28,44,61,66,83,86,87,89,93,98,110,115,119,137,142,147]],
+    ["ZakenBoxx","Gemboxx",0,[12,14,19,26,48,49,50,59,64,86,87,89,166,167],[]],
+    ["Zakenmagazijn","Centric",9,[166],[]],
+    ["Zelfredzaamheidmatrix","CompetenSYS",1,[169],[28,168]],
+    ["Zorg-Portaal","Verder Outsourcing",3,[79,161],[]],
+    ["ZorgAdmin","Prosoftware",1,[2],[]],
+    ["ZorgNed","ZorgNed Automatisering",14,[2,12,14,28,39,79,80,118,169],[26,48,49,51,57,59,63,84,87,88,92,93,98,115,154,158,161,166]],
+    ["Zorgportaal","Zorgverkeer",0,[39],[]],
+    ["ZorRo","Onited",0,[0,2,25,43,45,59,94,111,112,115,151,170],[]],
+    ["ZXY Cloud","ZXY Cloud",0,[30,39,48,66,124],[]],
+  ]
+};
+/* GEMMA_DATA:end */
+
+const GEMMA_ONLINE_URL = "https://www.gemmaonline.nl/wiki/GEMMA/id-";
+const SWC_EXPORT_URL = "https://www.softwarecatalogus.nl/swc/exports/csv/leveranciers_pakketten";
+const SWC_DOWNLOADS_URL = "https://www.softwarecatalogus.nl/Beschikbare%20downloads";
+
+function getSoftwareGemma(){ return state.softwareGemma || (state.softwareGemma = {}); }
+function gemmaKoppeling(app){ return getSoftwareGemma()[normName(app)] || null; }
+function setGemmaKoppeling(app, k){
+  const map = getSoftwareGemma();
+  if (!k) delete map[normName(app)];
+  else map[normName(app)] = { ...k, rc: (k.rc||[]).slice(), gewijzigd: new Date().toISOString() };
+}
+/* Bij samenvoegen of hernoemen: de koppeling gaat mee, tenzij de nieuwe naam er al een heeft */
+function verplaatsGemmaKoppeling(oudeNaam, nieuweNaam){
+  const map = state.softwareGemma;
+  const o = normName(oudeNaam), n = normName(nieuweNaam);
+  if (!map || o === n || !map[o]) return;
+  if (!map[n]) map[n] = map[o];
+  delete map[o];
+}
+
+/* Sleutel voor naamvergelijking: zonder accenten, tekst tussen haakjes, spaties en leestekens */
+function gemmaKey(s){
+  return (s||"").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, "");
+}
+const GEMMA_STOPWOORDEN = new Set(["de","het","een","en","van","voor","met","online","saas","suite","module","app",
+  "applicatie","gemeente","gemeenten","systeem","portal","portaal","platform","versie","web","cloud"]);
+function gemmaWoorden(s){
+  return new Set((s||"").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/\([^)]*\)/g, " ").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !GEMMA_STOPWOORDEN.has(w)));
+}
+
+/* Opzoektabellen, één keer opgebouwd. Een zelf ingelezen export wordt gebruikt als die nieuwer is. */
+let _gemmaIdx = null;
+function gemmaIndex(){
+  const cat = state.gemmaCatalogus;
+  const eigen = !!(cat && Array.isArray(cat.pk) && cat.pk.length && (cat.datum||"") > (GEMMA_DATA.swcDatum||""));
+  const sleutel = eigen ? `eigen:${cat.datum}:${cat.pk.length}` : "ingebouwd";
+  if (_gemmaIdx && _gemmaIdx.sleutel === sleutel) return _gemmaIdx;
+  const rc = new Map();   // naam in kleine letters -> { naam, id, bf:[{naam, pad}] }
+  for (const [naam, id, bfs] of GEMMA_DATA.rc){
+    rc.set(naam.toLowerCase(), { naam, id, bf: bfs.map(i => ({ naam: GEMMA_DATA.bf[i][0], pad: GEMMA_DATA.bf[i][1] })) });
+  }
+  // rc = referentiecomponenten waarvoor gemeenten het pakket gebruiken; extra = wat de leverancier daarnaast opgeeft
+  const pk = eigen
+    ? cat.pk.map(([naam, lev, n, rcs, extra]) => ({ naam, lev, n, rc: rcs.slice(), extra: (extra || []).slice() }))
+    : GEMMA_DATA.pk.map(([naam, lev, n, rcs, extra]) => ({ naam, lev, n,
+        rc: rcs.map(i => GEMMA_DATA.rc[i][0]), extra: (extra || []).map(i => GEMMA_DATA.rc[i][0]) }));
+  for (const p of pk){ p.key = gemmaKey(p.naam); p.keyLev = gemmaKey(p.lev + p.naam); p.woorden = gemmaWoorden(p.naam); }
+  _gemmaIdx = { sleutel, rc, pk, eigen, datum: eigen ? cat.datum : GEMMA_DATA.swcDatum };
+  return _gemmaIdx;
+}
+function gemmaRc(naam){ return gemmaIndex().rc.get((naam||"").toLowerCase()) || { naam, id: "", bf: [] }; }
+/* Pagina op GEMMA Online; nieuwere componenten zonder eigen pagina zoeken we op naam */
+function gemmaOnlineUrl(info){
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(info.id || "")
+    ? GEMMA_ONLINE_URL + info.id
+    : "https://www.gemmaonline.nl/index.php?title=Speciaal:Zoeken&search=" + encodeURIComponent(info.naam || "");
+}
+function gemmaPakket(naam, lev){
+  return gemmaIndex().pk.find(p => p.naam === naam && (!lev || p.lev === lev)) || null;
+}
+
+/* Processen (GEMMA-bedrijfsfuncties) bij een set referentiecomponenten, ontdubbeld en gesorteerd */
+function gemmaProcessenVanRc(rcNamen){
+  const m = new Map();
+  for (const r of (rcNamen||[])) for (const b of gemmaRc(r).bf){
+    const k = b.pad + "|" + b.naam;
+    if (!m.has(k)) m.set(k, b);
+  }
+  return [...m.values()].sort(gemmaProcesSorteer);
+}
+/* Op plek in het bedrijfsfunctiemodel, en daarbinnen op naam; zonder plek ('Overig') onderaan */
+function gemmaProcesSorteer(a, b){
+  return (!a.pad - !b.pad) || a.pad.localeCompare(b.pad, "nl") || a.naam.localeCompare(b.naam, "nl");
+}
+function gemmaProcessen(app){
+  const k = gemmaKoppeling(app);
+  return (!k || k.geen) ? [] : gemmaProcessenVanRc(k.rc);
+}
+/* Tekst om op te zoeken: pakket, referentiecomponenten en processen */
+function gemmaZoekVelden(app){
+  const k = gemmaKoppeling(app);
+  if (!k || k.geen) return [];
+  return [k.pakket, k.leverancier, ...(k.rc||[]), ...gemmaProcessenVanRc(k.rc).map(b => b.naam)].filter(Boolean);
+}
+
+/* Pakketten uit de Softwarecatalogus die qua naam bij een applicatie passen, beste eerst.
+   s = 100: dezelfde naam (eventueel met de leverancier ervoor); 70–90: de ene naam begint met
+   de andere; daaronder: gedeelde woorden. Alleen 100 wordt in de wizard vooraf aangevinkt. */
+function gemmaSuggesties(app, max = 5){
+  const a = gemmaKey(app);
+  if (!a) return [];
+  const aw = gemmaWoorden(app);
+  const uit = [];
+  for (const p of gemmaIndex().pk){
+    let s = 0;
+    if (p.key && (a === p.key || a === p.keyLev)) s = 100;
+    else if (p.key.length >= 4 && a.length >= 4 && (a.startsWith(p.key) || p.key.startsWith(a))){
+      s = 90 - Math.min(20, Math.abs(a.length - p.key.length));
+    } else if (aw.size && p.woorden.size){
+      let n = 0, lang = false;
+      for (const w of aw) if (p.woorden.has(w)){ n++; if (w.length >= 5) lang = true; }
+      if (n && lang) s = Math.round(60 * n / Math.max(aw.size, p.woorden.size));
+    }
+    if (s >= 30) uit.push({ p, s });
+  }
+  uit.sort((x,y)=> y.s - x.s || y.p.n - x.p.n || x.p.naam.localeCompare(y.p.naam, "nl"));
+  return uit.slice(0, max);
+}
+function gemmaKoppelingVanPakket(p){ return { pakket: p.naam, leverancier: p.lev, rc: p.rc.slice() }; }
+
+/* Cel in de softwaretabel: de eerste processen als labels, of een knop om te koppelen */
+function gemmaCelHTML(app){
+  const k = gemmaKoppeling(app);
+  const a = escapeHTML(app);
+  if (!k) return `<button class="ghost-btn" data-gemma="${a}" style="padding:3px 10px" title="Zoek het pakket in de Softwarecatalogus en zie welke processen het ondersteunt">+ Koppel GEMMA</button>`;
+  if (k.geen) return `<span class="gemma-leeg" data-gemma="${a}" title="Klik om dit te wijzigen">Niet in Softwarecatalogus</span>`;
+  const pr = gemmaProcessenVanRc(k.rc);
+  const titel = [k.pakket && `Pakket: ${k.pakket}${k.leverancier ? ` (${k.leverancier})` : ""}`,
+    `Referentiecomponent${(k.rc||[]).length === 1 ? "" : "en"}: ${(k.rc||[]).join(", ") || "geen"}`,
+    pr.length > 3 && `Processen: ${pr.map(b => b.naam).join(", ")}`, "Klik voor alle details"].filter(Boolean).join("\n");
+  if (!pr.length){
+    return `<span class="gemma-leeg" data-gemma="${a}" title="${escapeHTML(titel)}">${(k.rc||[]).length ? "Ondersteunend, geen vast proces" : "Nog geen referentiecomponent"}</span>`;
+  }
+  return `<div class="gemma-cel" data-gemma="${a}" title="${escapeHTML(titel)}">${pr.slice(0, 3).map(b =>
+    `<span class="gemma-chip">${escapeHTML(b.naam)}</span>`).join("")}${pr.length > 3 ? `<span class="gemma-meer">+${pr.length - 3}</span>` : ""}</div>`;
+}
+function gemmaProcesLijstHTML(pr){
+  const groepen = new Map();
+  for (const b of pr){
+    const g = b.pad || "Overig";
+    if (!groepen.has(g)) groepen.set(g, []);
+    groepen.get(g).push(b);
+  }
+  return [...groepen].map(([pad, lijst]) => `<div class="gemma-groep">
+      <div class="gemma-pad">${escapeHTML(pad)}</div>
+      <div class="gemma-chips">${lijst.map(b => `<span class="gemma-chip">${escapeHTML(b.naam)}</span>`).join("")}</div>
+    </div>`).join("");
+}
+
+/* Venster per applicatie: pakket, referentiecomponenten en de processen die daaruit volgen */
+function openGemmaKoppeling(app, onChange){
+  const bestaand = gemmaKoppeling(app);
+  let draft = bestaand ? JSON.parse(JSON.stringify(bestaand)) : null;   // null = nog niet gekoppeld
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal" style="max-width:660px;max-height:88vh;display:flex;flex-direction:column">
+      <h3 style="margin-bottom:4px">${escapeHTML(app)}</h3>
+      <div class="gemma-muted" style="margin-bottom:12px">Welke processen ondersteunt deze applicatie? De tool zoekt het pakket op in de Softwarecatalogus en leest in GEMMA welke processen bij de referentiecomponenten horen.</div>
+      <div id="gmBody" style="overflow:auto;flex:1;padding-right:2px"></div>
+      <div class="modal-actions">
+        ${bestaand ? `<button class="ghost-btn" id="gmWis" style="margin-right:auto">Koppeling verwijderen</button>` : ""}
+        <button class="secondary" id="gmCancel">Annuleren</button>
+        <button class="primary" id="gmSave">Opslaan</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const close = ()=> backdrop.remove();
+  backdrop.onclick = (e)=>{ if (e.target === backdrop) close(); };
+  backdrop.querySelector("#gmCancel").onclick = close;
+  const klaar = (k)=>{ setGemmaKoppeling(app, k); markDirty(); close(); if (onChange) onChange(); };
+  backdrop.querySelector("#gmSave").onclick = ()=> klaar(draft);
+  const wis = backdrop.querySelector("#gmWis");
+  if (wis) wis.onclick = ()=> klaar(null);
+
+  const body = backdrop.querySelector("#gmBody");
+  let sug = null;
+  function render(){
+    const idx = gemmaIndex();
+    let h = `<div class="gemma-sectie"><div class="gemma-kop">Pakket in de Softwarecatalogus</div>`;
+    if (draft && draft.geen){
+      h += `<div class="gemma-rij"><span class="gemma-muted">Staat niet in de Softwarecatalogus, bijvoorbeeld omdat het een eigen ontwikkeling is.</span>
+        <button class="ghost-btn" data-act="zoek">Toch een pakket kiezen…</button></div>`;
+    } else if (draft && draft.pakket){
+      const p = gemmaPakket(draft.pakket, draft.leverancier);
+      h += `<div class="gemma-rij"><span><b>${escapeHTML(draft.pakket)}</b>
+          <span class="gemma-muted">${escapeHTML(draft.leverancier || "")}${p ? ` · ${p.n} gemeente${p.n === 1 ? "" : "n"}` : ""}</span></span>
+        <button class="ghost-btn" data-act="zoek">Ander pakket…</button>
+        <button class="ghost-btn" data-act="geen">Staat er niet in</button></div>`;
+    } else if (draft){
+      h += `<div class="gemma-rij"><span class="gemma-muted">Geen pakket gekozen. De referentiecomponenten hieronder zijn met de hand gekozen.</span>
+        <button class="ghost-btn" data-act="zoek">Zoek in de Softwarecatalogus…</button></div>`;
+    } else {
+      sug = sug || gemmaSuggesties(app, 4);
+      h += sug.length
+        ? `<div class="gemma-muted" style="margin-bottom:6px">Bedoel je een van deze pakketten?</div>
+           <div class="gemma-sug">${sug.map((x, i) => `<button class="ghost-btn" data-sug="${i}">${escapeHTML(x.p.naam)} <span class="gemma-muted">${escapeHTML(x.p.lev)}</span></button>`).join("")}</div>`
+        : `<div class="gemma-muted">Geen pakket met een vergelijkbare naam gevonden.</div>`;
+      h += `<div class="gemma-rij" style="margin-top:8px">
+          <button class="ghost-btn" data-act="zoek">Zoek in de Softwarecatalogus…</button>
+          <button class="ghost-btn" data-act="geen">Staat er niet in</button></div>`;
+    }
+    h += `</div>`;
+
+    const rcs = (draft && !draft.geen) ? (draft.rc || []) : [];
+    const pakket = draft && draft.pakket ? gemmaPakket(draft.pakket, draft.leverancier) : null;
+    const heeft = (r)=> rcs.some(x => x.toLowerCase() === r.toLowerCase());
+    const kanOok = pakket ? [...pakket.rc, ...pakket.extra].filter(r => !heeft(r)) : [];
+    h += `<div class="gemma-sectie"><div class="gemma-kop">GEMMA-referentiecomponenten</div>
+      <div class="gemma-rc">${rcs.map((r, i) => {
+        const info = gemmaRc(r);
+        const label = info.id
+          ? `<a href="${escapeHTML(gemmaOnlineUrl(info))}" target="_blank" rel="noopener" title="Bekijk op GEMMA Online">${escapeHTML(r)}</a>`
+          : `<span title="Staat niet (meer) in GEMMA">${escapeHTML(r)}</span>`;
+        return `<span class="gemma-rc-chip">${label}<button data-rc-weg="${i}" title="Weghalen" aria-label="${escapeHTML(r)} weghalen">×</button></span>`;
+      }).join("")}${draft && draft.geen ? "" : `<button class="ghost-btn" data-act="rc">+ Referentiecomponent</button>`}</div>
+      ${draft && draft.pakket && rcs.length ? `<div class="gemma-muted" style="margin-top:6px">Overgenomen van het pakket: hiervoor gebruiken gemeenten het. Gebruiken jullie het voor minder? Haal weg wat niet klopt.</div>` : ""}
+      ${kanOok.length ? `<div class="gemma-kanook"><span class="gemma-muted">Ook mogelijk met dit pakket:</span> ${kanOok.map(r =>
+        `<button class="gemma-kanook-btn" data-rc-erbij="${escapeHTML(r)}" title="Toevoegen">+ ${escapeHTML(r)}</button>`).join("")}</div>` : ""}
+    </div>`;
+
+    const pr = gemmaProcessenVanRc(rcs);
+    h += `<div class="gemma-sectie"><div class="gemma-kop">Processen volgens GEMMA${pr.length ? ` <span class="gemma-tel">${pr.length}</span>` : ""}</div>`;
+    if (draft && draft.geen) h += `<div class="gemma-muted">Kies een referentiecomponent als je toch wilt zien welke processen erbij horen.</div>`;
+    else if (!rcs.length) h += `<div class="gemma-muted">Kies een pakket of een referentiecomponent, dan zie je hier de processen.</div>`;
+    else if (!pr.length) h += `<div class="gemma-muted">GEMMA koppelt ${rcs.length === 1 ? "deze referentiecomponent" : "deze referentiecomponenten"} niet aan een vast proces. Het gaat om een ondersteunende voorziening die veel processen tegelijk bedient, zoals zaak- of documentregistratie.</div>`;
+    else h += gemmaProcesLijstHTML(pr);
+    h += `</div>
+      <div class="gemma-bron">Bron: GEMMA-model van VNG Realisatie (release ${escapeHTML(GEMMA_DATA.gemmaRelease)}) en de Softwarecatalogus (export ${escapeHTML(idx.datum || "")}${idx.eigen ? ", zelf ingelezen" : ""}). GEMMA noemt deze processen bedrijfsfuncties.</div>`;
+    body.innerHTML = h;
+
+    body.querySelectorAll("[data-sug]").forEach(b => b.onclick = ()=>{ draft = gemmaKoppelingVanPakket(sug[+b.dataset.sug].p); render(); });
+    body.querySelectorAll("[data-rc-weg]").forEach(b => b.onclick = ()=>{ draft.rc.splice(+b.dataset.rcWeg, 1); render(); });
+    body.querySelectorAll("[data-rc-erbij]").forEach(b => b.onclick = ()=>{ draft.rc.push(b.dataset.rcErbij); render(); });
+    body.querySelectorAll("[data-act]").forEach(b => b.onclick = ()=>{
+      const act = b.dataset.act;
+      if (act === "zoek") openGemmaPakketKiezer(app, p => { draft = gemmaKoppelingVanPakket(p); render(); });
+      else if (act === "geen") { draft = { geen: true, rc: [] }; render(); }
+      else if (act === "rc") openGemmaRcKiezer(rcs, nieuw => {
+        draft = draft && !draft.geen ? { ...draft, rc: nieuw } : { rc: nieuw };
+        render();
+      });
+    });
+  }
+  render();
+}
+
+/* Zoek een pakket in de Softwarecatalogus (op naam of leverancier) */
+function openGemmaPakketKiezer(app, onPick){
+  openMergeSearchPicker({
+    titel: "Pakket kiezen uit de Softwarecatalogus",
+    beschrijvingHtml: `Zoek het pakket dat bij <b>${escapeHTML(app)}</b> hoort, op pakketnaam of leverancier. Je ziet per pakket hoeveel gemeenten het gebruiken en bij welke referentiecomponenten het hoort.`,
+    zoekPlaceholder: "Zoek pakket of leverancier…",
+    renderList: (listEl, q, close)=>{
+      let lijst;
+      if (!q) lijst = gemmaSuggesties(app, 8).map(x => x.p);
+      else {
+        const terms = q.split(/\s+/).filter(Boolean);
+        lijst = gemmaIndex().pk.filter(p => terms.every(t => (p.naam + " " + p.lev).toLowerCase().includes(t)))
+          .sort((a,b)=> b.n - a.n || a.naam.localeCompare(b.naam, "nl")).slice(0, 80);
+      }
+      if (!lijst.length){
+        listEl.innerHTML = `<div class="cat-empty" style="padding:14px 4px">${q ? "Geen pakket gevonden." : "Typ een deel van de pakketnaam of de leverancier."}</div>`;
+        return;
+      }
+      listEl.innerHTML = (q ? "" : `<div class="gemma-muted" style="margin:0 4px 6px">Suggesties op naam:</div>`) + lijst.map((p, i) => `
+        <div class="fb-afd-row gemma-pk-rij" data-i="${i}" style="justify-content:space-between;align-items:center;cursor:pointer">
+          <span style="min-width:0"><b>${escapeHTML(p.naam)}</b> <span class="gemma-muted">${escapeHTML(p.lev)} · ${p.n} gemeente${p.n === 1 ? "" : "n"}</span>
+            <span class="gemma-muted" style="display:block;font-size:11px">${escapeHTML(p.rc.join(", "))}${p.extra.length ? ` (en volgens de leverancier nog ${p.extra.length})` : ""}</span></span>
+          <button class="ghost-btn">Kies</button>
+        </div>`).join("");
+      listEl.querySelectorAll(".gemma-pk-rij").forEach(el => el.onclick = ()=>{ close(); onPick(lijst[+el.dataset.i]); });
+    }
+  });
+}
+
+/* Kies zelf referentiecomponenten uit GEMMA */
+function openGemmaRcKiezer(huidig, onSave){
+  const lijst = GEMMA_DATA.rc.filter(r => r[1]).map(r => r[0]);
+  for (const h of huidig) if (!lijst.some(n => n.toLowerCase() === h.toLowerCase())) lijst.push(h);
+  lijst.sort((a,b)=> a.localeCompare(b, "nl"));
+  const nieuw = huidig.slice();
+  openLinkEntityPicker({
+    titel: "Referentiecomponenten kiezen",
+    lijstLabel: "Referentiecomponenten uit GEMMA, met het aantal processen",
+    list: lijst,
+    getId: n => n.toLowerCase(),
+    rowLabel: n => { const c = gemmaRc(n).bf.length; return `${escapeHTML(n)} <span class="gemma-muted">${c ? `${c} proces${c === 1 ? "" : "sen"}` : "ondersteunend"}</span>`; },
+    legeMelding: "Er zijn geen referentiecomponenten.",
+    zoeken: true,
+    isLinked: n => huidig.some(h => h.toLowerCase() === n.toLowerCase()),
+    setLinked: (n, aan)=>{
+      const i = nieuw.findIndex(h => h.toLowerCase() === n.toLowerCase());
+      if (aan && i < 0) nieuw.push(n);
+      if (!aan && i >= 0) nieuw.splice(i, 1);
+    },
+    nieuw: { type: "geen" }
+  }, ()=> onSave(nieuw));
+}
+
+/* Alle applicaties zonder koppeling in één keer koppelen, met suggesties op naam */
+function openGemmaWizard(onDone){
+  const rijen = allSoftwareGlobal().filter(n => !gemmaKoppeling(n)).map(app => {
+    const sug = gemmaSuggesties(app, 5);
+    return { app, sug, gekozen: sug.length ? sug[0].p : null, aan: !!(sug.length && sug[0].s === 100), geen: false };
+  });
+  rijen.sort((x,y)=> (y.sug[0]?.s || 0) - (x.sug[0]?.s || 0) || x.app.localeCompare(y.app, "nl"));
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal" style="max-width:860px;max-height:88vh;display:flex;flex-direction:column">
+      <h3 style="margin-bottom:4px">Applicaties koppelen aan de Softwarecatalogus</h3>
+      <div class="gemma-muted" style="margin-bottom:10px">Voor elke applicatie zonder koppeling zoekt de tool een pakket met dezelfde of een vergelijkbare naam. Via het pakket weet de tool de GEMMA-referentiecomponenten, en daarmee de processen. Vink aan wat klopt. Een exacte naam staat al aangevinkt.</div>
+      <div id="gwLijst" style="overflow:auto;flex:1;padding-right:2px"></div>
+      <div class="gemma-bron" id="gwBron" style="margin-top:10px"></div>
+      <div class="modal-actions">
+        <button class="secondary" id="gwCancel">Annuleren</button>
+        <button class="primary" id="gwSave"></button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const close = ()=> backdrop.remove();
+  backdrop.onclick = (e)=>{ if (e.target === backdrop) close(); };
+  backdrop.querySelector("#gwCancel").onclick = close;
+  const lijstEl = backdrop.querySelector("#gwLijst");
+  const saveBtn = backdrop.querySelector("#gwSave");
+
+  const pakketOpties = (r)=>{
+    const opts = r.sug.map(x => x.p);
+    if (r.gekozen && !opts.includes(r.gekozen)) opts.unshift(r.gekozen);
+    return opts;
+  };
+  function telling(){
+    const n = rijen.filter(r => (r.aan && r.gekozen) || r.geen).length;
+    saveBtn.textContent = n ? `${n} koppeling${n === 1 ? "" : "en"} opslaan` : "Opslaan";
+    saveBtn.disabled = !n;
+  }
+  function rijHTML(r, i){
+    const opts = pakketOpties(r);
+    const pr = r.gekozen ? gemmaProcessenVanRc(r.gekozen.rc) : [];
+    const gevolg = r.geen ? "Wordt gemarkeerd als: staat niet in de Softwarecatalogus"
+      : r.gekozen ? `${r.gekozen.rc.join(", ")} · ${pr.length ? `${pr.length} proces${pr.length === 1 ? "" : "sen"}` : "ondersteunend, geen vast proces"}`
+        + (r.gekozen.rc.length > 3 ? ". Breed pakket: kijk na het opslaan welke onderdelen jullie echt gebruiken." : "") : "";
+    return `<div class="gemma-wiz-rij${r.aan || r.geen ? " is-aan" : ""}">
+      <label class="gemma-wiz-app"><input type="checkbox" data-aan="${i}" ${r.aan && r.gekozen ? "checked" : ""} ${r.gekozen ? "" : "disabled"}> <b>${escapeHTML(r.app)}</b>${
+        r.gekozen && r.sug[0] && r.sug[0].s === 100 && r.sug[0].p === r.gekozen ? ` <span class="gemma-wiz-exact" title="Zelfde naam als in de Softwarecatalogus">zelfde naam</span>` : ""}</label>
+      <div class="gemma-wiz-keuze">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${opts.length ? `<select data-sel="${i}">${opts.map((p, j) => `<option value="${j}" ${p === r.gekozen ? "selected" : ""}>${escapeHTML(p.naam)} — ${escapeHTML(p.lev)}</option>`).join("")}<option value="zoek">Ander pakket zoeken…</option></select>`
+            : `<button class="ghost-btn" data-zoek="${i}">Zoek pakket…</button>`}
+          <button class="ghost-btn${r.geen ? " active" : ""}" data-geen="${i}" title="Markeer als: staat niet in de Softwarecatalogus, bijvoorbeeld een eigen ontwikkeling">Staat er niet in</button>
+        </div>
+        ${gevolg ? `<div class="gemma-muted" style="font-size:11.5px;margin-top:3px">${escapeHTML(gevolg)}</div>` : ""}
+      </div>
+    </div>`;
+  }
+  function render(){
+    const met = [], zonder = [];
+    rijen.forEach((r, i) => ((r.sug.length || r.gekozen) ? met : zonder).push(rijHTML(r, i)));
+    let h = "";
+    if (!rijen.length) h = `<div class="cat-empty" style="padding:20px;text-align:center">Alle applicaties zijn al gekoppeld. Wijzig een koppeling via de kolom Processen in de softwarelijst.</div>`;
+    if (met.length) h += `<div class="gemma-kop" style="margin:0 0 6px">Met een suggestie (${met.length})</div>${met.join("")}`;
+    if (zonder.length) h += `<details class="gemma-wiz-zonder" ${met.length ? "" : "open"}><summary>Zonder suggestie (${zonder.length})</summary>${zonder.join("")}</details>`;
+    const open = lijstEl.querySelector(".gemma-wiz-zonder")?.open;
+    const scroll = lijstEl.scrollTop;
+    lijstEl.innerHTML = h;
+    if (open) lijstEl.querySelector(".gemma-wiz-zonder").open = true;
+    lijstEl.scrollTop = scroll;
+    telling();
+
+    lijstEl.querySelectorAll("[data-aan]").forEach(c => c.onchange = ()=>{ const r = rijen[+c.dataset.aan]; r.aan = c.checked; if (c.checked) r.geen = false; render(); });
+    lijstEl.querySelectorAll("[data-geen]").forEach(b => b.onclick = ()=>{ const r = rijen[+b.dataset.geen]; r.geen = !r.geen; if (r.geen) r.aan = false; render(); });
+    const zoek = (r)=> openGemmaPakketKiezer(r.app, p => { r.gekozen = p; r.aan = true; r.geen = false; render(); });
+    lijstEl.querySelectorAll("[data-zoek]").forEach(b => b.onclick = ()=> zoek(rijen[+b.dataset.zoek]));
+    lijstEl.querySelectorAll("[data-sel]").forEach(s => s.onchange = ()=>{
+      const r = rijen[+s.dataset.sel];
+      if (s.value === "zoek"){ render(); zoek(r); return; }
+      r.gekozen = pakketOpties(r)[+s.value]; r.aan = true; r.geen = false; render();
+    });
+  }
+  function renderBron(){
+    const idx = gemmaIndex();
+    const el = backdrop.querySelector("#gwBron");
+    el.innerHTML = `Pakketten uit de Softwarecatalogus, export van ${escapeHTML(idx.datum || "onbekende datum")}${idx.eigen ? " (zelf ingelezen)" : ""}.
+      Nieuwere nodig? <a href="${SWC_EXPORT_URL}" target="_blank" rel="noopener">Download de export Alle pakketten</a> en
+      <button id="gwImport" class="gemma-link-btn">lees hem hier in</button>.<input type="file" id="gwFile" accept=".csv,text/csv" hidden>`;
+    const inp = el.querySelector("#gwFile");
+    el.querySelector("#gwImport").onclick = ()=> inp.click();
+    inp.onchange = async ()=>{
+      const f = inp.files[0];
+      if (!f) return;
+      try{
+        const cat = await leesSoftwarecatalogusExport(f);
+        state.gemmaCatalogus = cat;
+        markDirty();
+        const idx2 = gemmaIndex();
+        for (const r of rijen){
+          r.sug = gemmaSuggesties(r.app, 5);
+          if (!r.aan) r.gekozen = r.sug.length ? r.sug[0].p : null;
+          else r.gekozen = idx2.pk.find(p => p.naam === r.gekozen.naam && p.lev === r.gekozen.lev) || r.gekozen;
+        }
+        alert(idx2.eigen
+          ? `Ingelezen: ${cat.pk.length} pakketten uit de export van ${cat.datum}.`
+          : `Ingelezen, maar deze export (${cat.datum}) is niet nieuwer dan de ingebouwde lijst (${GEMMA_DATA.swcDatum}). De tool blijft de ingebouwde lijst gebruiken.`);
+        renderBron(); render();
+      }catch(err){
+        alert("Inlezen is niet gelukt: " + (err && err.message ? err.message : err));
+      }
+      inp.value = "";
+    };
+  }
+  saveBtn.onclick = ()=>{
+    for (const r of rijen){
+      if (r.geen) setGemmaKoppeling(r.app, { geen: true, rc: [] });
+      else if (r.aan && r.gekozen) setGemmaKoppeling(r.app, gemmaKoppelingVanPakket(r.gekozen));
+    }
+    markDirty(); close();
+    if (onDone) onDone();
+  };
+  renderBron();
+  render();
+}
+
+/* Eenvoudige CSV-lezer (aanhalingstekens, puntkomma's en regeleinden binnen een veld) */
+function parseCsvTekst(tekst, sep = ";"){
+  const rijen = [];
+  let rij = [], veld = "", inQ = false;
+  tekst = tekst.replace(/^﻿/, "");
+  for (let i = 0; i < tekst.length; i++){
+    const c = tekst[i];
+    if (inQ){
+      if (c === '"'){ if (tekst[i + 1] === '"'){ veld += '"'; i++; } else inQ = false; }
+      else veld += c;
+    } else if (c === '"') inQ = true;
+    else if (c === sep){ rij.push(veld); veld = ""; }
+    else if (c === "\n" || c === "\r"){
+      if (c === "\r" && tekst[i + 1] === "\n") i++;
+      rij.push(veld); rijen.push(rij); rij = []; veld = "";
+    } else veld += c;
+  }
+  if (veld !== "" || rij.length){ rij.push(veld); rijen.push(rij); }
+  return rijen;
+}
+/* Lees de export "Alle pakketten" van de Softwarecatalogus (CSV) in tot een compacte lijst */
+async function leesSoftwarecatalogusExport(file){
+  const rijen = parseCsvTekst(await file.text(), ";");
+  const kop = (rijen.shift() || []).map(h => h.trim().toLowerCase());
+  const kol = (n)=> kop.indexOf(n.toLowerCase());
+  const iNaam = kol("Pakket Naam"), iLev = kol("Leverancier Naam"), iId = kol("Pakket ID"), iN = kol("Pakket aantal gemeenten");
+  const iRcl = kol("Referentiecomponenten leverancier"), iRcg = kol("Referentiecomponenten gemeente");
+  if (iNaam < 0 || (iRcl < 0 && iRcg < 0)){
+    throw new Error("dit lijkt niet op de export Alle pakketten van de Softwarecatalogus. De kolommen Pakket Naam en Referentiecomponenten ontbreken.");
+  }
+  const pk = new Map();
+  const splits = (s)=> (s || "").split(",").map(x => x.trim()).filter(Boolean);
+  for (const r of rijen){
+    const naam = (r[iNaam] || "").trim();
+    if (!naam) continue;
+    const lev = iLev >= 0 ? (r[iLev] || "").trim() : "";
+    const id = iId >= 0 && r[iId] ? r[iId] : naam + "|" + lev;
+    const p = pk.get(id) || { naam, lev, n: 0, rcl: new Set(), rcg: new Set() };
+    pk.set(id, p);
+    const n = parseInt(iN >= 0 ? r[iN] : "", 10);
+    if (n > p.n) p.n = n;
+    if (iRcl >= 0) splits(r[iRcl]).forEach(x => p.rcl.add(x));
+    if (iRcg >= 0) splits(r[iRcg]).forEach(x => p.rcg.add(x));
+  }
+  const sorteer = (set)=> [...set].sort((a,b)=> a.localeCompare(b, "nl"));
+  const lijst = [...pk.values()]
+    .map(p => {
+      const gebruik = p.rcg.size ? p.rcg : p.rcl;
+      return [p.naam, p.lev, p.n, sorteer(gebruik), sorteer([...p.rcl].filter(x => !gebruik.has(x)))];
+    })
+    .filter(p => p[3].length)
+    .sort((a,b)=> a[0].localeCompare(b[0], "nl"));
+  if (!lijst.length) throw new Error("er staan geen pakketten met referentiecomponenten in dit bestand.");
+  const m = /_(\d{4})(\d{2})(\d{2})_/.exec(file.name || "");
+  const datum = m ? `${m[1]}-${m[2]}-${m[3]}` : new Date(file.lastModified || Date.now()).toISOString().slice(0, 10);
+  return { datum, pk: lijst };
 }
 
 /* ---------- Applicatie-overzicht exporteren (deelbaar HTML-bestand) ----------
@@ -7066,7 +9092,7 @@ function runGlobalSearch(q){
 
   // Software
   add("software", "Software", "software", allSoftwareGlobal()
-    .filter(n => zoekMatch(terms, n, softwareMeta(n).middelId))
+    .filter(n => zoekMatch(terms, n, softwareMeta(n).middelId, gemmaZoekVelden(n)))
     .map(n => {
       const afdl = afdelingenForSoftware(n);
       return { titel: n, icon: "software",
@@ -10023,10 +12049,53 @@ function renderProcessenView(main){
   }
   html += `</div></div></details>`;
 
+  // Processen volgens GEMMA: per bedrijfsfunctie de applicaties die hem ondersteunen
+  const perProces = new Map();   // pad|naam -> { b, apps[] }
+  let aantalGekoppeld = 0;
+  for (const app of allSoftwareGlobal()){
+    const pr = gemmaProcessen(app);
+    if (pr.length) aantalGekoppeld++;
+    for (const b of pr){
+      const k = b.pad + "|" + b.naam;
+      if (!perProces.has(k)) perProces.set(k, { b, apps: [] });
+      perProces.get(k).apps.push(app);
+    }
+  }
+  const gemmaRijen = [...perProces.values()].sort((x,y)=> gemmaProcesSorteer(x.b, y.b));
+  html += `<div class="card" style="margin-top:14px">
+    <h4 style="margin:0 0 4px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center">
+      <span>Processen volgens GEMMA</span>
+      <span style="font-size:12px;color:var(--muted);font-weight:400">${gemmaRijen.length}</span>
+    </h4>
+    <div class="gemma-muted" style="margin-bottom:12px">Welke applicaties ondersteunen welk proces? Dit volgt uit de koppeling van je applicaties aan de Softwarecatalogus en GEMMA (bij ICT → Software). GEMMA noemt deze processen bedrijfsfuncties.</div>`;
+  if (!gemmaRijen.length){
+    html += `<div class="gemma-muted">${aantalGekoppeld ? "" : "Nog geen applicaties gekoppeld. "}<button class="gemma-link-btn" id="naarSwGemma">Koppel applicaties bij ICT → Software</button></div>`;
+  } else {
+    let vorigPad = null;
+    html += `<div>`;
+    for (const r of gemmaRijen){
+      if (r.b.pad !== vorigPad){
+        html += `<div class="gemma-pad" style="margin:${vorigPad === null ? 0 : 12}px 0 4px 12px">${escapeHTML(r.b.pad || "Overig")}</div>`;
+        vorigPad = r.b.pad;
+      }
+      html += `<div class="gemma-proc-rij">
+        <div class="gemma-proc-naam">${escapeHTML(r.b.naam)}</div>
+        <div class="overlap-afds">${r.apps.sort((a,b)=> a.localeCompare(b, "nl")).map(a => `<span class="afd-link" data-gemma-app="${escapeHTML(a)}">${escapeHTML(a)}</span>`).join("")}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+
   main.innerHTML = html;
-  main.querySelectorAll(".afd-link").forEach(el => {
+  main.querySelectorAll(".afd-link[data-afd]").forEach(el => {
     el.onclick = ()=>{ activeView = el.dataset.afd; renderSidebar(); renderMain(); };
   });
+  main.querySelectorAll("[data-gemma-app]").forEach(el => {
+    el.onclick = ()=> openGemmaKoppeling(el.dataset.gemmaApp, ()=> renderMain());
+  });
+  const naarSw = main.querySelector("#naarSwGemma");
+  if (naarSw) naarSw.onclick = ()=> navTo("software");
 }
 
 /* ---------- Standaarden (open- en informatiestandaarden) ----------
@@ -10938,6 +13007,7 @@ function renderSoftwareView(main){
         <div class="sub" id="swSubtitle"></div>
       </div>
       <div class="toolbar">
+        <button class="tb-licht" id="swGemmaBtn" title="Koppel applicaties aan pakketten uit de GEMMA Softwarecatalogus en zie welke processen ze ondersteunen">${faIcon("processen")} GEMMA koppelen</button>
         <button class="ghost-btn" id="swExportOverzicht" title="Exporteer een deelbaar overzicht van afdelingen, applicaties en functioneel beheerders">${faIcon("export")} Overzicht exporteren</button>
       </div>
     </div>
@@ -10945,7 +13015,7 @@ function renderSoftwareView(main){
     <div class="sw-toolbar">
       <div class="sw-search-field">
         <span class="icon">${faIcon("search")}</span>
-        <input id="swSearchInput" placeholder="Zoek op naam, Middel-ID, afdeling of beheerder" value="${escapeHTML(swSearch)}">
+        <input id="swSearchInput" placeholder="Zoek op naam, Middel-ID, afdeling, beheerder of proces" value="${escapeHTML(swSearch)}">
         <button id="swSearchClear" class="ghost-btn" style="padding:2px 8px;display:${swSearch?'inline':'none'}">×</button>
       </div>
       <div class="sw-filters" id="swFilters"></div>
@@ -10964,10 +13034,12 @@ function renderSoftwareView(main){
       name,
       afdelingen: afdelingenForSoftware(name),
       beheerders: beheerdersForSoftware(name),
-      meta: softwareMeta(name)
+      meta: softwareMeta(name),
+      gemma: gemmaKoppeling(name)
     }));
 
     const total = rows.length;
+    const totZonderGemma = rows.filter(r => !r.gemma).length;
     const totWithFB = rows.filter(r => r.beheerders.length).length;
     const totWithoutFB = total - totWithFB;
     const totWithMid = rows.filter(r => r.meta.middelId).length;
@@ -10980,6 +13052,7 @@ function renderSoftwareView(main){
     else if (swFilter === "missing-mid") rows = rows.filter(r => !r.meta.middelId);
     else if (swFilter === "biv-high") rows = rows.filter(r => r.meta.bivGemiddelde != null && r.meta.bivGemiddelde >= 2);
     else if (swFilter === "global") rows = rows.filter(r => r.afdelingen.length === 0);
+    else if (swFilter === "no-gemma") rows = rows.filter(r => !r.gemma);
 
     // Search
     const q = (swSearch||"").toLowerCase().trim();
@@ -10992,6 +13065,7 @@ function renderSoftwareView(main){
           if (beheerderNaam(b).toLowerCase().includes(q)) return true;
           if (beheerderEmail(b).toLowerCase().includes(q)) return true;
         }
+        if (gemmaZoekVelden(r.name).some(v => v.toLowerCase().includes(q))) return true;
         return false;
       });
     }
@@ -11003,7 +13077,7 @@ function renderSoftwareView(main){
 
     // Subtitle
     main.querySelector("#swSubtitle").textContent =
-      `${total} unieke applicaties · ${totWithFB} met FB · ${totWithMid} met Middel-ID${ (q || swFilter !== "all") ? ` · ${rows.length} getoond` : "" }`;
+      `${total} unieke applicaties · ${totWithFB} met FB · ${totWithMid} met Middel-ID · ${total - totZonderGemma} met GEMMA${ (q || swFilter !== "all") ? ` · ${rows.length} getoond` : "" }`;
 
     // Chips (active class + telling)
     const chips = [
@@ -11011,7 +13085,8 @@ function renderSoftwareView(main){
       { id:"missing-mid", label:"Zonder Middel-ID", count:totWithoutMid },
       { id:"no-fb", label:"Zonder FB", count:totWithoutFB },
       { id:"biv-high", label:"BIV ≥ 2", count:totHighBIV },
-      { id:"global", label:"Globale lijst", count:totGlobal }
+      { id:"global", label:"Globale lijst", count:totGlobal },
+      { id:"no-gemma", label:"Zonder GEMMA", count:totZonderGemma }
     ];
     const chipsEl = main.querySelector("#swFilters");
     chipsEl.innerHTML = chips.map(c => `<button class="filter-chip${swFilter===c.id?' active':''}" data-filter="${c.id}">${c.label}<span class="chip-count">${c.count}</span></button>`).join("");
@@ -11023,7 +13098,7 @@ function renderSoftwareView(main){
     const bodyEl = main.querySelector("#swTableBody");
     let html = `<div class="sw-row sw-head">
       <div>Applicatie</div><div>Middel-ID</div><div>BIV</div>
-      <div>Gebruikt in</div><div>Functioneel beheerder(s)</div><div></div>
+      <div>Gebruikt in</div><div>Functioneel beheerder(s)</div><div title="Processen die de applicatie volgens GEMMA ondersteunt">Processen (GEMMA)</div><div></div>
     </div>`;
     if (!rows.length){
       html += `<div style="padding:30px 16px;text-align:center;color:var(--muted);font-size:13px">Geen software gevonden voor deze zoekopdracht / filter.</div>`;
@@ -11054,6 +13129,7 @@ function renderSoftwareView(main){
               + ` <button class="ghost-btn" data-link-sw="${escapeHTML(r.name)}" style="padding:2px 8px">+</button>`
               : `<span class="sw-missing">— <button class="ghost-btn" data-link-sw="${escapeHTML(r.name)}">Koppel FB</button></span>`}
           </div>
+          <div class="sw-gemma">${gemmaCelHTML(r.name)}</div>
           <div class="sw-actions">
             <button class="ghost-btn" data-replace-sw="${escapeHTML(r.name)}" title="Vervang deze applicatie door (voeg samen met) een andere uit de lijst" style="padding:2px 8px">⇄</button>
             <button class="sw-del" data-del-sw="${escapeHTML(r.name)}" title="Verwijder applicatie">×</button>
@@ -11074,6 +13150,9 @@ function renderSoftwareView(main){
     });
     bodyEl.querySelectorAll("[data-link-afd]").forEach(el => {
       el.onclick = ()=> openLinkSoftwareToAfdelingen(el.dataset.linkAfd, ()=>{ updateTable(); renderSidebar(); });
+    });
+    bodyEl.querySelectorAll("[data-gemma]").forEach(el => {
+      el.onclick = ()=> openGemmaKoppeling(el.dataset.gemma, updateTable);
     });
     bodyEl.querySelectorAll("[data-replace-sw]").forEach(el => {
       el.onclick = ()=> openReplaceSoftware(el.dataset.replaceSw, ()=>{ updateTable(); renderSidebar(); });
@@ -11112,6 +13191,7 @@ function renderSoftwareView(main){
   };
 
   main.querySelector("#swMergeBtn").onclick = ()=> openMergeWizard(()=>{ updateTable(); renderSidebar(); });
+  main.querySelector("#swGemmaBtn").onclick = ()=> openGemmaWizard(updateTable);
 
   updateTable();
 }
@@ -16188,7 +18268,7 @@ const HELP_SECTIES = [
    "software"
   ],
   "nav": "software",
-  "tekst": "Onder **ICT → Software** staat de catalogus van alle applicaties, met de afdelingen die ze gebruiken en de functioneel beheerders.\n\n- **Zoeken** op naam, Middel-ID, afdeling of beheerder.\n- **Filters**: *Alle*, *Zonder Middel-ID*, *Zonder FB* (zonder functioneel beheerder), *BIV ≥ 2* (hoge BIV-classificatie) en *Globale lijst* (applicaties die nog niet aan een afdeling gekoppeld zijn).\n- **+ Koppel afdeling** en **Koppel FB** koppelen een applicatie aan afdelingen of beheerders.\n- **⇄ Vervangen**: voeg een applicatie samen met een andere uit de lijst. De applicatie met een Middel-ID is altijd leidend en krijgt de koppelingen van de ander erbij.\n- **Vind duplicaten**: zoekt applicaties die twee keer voorkomen, één keer met en één keer zonder Middel-ID, zodat je ze kunt samenvoegen of negeren.\n- **×** verwijdert een applicatie overal.\n- **Overzicht exporteren**: een deelbaar overzicht per sector en afdeling, met applicaties en beheerders.\n- **Importeren uit Topdesk**: via Instellingen lees je een Excel-export in met Middel-ID, naam en BIV-classificatie. Je ziet eerst een voorvertoning van wat er verandert."
+  "tekst": "Onder **ICT → Software** staat de catalogus van alle applicaties, met de afdelingen die ze gebruiken en de functioneel beheerders.\n\n- **Zoeken** op naam, Middel-ID, afdeling of beheerder.\n- **Filters**: *Alle*, *Zonder Middel-ID*, *Zonder FB* (zonder functioneel beheerder), *BIV ≥ 2* (hoge BIV-classificatie) en *Globale lijst* (applicaties die nog niet aan een afdeling gekoppeld zijn).\n- **+ Koppel afdeling** en **Koppel FB** koppelen een applicatie aan afdelingen of beheerders.\n- **⇄ Vervangen**: voeg een applicatie samen met een andere uit de lijst. De applicatie met een Middel-ID is altijd leidend en krijgt de koppelingen van de ander erbij.\n- **Vind duplicaten**: zoekt applicaties die twee keer voorkomen, één keer met en één keer zonder Middel-ID, zodat je ze kunt samenvoegen of negeren.\n- **×** verwijdert een applicatie overal.\n- **Overzicht exporteren**: een deelbaar overzicht per sector en afdeling, met applicaties en beheerders.\n- **Importeren uit Topdesk**: via Instellingen lees je een Excel-export in met Middel-ID, naam en BIV-classificatie. Je ziet eerst een voorvertoning van wat er verandert.\n\n# Processen volgens GEMMA\nIn de kolom **Processen (GEMMA)** zie je welke processen een applicatie ondersteunt. De tool haalt dat uit twee openbare bronnen van VNG Realisatie: de **GEMMA Softwarecatalogus** en de **GEMMA**-architectuur. De stappen zijn: applicatie → pakket in de Softwarecatalogus → GEMMA-referentiecomponenten (zoals *Wmo-component*) → processen. GEMMA noemt die processen *bedrijfsfuncties*, bijvoorbeeld *Voorzieningenverstrekking*.\n- **GEMMA koppelen** (boven de lijst): de tool zoekt voor alle applicaties zonder koppeling een pakket met dezelfde of een vergelijkbare naam. Een exacte naam staat al aangevinkt. De rest vink je zelf aan, of je kiest *Ander pakket zoeken…*. Met **Staat er niet in** markeer je bijvoorbeeld een eigen ontwikkeling.\n- **Klik in de kolom** voor het venster van één applicatie. Daar zie je het pakket, de referentiecomponenten en alle processen, gegroepeerd zoals in GEMMA. Klik op een referentiecomponent voor de uitleg op GEMMA Online.\n- Bij een pakket neemt de tool de referentiecomponenten over **waarvoor gemeenten het pakket gebruiken**. Brede pakketten, zoals een servicedesk- of zaaksysteem, hebben er veel. Haal met **×** weg wat jullie niet gebruiken. Met **+ Referentiecomponent**, of met de knoppen bij *Ook mogelijk met dit pakket*, voeg je er een toe. Je kunt ook zonder pakket alleen een referentiecomponent kiezen.\n- Sommige referentiecomponenten zijn **ondersteunend**, zoals zaak- of documentregistratie. GEMMA koppelt die niet aan een vast proces.\n- **Zoeken** werkt ook op pakket, referentiecomponent en proces. Het filter **Zonder GEMMA** toont de applicaties die nog niet gekoppeld zijn.\n- Per proces zie je de applicaties onder **Kennis → Processen**.\n- De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Onderaan het venster staat van welke datum ze zijn. Er gaat niets over je applicaties naar buiten. Wil je een nieuwere pakketlijst? Download in de wizard de export *Alle pakketten* en lees hem in."
  },
  {
   "id": "kennis",
@@ -16201,7 +18281,7 @@ const HELP_SECTIES = [
    "wetten"
   ],
   "nav": "processen",
-  "tekst": "Onder **Kennis** vind je twee overzichten over alle afdelingen heen (daarnaast staan er **Beleid**, **Standaarden** en **Eisen (PvE)**, met een eigen uitleg):\n- **Processen**: alle hoofdprocessen. Bovenaan staan de **overlappende processen**, die bij meerdere afdelingen voorkomen, met de afdelingen erbij. Daaronder staan de processen die bij één afdeling horen. Klik op een afdeling om ernaartoe te gaan.\n- **Wet- en regelgeving**: hetzelfde voor wetten en regelingen, zodat je ziet welke wetten voor meerdere afdelingen relevant zijn.\n\nProcessen en wetten zelf voeg je toe bij de afdeling, op het tabblad **Processen & wetten**. Overlap wordt herkend op naam: gebruik dus overal dezelfde schrijfwijze."
+  "tekst": "Onder **Kennis** vind je twee overzichten over alle afdelingen heen (daarnaast staan er **Beleid**, **Standaarden** en **Eisen (PvE)**, met een eigen uitleg):\n- **Processen**: alle hoofdprocessen. Bovenaan staan de **overlappende processen**, die bij meerdere afdelingen voorkomen, met de afdelingen erbij. Daaronder staan de processen die bij één afdeling horen. Klik op een afdeling om ernaartoe te gaan. Onderaan staat **Processen volgens GEMMA**: per proces de applicaties die het ondersteunen, op basis van de GEMMA-koppeling bij ICT → Software. Klik op een applicatie om de koppeling te bekijken of te wijzigen.\n- **Wet- en regelgeving**: hetzelfde voor wetten en regelingen, zodat je ziet welke wetten voor meerdere afdelingen relevant zijn.\n\nProcessen en wetten zelf voeg je toe bij de afdeling, op het tabblad **Processen & wetten**. Overlap wordt herkend op naam: gebruik dus overal dezelfde schrijfwijze."
  },
  {
   "id": "beleid",
@@ -21893,6 +23973,7 @@ function showSoftwareImportPreview(plan, filename){
     };
     for (const x of plan.updated){
       const it = x.match.item;
+      verplaatsGemmaKoppeling(it.name, x.incoming.name);
       it.name = x.incoming.name;
       it.middelId = x.incoming.middelId;
       it.bivGemiddelde = x.incoming.bivGemiddelde;
