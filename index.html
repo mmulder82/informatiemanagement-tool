@@ -321,6 +321,8 @@
   .set-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
   .set-row:last-child{border-bottom:none}
   .set-row:hover{background:var(--panel-soft)}
+  .set-row.set-row-flits{animation:setRowFlits 2s ease-out}
+  @keyframes setRowFlits{0%,35%{background:var(--accent-soft)}100%{background:transparent}}
   .set-row .ic{font-size:16px;width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   .set-row .tit{font-size:13.5px;font-weight:500;color:var(--text)}
   .set-row .desc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
@@ -1805,6 +1807,16 @@
   .gemma-bron{font-size:11.5px;color:var(--muted);line-height:1.5}
   .gemma-bron a{color:var(--accent)}
   .gemma-link-btn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+  .swc-status{font-size:13px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+  .swc-stappen{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.55}
+  .swc-stappen li{margin-bottom:8px}
+  .swc-stappen a{color:var(--accent)}
+  .swc-kies{margin-left:4px;padding:5px 12px;border-radius:7px;border:0;font-size:13px;font-weight:500;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  .swc-kies:hover{background:var(--accent);color:#fff}
+  .swc-melding{font-size:12.5px;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+  .swc-melding.ok{background:rgba(16,124,65,.09);color:#0e6b38}
+  .swc-melding.warn{background:#fff4e5;color:#8a4a00}
+  .swc-melding.fout{background:rgba(215,0,21,.07);color:var(--danger)}
   .gemma-wiz-rij{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:12px;align-items:start;padding:8px 10px;border-radius:8px}
   .gemma-wiz-rij:nth-child(even){background:var(--panel-soft)}
   .gemma-wiz-rij.is-aan{background:rgba(16,124,65,.06)}
@@ -2168,8 +2180,14 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.60.0";
+const APP_VERSION = "4.61.0";
 const CHANGELOG = [
+  { version: "4.61.0", datum: "2026-12-09", items: [
+    "Een nieuwere pakketlijst van de GEMMA Softwarecatalogus lees je nu in bij Instellingen → Importeren & exporteren, onder Pakketlijst Softwarecatalogus bijwerken. Zo staan alle import- en exportfuncties bij elkaar.",
+    "In dat venster zie je welke lijst de tool gebruikt en van welke datum. Je downloadt er de export Alle pakketten en leest hem in. Met Terug naar de ingebouwde lijst haal je je eigen export weer weg.",
+    "In het venster GEMMA koppelen en in het GEMMA-venster van een applicatie staat een link naar die plek. Heb je nog niet opgeslagen keuzes, dan vraagt de tool eerst of je ze wilt laten vallen.",
+    "Een export die niet nieuwer is dan de ingebouwde lijst wordt niet meer bewaard.",
+  ]},
   { version: "4.60.0", datum: "2026-12-09", items: [
     "De processen volgens GEMMA zie je nu ook bij de afdeling. Op het tabblad Software staat per applicatie welke processen hij ondersteunt, met een knop GEMMA koppelen voor de applicaties van die afdeling.",
     "Op het tabblad Processen & wetten van een afdeling zie je per proces volgens GEMMA welke software van de afdeling het ondersteunt, onder de hoofdprocessen die je zelf invult.",
@@ -6145,7 +6163,8 @@ function openGemmaKoppeling(app, onChange){
     else if (!pr.length) h += `<div class="gemma-muted">GEMMA koppelt ${rcs.length === 1 ? "deze referentiecomponent" : "deze referentiecomponenten"} niet aan een vast proces. Het gaat om een ondersteunende voorziening die veel processen tegelijk bedient, zoals zaak- of documentregistratie.</div>`;
     else h += gemmaProcesLijstHTML(pr);
     h += `</div>
-      <div class="gemma-bron">Bron: GEMMA-model van VNG Realisatie (release ${escapeHTML(GEMMA_DATA.gemmaRelease)}) en de Softwarecatalogus (export ${escapeHTML(idx.datum || "")}${idx.eigen ? ", zelf ingelezen" : ""}). GEMMA noemt deze processen bedrijfsfuncties.</div>`;
+      <div class="gemma-bron">Bron: GEMMA-model van VNG Realisatie (release ${escapeHTML(GEMMA_DATA.gemmaRelease)}) en de Softwarecatalogus (export van ${escapeHTML(swcDatumNL(idx.datum))}${idx.eigen ? ", zelf ingelezen" : ""}). GEMMA noemt deze processen bedrijfsfuncties.
+        Een nieuwere pakketlijst lees je in bij <button class="gemma-link-btn" data-act="naar-import">Instellingen → Importeren &amp; exporteren</button>.</div>`;
     body.innerHTML = h;
 
     body.querySelectorAll("[data-sug]").forEach(b => b.onclick = ()=>{ draft = gemmaKoppelingVanPakket(sug[+b.dataset.sug].p); render(); });
@@ -6155,6 +6174,11 @@ function openGemmaKoppeling(app, onChange){
       const act = b.dataset.act;
       if (act === "zoek") openGemmaPakketKiezer(app, p => { draft = gemmaKoppelingVanPakket(p); render(); });
       else if (act === "geen") { draft = { geen: true, rc: [] }; render(); }
+      else if (act === "naar-import"){
+        if (JSON.stringify(draft) !== JSON.stringify(bestaand) && !confirm("De wijzigingen in dit venster zijn nog niet opgeslagen. Toch naar Instellingen gaan?")) return;
+        close();
+        naarImportExport(SWC_IMPORT_TITEL);
+      }
       else if (act === "rc") openGemmaRcKiezer(rcs, nieuw => {
         draft = draft && !draft.geen ? { ...draft, rc: nieuw } : { rc: nieuw };
         render();
@@ -6300,35 +6324,18 @@ function openGemmaWizard(onDone, apps){
       r.gekozen = pakketOpties(r)[+s.value]; r.aan = true; r.geen = false; render();
     });
   }
+  // Een nieuwere pakketlijst inlezen gebeurt centraal bij Instellingen → Importeren & exporteren
+  const stand = ()=> JSON.stringify(rijen.map(r => [r.aan, r.geen, r.gekozen && r.gekozen.naam, r.gekozen && r.gekozen.lev]));
+  const beginStand = stand();
   function renderBron(){
     const idx = gemmaIndex();
     const el = backdrop.querySelector("#gwBron");
-    el.innerHTML = `Pakketten uit de Softwarecatalogus, export van ${escapeHTML(idx.datum || "onbekende datum")}${idx.eigen ? " (zelf ingelezen)" : ""}.
-      Nieuwere nodig? <a href="${SWC_EXPORT_URL}" target="_blank" rel="noopener">Download de export Alle pakketten</a> en
-      <button id="gwImport" class="gemma-link-btn">lees hem hier in</button>.<input type="file" id="gwFile" accept=".csv,text/csv" hidden>`;
-    const inp = el.querySelector("#gwFile");
-    el.querySelector("#gwImport").onclick = ()=> inp.click();
-    inp.onchange = async ()=>{
-      const f = inp.files[0];
-      if (!f) return;
-      try{
-        const cat = await leesSoftwarecatalogusExport(f);
-        state.gemmaCatalogus = cat;
-        markDirty();
-        const idx2 = gemmaIndex();
-        for (const r of rijen){
-          r.sug = gemmaSuggesties(r.app, 5);
-          if (!r.aan) r.gekozen = r.sug.length ? r.sug[0].p : null;
-          else r.gekozen = idx2.pk.find(p => p.naam === r.gekozen.naam && p.lev === r.gekozen.lev) || r.gekozen;
-        }
-        alert(idx2.eigen
-          ? `Ingelezen: ${cat.pk.length} pakketten uit de export van ${cat.datum}.`
-          : `Ingelezen, maar deze export (${cat.datum}) is niet nieuwer dan de ingebouwde lijst (${GEMMA_DATA.swcDatum}). De tool blijft de ingebouwde lijst gebruiken.`);
-        renderBron(); render();
-      }catch(err){
-        alert("Inlezen is niet gelukt: " + (err && err.message ? err.message : err));
-      }
-      inp.value = "";
+    el.innerHTML = `Pakketten uit de Softwarecatalogus, export van ${escapeHTML(swcDatumNL(idx.datum))}${idx.eigen ? " (zelf ingelezen)" : ""}.
+      Een nieuwere pakketlijst lees je in bij <button id="gwNaarImport" class="gemma-link-btn">Instellingen → Importeren &amp; exporteren</button>.`;
+    el.querySelector("#gwNaarImport").onclick = ()=>{
+      if (stand() !== beginStand && !confirm("Je keuzes in dit venster zijn nog niet opgeslagen. Toch naar Instellingen gaan?")) return;
+      close();
+      naarImportExport(SWC_IMPORT_TITEL);
     };
   }
   saveBtn.onclick = ()=>{
@@ -6399,6 +6406,89 @@ async function leesSoftwarecatalogusExport(file){
   const m = /_(\d{4})(\d{2})(\d{2})_/.exec(file.name || "");
   const datum = m ? `${m[1]}-${m[2]}-${m[3]}` : new Date(file.lastModified || Date.now()).toISOString().slice(0, 10);
   return { datum, pk: lijst };
+}
+
+/* ---------- Pakketlijst van de Softwarecatalogus bijwerken (Instellingen → Importeren & exporteren) ----------
+   Alle import- en exportfuncties staan centraal bij Instellingen; de GEMMA-wizard en het GEMMA-venster
+   linken hierheen. Alleen een export die nieuwer is dan de ingebouwde lijst wordt bewaard (state.gemmaCatalogus). */
+const SWC_IMPORT_TITEL = "Pakketlijst Softwarecatalogus bijwerken";
+function swcDatumNL(iso){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return iso || "onbekende datum";
+  return new Date(iso + "T12:00:00").toLocaleDateString("nl-NL", { day:"numeric", month:"long", year:"numeric" });
+}
+/* Naar Instellingen → Importeren & exporteren; het onderdeel dat met titelBegin begint licht kort op */
+function naarImportExport(titelBegin){
+  navTo("import-export");
+  if (!titelBegin) return;
+  setTimeout(()=>{
+    const rij = [...document.querySelectorAll(".set-row")].find(r => (r.querySelector(".tit")?.textContent || "").startsWith(titelBegin));
+    if (!rij) return;
+    rij.scrollIntoView({ block: "center", behavior: "smooth" });
+    rij.classList.add("set-row-flits");
+    setTimeout(()=> rij.classList.remove("set-row-flits"), 2200);
+  }, 60);
+}
+function openSwcImport(){
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal" style="max-width:560px">
+      <h3>${SWC_IMPORT_TITEL}</h3>
+      <div class="gemma-muted" style="margin-bottom:12px">Met deze lijst vindt de tool bij je applicaties het pakket in de GEMMA Softwarecatalogus, en daarmee de referentiecomponenten en de processen volgens GEMMA. De tool heeft een ingebouwde lijst. Wil je een nieuwere, lees dan hier de export van de Softwarecatalogus in.</div>
+      <div class="swc-status" id="swcStatus"></div>
+      <div class="swc-melding" id="swcMelding" hidden></div>
+      <ol class="swc-stappen">
+        <li>Download de export <a href="${SWC_EXPORT_URL}" target="_blank" rel="noopener">Alle pakketten</a> (CSV) van de Softwarecatalogus. Je vindt hem ook op de pagina <a href="${SWC_DOWNLOADS_URL}" target="_blank" rel="noopener">Beschikbare downloads</a>.</li>
+        <li>Kies het gedownloade bestand: <button type="button" class="swc-kies" id="swcKies">Bestand kiezen…</button>
+          <input type="file" id="swcFile" accept=".csv,text/csv" hidden></li>
+      </ol>
+      <div class="gemma-muted">Je bestaande koppelingen veranderen niet. De pakketlijst wordt bij je gegevens bewaard; er gaat niets naar buiten.</div>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="swcTerug" style="margin-right:auto">Terug naar de ingebouwde lijst</button>
+        <button type="button" class="primary" id="swcSluit">Sluiten</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const $ = sel => backdrop.querySelector(sel);
+  const close = ()=>{ backdrop.remove(); if (activeView === "import-export") renderMain(); };
+  backdrop.onclick = (e)=>{ if (e.target === backdrop) close(); };
+  $("#swcSluit").onclick = close;
+  const melding = (tekst, soort)=>{ const el = $("#swcMelding"); el.textContent = tekst; el.className = "swc-melding " + soort; el.hidden = false; };
+  function toonStatus(){
+    const idx = gemmaIndex();
+    $("#swcStatus").innerHTML = idx.eigen
+      ? `In gebruik: <b>je eigen export van ${escapeHTML(swcDatumNL(idx.datum))}</b>, ${idx.pk.length} pakketten. De ingebouwde lijst is van ${escapeHTML(swcDatumNL(GEMMA_DATA.swcDatum))}.`
+      : `In gebruik: <b>de ingebouwde lijst</b>, export van ${escapeHTML(swcDatumNL(GEMMA_DATA.swcDatum))}, ${idx.pk.length} pakketten.`;
+    $("#swcTerug").hidden = !idx.eigen;
+  }
+  const inp = $("#swcFile");
+  $("#swcKies").onclick = ()=> inp.click();
+  inp.onchange = async ()=>{
+    const f = inp.files[0];
+    if (!f) return;
+    try{
+      const cat = await leesSoftwarecatalogusExport(f);
+      if ((cat.datum || "") <= (GEMMA_DATA.swcDatum || "")){
+        melding(`Deze export is van ${swcDatumNL(cat.datum)} en dus niet nieuwer dan de ingebouwde lijst. Er is niets veranderd.`, "warn");
+      } else {
+        state.gemmaCatalogus = cat;
+        markDirty();
+        melding(`Ingelezen: ${cat.pk.length} pakketten uit de export van ${swcDatumNL(cat.datum)}.`, "ok");
+      }
+    }catch(err){
+      melding("Inlezen is niet gelukt: " + (err && err.message ? err.message : err), "fout");
+    }
+    inp.value = "";
+    toonStatus();
+  };
+  $("#swcTerug").onclick = ()=>{
+    if (!confirm("Weer de ingebouwde pakketlijst gebruiken? Je eigen ingelezen export wordt dan verwijderd. Je koppelingen blijven staan.")) return;
+    delete state.gemmaCatalogus;
+    markDirty();
+    melding("De tool gebruikt weer de ingebouwde pakketlijst.", "ok");
+    toonStatus();
+  };
+  toonStatus();
 }
 
 /* ---------- Applicatie-overzicht exporteren (deelbaar HTML-bestand) ----------
@@ -18358,7 +18448,7 @@ const HELP_SECTIES = [
    "software"
   ],
   "nav": "software",
-  "tekst": "Onder **ICT → Software** staat de catalogus van alle applicaties, met de afdelingen die ze gebruiken en de functioneel beheerders.\n\n- **Zoeken** op naam, Middel-ID, afdeling of beheerder.\n- **Filters**: *Alle*, *Zonder Middel-ID*, *Zonder FB* (zonder functioneel beheerder), *BIV ≥ 2* (hoge BIV-classificatie) en *Globale lijst* (applicaties die nog niet aan een afdeling gekoppeld zijn).\n- **+ Koppel afdeling** en **Koppel FB** koppelen een applicatie aan afdelingen of beheerders.\n- **⇄ Vervangen**: voeg een applicatie samen met een andere uit de lijst. De applicatie met een Middel-ID is altijd leidend en krijgt de koppelingen van de ander erbij.\n- **Vind duplicaten**: zoekt applicaties die twee keer voorkomen, één keer met en één keer zonder Middel-ID, zodat je ze kunt samenvoegen of negeren.\n- **×** verwijdert een applicatie overal.\n- **Overzicht exporteren**: een deelbaar overzicht per sector en afdeling, met applicaties en beheerders.\n- **Importeren uit Topdesk**: via Instellingen lees je een Excel-export in met Middel-ID, naam en BIV-classificatie. Je ziet eerst een voorvertoning van wat er verandert.\n\n# Processen volgens GEMMA\nIn de kolom **Processen (GEMMA)** zie je welke processen een applicatie ondersteunt. De tool haalt dat uit twee openbare bronnen van VNG Realisatie: de **GEMMA Softwarecatalogus** en de **GEMMA**-architectuur. De stappen zijn: applicatie → pakket in de Softwarecatalogus → GEMMA-referentiecomponenten (zoals *Wmo-component*) → processen. GEMMA noemt die processen *bedrijfsfuncties*, bijvoorbeeld *Voorzieningenverstrekking*.\n- **GEMMA koppelen** (boven de lijst): de tool zoekt voor alle applicaties zonder koppeling een pakket met dezelfde of een vergelijkbare naam. Een exacte naam staat al aangevinkt. De rest vink je zelf aan, of je kiest *Ander pakket zoeken…*. Met **Staat er niet in** markeer je bijvoorbeeld een eigen ontwikkeling.\n- **Klik in de kolom** voor het venster van één applicatie. Daar zie je het pakket, de referentiecomponenten en alle processen, gegroepeerd zoals in GEMMA. Klik op een referentiecomponent voor de uitleg op GEMMA Online.\n- Bij een pakket neemt de tool de referentiecomponenten over **waarvoor gemeenten het pakket gebruiken**. Brede pakketten, zoals een servicedesk- of zaaksysteem, hebben er veel. Haal met **×** weg wat jullie niet gebruiken. Met **+ Referentiecomponent**, of met de knoppen bij *Ook mogelijk met dit pakket*, voeg je er een toe. Je kunt ook zonder pakket alleen een referentiecomponent kiezen.\n- Sommige referentiecomponenten zijn **ondersteunend**, zoals zaak- of documentregistratie. GEMMA koppelt die niet aan een vast proces.\n- **Zoeken** werkt ook op pakket, referentiecomponent en proces. Het filter **Zonder GEMMA** toont de applicaties die nog niet gekoppeld zijn.\n- Per proces zie je de applicaties onder **Kennis → Processen**, en per afdeling op de tabbladen **Software** en **Processen & wetten**.\n- De processen gaan ook mee in **Overzicht exporteren**, het organisatieoverzicht en **Gegevens exporteren**. Zie **Exporteren en importeren**.\n- De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Onderaan het venster staat van welke datum ze zijn. Er gaat niets over je applicaties naar buiten. Wil je een nieuwere pakketlijst? Download in de wizard de export *Alle pakketten* en lees hem in."
+  "tekst": "Onder **ICT → Software** staat de catalogus van alle applicaties, met de afdelingen die ze gebruiken en de functioneel beheerders.\n\n- **Zoeken** op naam, Middel-ID, afdeling of beheerder.\n- **Filters**: *Alle*, *Zonder Middel-ID*, *Zonder FB* (zonder functioneel beheerder), *BIV ≥ 2* (hoge BIV-classificatie) en *Globale lijst* (applicaties die nog niet aan een afdeling gekoppeld zijn).\n- **+ Koppel afdeling** en **Koppel FB** koppelen een applicatie aan afdelingen of beheerders.\n- **⇄ Vervangen**: voeg een applicatie samen met een andere uit de lijst. De applicatie met een Middel-ID is altijd leidend en krijgt de koppelingen van de ander erbij.\n- **Vind duplicaten**: zoekt applicaties die twee keer voorkomen, één keer met en één keer zonder Middel-ID, zodat je ze kunt samenvoegen of negeren.\n- **×** verwijdert een applicatie overal.\n- **Overzicht exporteren**: een deelbaar overzicht per sector en afdeling, met applicaties en beheerders.\n- **Importeren uit Topdesk**: via Instellingen lees je een Excel-export in met Middel-ID, naam en BIV-classificatie. Je ziet eerst een voorvertoning van wat er verandert.\n\n# Processen volgens GEMMA\nIn de kolom **Processen (GEMMA)** zie je welke processen een applicatie ondersteunt. De tool haalt dat uit twee openbare bronnen van VNG Realisatie: de **GEMMA Softwarecatalogus** en de **GEMMA**-architectuur. De stappen zijn: applicatie → pakket in de Softwarecatalogus → GEMMA-referentiecomponenten (zoals *Wmo-component*) → processen. GEMMA noemt die processen *bedrijfsfuncties*, bijvoorbeeld *Voorzieningenverstrekking*.\n- **GEMMA koppelen** (boven de lijst): de tool zoekt voor alle applicaties zonder koppeling een pakket met dezelfde of een vergelijkbare naam. Een exacte naam staat al aangevinkt. De rest vink je zelf aan, of je kiest *Ander pakket zoeken…*. Met **Staat er niet in** markeer je bijvoorbeeld een eigen ontwikkeling.\n- **Klik in de kolom** voor het venster van één applicatie. Daar zie je het pakket, de referentiecomponenten en alle processen, gegroepeerd zoals in GEMMA. Klik op een referentiecomponent voor de uitleg op GEMMA Online.\n- Bij een pakket neemt de tool de referentiecomponenten over **waarvoor gemeenten het pakket gebruiken**. Brede pakketten, zoals een servicedesk- of zaaksysteem, hebben er veel. Haal met **×** weg wat jullie niet gebruiken. Met **+ Referentiecomponent**, of met de knoppen bij *Ook mogelijk met dit pakket*, voeg je er een toe. Je kunt ook zonder pakket alleen een referentiecomponent kiezen.\n- Sommige referentiecomponenten zijn **ondersteunend**, zoals zaak- of documentregistratie. GEMMA koppelt die niet aan een vast proces.\n- **Zoeken** werkt ook op pakket, referentiecomponent en proces. Het filter **Zonder GEMMA** toont de applicaties die nog niet gekoppeld zijn.\n- Per proces zie je de applicaties onder **Kennis → Processen**, en per afdeling op de tabbladen **Software** en **Processen & wetten**.\n- De processen gaan ook mee in **Overzicht exporteren**, het organisatieoverzicht en **Gegevens exporteren**. Zie **Exporteren en importeren**.\n- De gegevens van GEMMA en de Softwarecatalogus zitten in de tool zelf. Onderaan het venster staat van welke datum ze zijn. Er gaat niets over je applicaties naar buiten. Wil je een nieuwere pakketlijst? Die lees je in bij Instellingen → **Importeren & exporteren**, onder *Pakketlijst Softwarecatalogus bijwerken*. In de wizard en in het venster staat een link daarheen."
  },
  {
   "id": "kennis",
@@ -18470,7 +18560,7 @@ const HELP_SECTIES = [
    "import-export"
   ],
   "nav": "import-export",
-  "tekst": "Alle import- en exportfuncties staan onder Instellingen → **Importeren & exporteren**, in het menu onder Algemeen. Ze zijn ingedeeld in *Back-up*, *Exporteren* en *Importeren*.\n\n# Exporteren\n- **JSON exporteren (volledige back-up)**: al je gegevens in één bestand, inclusief activiteiten, acties, logboeken en notities.\n- **Basisdata exporteren (delen)**: alleen de organisatiestructuur, managers, teams, processen, wetten, software, functioneel beheerders en collegeleden, zonder activiteiten en notities. Bedoeld om met een collega te delen.\n- **Gegevens exporteren (Excel, CSV of PDF)**: kies een onderwerp (afdelingen, activiteiten, functioneel beheerders, applicaties, processen volgens GEMMA, externe inhuur, begroting of contacten) en vink de kolommen aan. Bij afdelingen kan ook de directeur van de sector mee, bij contacten de afdeling en het LinkedIn-profiel. Bij applicaties staan de processen volgens GEMMA standaard aan; ook de referentiecomponenten, het pakket en de leverancier kunnen mee. Het onderwerp **Processen volgens GEMMA** geeft één regel per proces en applicatie, met de referentiecomponent waar het proces vandaan komt. Handig om in Excel te filteren of een draaitabel te maken. Met **Alles**, **Standaard** en **Geen** zet je ze snel goed. Filter eventueel op één sector. PDF opent een afdrukweergave; kies daar *Opslaan als PDF*.\n- **Organogram exporteren**: het organogram als afbeelding of PDF. Zie **Organogram exporteren** hieronder.\n- **Organisatieoverzicht exporteren**: een HTML-pagina met het organogram en per afdeling de gegevens die je kunt delen. Zie **Organisatieoverzicht** hieronder.\n- **Applicatie-overzicht exporteren**: een losse HTML-pagina per sector en afdeling, met applicaties en functioneel beheerders, die iedereen in de browser kan openen, doorzoeken en afdrukken. Kies één sector of alle sectoren, en of e-mail/telefoon en Middel-ID's erin moeten. Met **Processen volgens GEMMA** (staat standaard aan) staan bij elke applicatie de processen, en onderaan een tabel met per proces de applicaties.\n- **Werkinstructie exporteren**: bij een processjabloon (zie **Processjablonen en werkinstructies**).\n\n# Importeren\n- **Contacten importeren (CSV of Excel)**: zie **Contacten importeren** hieronder.\n- **Basisdata importeren (samenvoegen)**: voegt structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand toe aan je eigen gegevens. Bestaande gegevens en activiteiten worden nooit overschreven.\n- **Software assets importeren vanuit Topdesk**: een Excel-export met Middel-ID, applicatienaam en BIV-classificatie. Eerst zie je een voorvertoning.\n- **JSON importeren (volledig)**: vervangt **al** je gegevens door de inhoud van het bestand. Maak eerst een back-up.\n\n# Organogram exporteren\nOpen het via **Exporteren…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Rechts zie je meteen een voorbeeld.\n- **Titel**: komt bovenaan, met daaronder de datum.\n- **Sector**: alle sectoren, of één sector. Bij één sector worden de kolommen breder.\n- **Wat staat erin?**: de bestuurslaag (raad, burgemeester, griffie, college, control en gemeentesecretaris), de namen van managers, directeuren en bestuurders, foto's bij die namen, en de teams per afdeling.\n- **Formaat**:\n  - **Afbeelding (PNG)**: een scherpe afbeelding voor PowerPoint, Word of een mail.\n  - **PDF**: opent een afdrukweergave waarin het organogram op één A4- of A3-pagina past. Kies daar *Opslaan als PDF*.\n  - **SVG**: een afbeelding die scherp blijft bij vergroten en die je in bijvoorbeeld PowerPoint of Visio verder kunt bewerken.\n- **Kopiëren als afbeelding** zet het organogram op het klembord, zodat je het direct plakt in PowerPoint, Word, Teams of een mail.\n- Liever een lijst? Via de link onderin exporteer je de afdelingen met managers en teams naar Excel, CSV of PDF.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Organisatieoverzicht\nOpen het via **Organisatieoverzicht…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Je krijgt één HTML-bestand dat je kunt mailen of op een gedeelde plek kunt zetten.\n- Bovenaan staat het organogram. Klik op een afdeling om naar de gegevens van die afdeling te gaan. Met **↑ Organogram** ga je terug.\n- Per afdeling staan de manager en, als je dat kiest, e-mail en telefoon, de teams, de hoofdprocessen, de wet- en regelgeving en de software met de functioneel beheerders en de processen volgens GEMMA.\n- **Sector**: alle sectoren, of één sector.\n- **Bestuurslaag**: raad, burgemeester, griffie, college, control en gemeentesecretaris komen in het organogram. Hebben bijvoorbeeld Raad of Griffie eigen processen, wetten of software, dan krijgen ze ook een kaart.\n- **Foto's** bij de namen in het organogram en bij de managers.\n- Activiteiten, notities en financiën gaan er nooit in.\n- De ontvanger kan zoeken op afdeling, manager, proces, wet of applicatie. In het organogram lichten dan alleen de afdelingen op waar iets gevonden is.\n- Met **Afdrukken / PDF** maak je er een PDF van: het organogram op de eerste pagina, daarna de afdelingen.\n- **Bekijken** opent het overzicht in een nieuw tabblad, **Downloaden** slaat het op.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Contacten importeren\nOpen het via **Importeren…** in Relaties → Contacten, of via Instellingen → Importeren & exporteren. Het werkt met elk CSV- of Excel-bestand, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.\n1. **Kies een bestand** (CSV, TXT, XLSX, XLS of ODS), sleep het in het venster, of plak rijen die je uit Excel of een tabel hebt gekopieerd. Het scheidingsteken (komma, puntkomma of tab) en de tekenset worden vanzelf herkend.\n2. **Koppel de kolommen.** Per kolom zie je een voorbeeld en kies je **Niet importeren** of een veld: naam, voornaam, tussenvoegsel, achternaam, rol / functie, e-mail, telefoon, bedrijf, afdeling of LinkedIn. De app doet een voorstel op basis van de kolomnamen.\n   - Meerdere kolommen bij hetzelfde veld mag. Voornaam, tussenvoegsel en achternaam worden samen de naam. Meerdere kolommen bij rol / functie worden met een komma samengevoegd. Bij e-mail, bedrijf, afdeling en LinkedIn telt de eerste kolom met een waarde.\n   - Koppel je een kolom aan **Afdeling**, dan verschijnt **Afdelingen koppelen**: elke afdeling uit het bestand staat er één keer, met een voorstel uit je organogram. De app herkent ook schrijfwijzen als *Afdeling Burgerzaken*, *P en O* voor *P&O*, of *Sector / Afdeling / Team*. Niet herkend? Kies zelf een afdeling, of laat het op **Niet koppelen** staan. De app onthoudt je keuzes zolang hij openstaat.\n   - Alleen contacten van je standaardbedrijf krijgen een afdeling. Heeft een contact geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij een contact van een ander bedrijf wordt de afdeling niet overgenomen; dat zie je bij het controleren. Zonder standaardbedrijf wordt er geen afdeling geïmporteerd.\n   - Bij meerdere telefoonkolommen gaat het **mobiele nummer** voor. De app herkent dat aan de kolomnaam (zoals *Mobiel* of *GSM*) of aan het nummer zelf (06 of +31 6). Is er geen mobiel nummer, dan telt de eerste kolom met een waarde.\n   - Met **Alle contacten koppelen aan** geef je alle contacten in één keer hetzelfde bedrijf, bijvoorbeeld je eigen organisatie. Het standaardbedrijf staat al voorgeselecteerd. Een kolom met bedrijfsnamen wordt dan niet gebruikt. Contacten die al een ander bedrijf hebben, houden dat, tenzij je bij het controleren kiest voor overschrijven.\n   - Staan de kolomnamen niet op de eerste rij, of zijn er geen kolomnamen? Kies dat bij **Kolomnamen**. Heeft het bestand meerdere tabbladen, dan kies je het tabblad.\n   - Staan namen er als *Jansen, Jan*? Vink dan aan dat ze worden omgedraaid naar *Jan Jansen*.\n   - Onderin zie je hoe de eerste contacten worden ingelezen.\n   - **Indeling opslaan**: importeer je vaker een bestand uit dezelfde bron, bijvoorbeeld een export uit een applicatie? Klik dan op **Opslaan als indeling…** en geef de indeling een naam. De koppeling van de kolommen wordt bewaard, net als het omdraaien van namen, *Alle contacten koppelen aan* en de gekoppelde afdelingen. Bij een volgend bestand met dezelfde kolomnamen herkent de app de indeling en past hij hem vanzelf toe; dat zie je in de melding onder **Indeling**. Je kunt een indeling ook zelf kiezen. Pas je de koppeling aan, klik dan op **Opslaan…** om de indeling bij te werken, of geef een nieuwe naam om een extra indeling te maken. Met **Verwijderen** gooi je een indeling weg. Indelingen worden bewaard bij je gegevens, ook in de gekoppelde map.\n3. **Controleer.** Per persoon zie je wat er gebeurt:\n   - **Nieuw**: het contact komt erbij.\n   - **Aanvullen**: de persoon staat al in je contacten (zelfde e-mailadres, of anders dezelfde naam). Alleen lege velden worden aangevuld; je ziet welke.\n   - **Staat er al in**: er is niets nieuws.\n   - **Geen naam**: de rij heeft geen naam en hoort niet bij een bestaand contact; die wordt overgeslagen.\n   - Komt iemand meer dan eens voor in het bestand, dan worden die rijen eerst samengevoegd.\n   - Per persoon kun je kiezen voor **Overslaan**, of bij een bestaand contact voor **Als nieuw contact**. Een oranje melding waarschuwt als het e-mailadres afwijkt van wat er in je contacten staat.\n   - Wil je bestaande gegevens vervangen door wat in het bestand staat, vink dan **Bestaande gegevens overschrijven** aan.\n   - Een bedrijf dat nog niet bestaat, wordt aangemaakt bij Relaties → Bedrijven.\n4. Klik op **Importeren**. Klopt er iets niet, dan zet **Ongedaan maken** de contacten en bedrijven terug zoals ze vóór de import waren.\n\nGebruik je **Contacten synchroniseren met iPhone/Mac**, dan komen geïmporteerde contacten met een telefoonnummer daar ook in.\n\n# Excel en de map vendor\nExcel-bestanden lezen en maken gaat met een bibliotheek die in de map `vendor` naast `index.html` staat. Gebruik je een gedownload exemplaar van de tool, bewaar dan de hele map. Alleen `index.html` is niet genoeg voor Excel. CSV werkt altijd."
+  "tekst": "Alle import- en exportfuncties staan onder Instellingen → **Importeren & exporteren**, in het menu onder Algemeen. Ze zijn ingedeeld in *Back-up*, *Exporteren* en *Importeren*.\n\n# Exporteren\n- **JSON exporteren (volledige back-up)**: al je gegevens in één bestand, inclusief activiteiten, acties, logboeken en notities.\n- **Basisdata exporteren (delen)**: alleen de organisatiestructuur, managers, teams, processen, wetten, software, functioneel beheerders en collegeleden, zonder activiteiten en notities. Bedoeld om met een collega te delen.\n- **Gegevens exporteren (Excel, CSV of PDF)**: kies een onderwerp (afdelingen, activiteiten, functioneel beheerders, applicaties, processen volgens GEMMA, externe inhuur, begroting of contacten) en vink de kolommen aan. Bij afdelingen kan ook de directeur van de sector mee, bij contacten de afdeling en het LinkedIn-profiel. Bij applicaties staan de processen volgens GEMMA standaard aan; ook de referentiecomponenten, het pakket en de leverancier kunnen mee. Het onderwerp **Processen volgens GEMMA** geeft één regel per proces en applicatie, met de referentiecomponent waar het proces vandaan komt. Handig om in Excel te filteren of een draaitabel te maken. Met **Alles**, **Standaard** en **Geen** zet je ze snel goed. Filter eventueel op één sector. PDF opent een afdrukweergave; kies daar *Opslaan als PDF*.\n- **Organogram exporteren**: het organogram als afbeelding of PDF. Zie **Organogram exporteren** hieronder.\n- **Organisatieoverzicht exporteren**: een HTML-pagina met het organogram en per afdeling de gegevens die je kunt delen. Zie **Organisatieoverzicht** hieronder.\n- **Applicatie-overzicht exporteren**: een losse HTML-pagina per sector en afdeling, met applicaties en functioneel beheerders, die iedereen in de browser kan openen, doorzoeken en afdrukken. Kies één sector of alle sectoren, en of e-mail/telefoon en Middel-ID's erin moeten. Met **Processen volgens GEMMA** (staat standaard aan) staan bij elke applicatie de processen, en onderaan een tabel met per proces de applicaties.\n- **Werkinstructie exporteren**: bij een processjabloon (zie **Processjablonen en werkinstructies**).\n\n# Importeren\n- **Contacten importeren (CSV of Excel)**: zie **Contacten importeren** hieronder.\n- **Basisdata importeren (samenvoegen)**: voegt structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand toe aan je eigen gegevens. Bestaande gegevens en activiteiten worden nooit overschreven.\n- **Software assets importeren vanuit Topdesk**: een Excel-export met Middel-ID, applicatienaam en BIV-classificatie. Eerst zie je een voorvertoning.\n- **Pakketlijst Softwarecatalogus bijwerken (GEMMA)**: de tool heeft een ingebouwde lijst met de pakketten uit de GEMMA Softwarecatalogus. Daarmee vindt hij bij je applicaties het pakket en de processen volgens GEMMA (zie **Software**). Voor een nieuwere lijst download je via de link in het venster de export *Alle pakketten* (CSV) en kies je dat bestand. Alleen een export die nieuwer is dan de ingebouwde lijst wordt gebruikt. Je koppelingen veranderen niet. Met **Terug naar de ingebouwde lijst** haal je je eigen export weer weg.\n- **JSON importeren (volledig)**: vervangt **al** je gegevens door de inhoud van het bestand. Maak eerst een back-up.\n\n# Organogram exporteren\nOpen het via **Exporteren…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Rechts zie je meteen een voorbeeld.\n- **Titel**: komt bovenaan, met daaronder de datum.\n- **Sector**: alle sectoren, of één sector. Bij één sector worden de kolommen breder.\n- **Wat staat erin?**: de bestuurslaag (raad, burgemeester, griffie, college, control en gemeentesecretaris), de namen van managers, directeuren en bestuurders, foto's bij die namen, en de teams per afdeling.\n- **Formaat**:\n  - **Afbeelding (PNG)**: een scherpe afbeelding voor PowerPoint, Word of een mail.\n  - **PDF**: opent een afdrukweergave waarin het organogram op één A4- of A3-pagina past. Kies daar *Opslaan als PDF*.\n  - **SVG**: een afbeelding die scherp blijft bij vergroten en die je in bijvoorbeeld PowerPoint of Visio verder kunt bewerken.\n- **Kopiëren als afbeelding** zet het organogram op het klembord, zodat je het direct plakt in PowerPoint, Word, Teams of een mail.\n- Liever een lijst? Via de link onderin exporteer je de afdelingen met managers en teams naar Excel, CSV of PDF.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Organisatieoverzicht\nOpen het via **Organisatieoverzicht…** rechtsboven in het organogram, of via Instellingen → Importeren & exporteren. Je krijgt één HTML-bestand dat je kunt mailen of op een gedeelde plek kunt zetten.\n- Bovenaan staat het organogram. Klik op een afdeling om naar de gegevens van die afdeling te gaan. Met **↑ Organogram** ga je terug.\n- Per afdeling staan de manager en, als je dat kiest, e-mail en telefoon, de teams, de hoofdprocessen, de wet- en regelgeving en de software met de functioneel beheerders en de processen volgens GEMMA.\n- **Sector**: alle sectoren, of één sector.\n- **Bestuurslaag**: raad, burgemeester, griffie, college, control en gemeentesecretaris komen in het organogram. Hebben bijvoorbeeld Raad of Griffie eigen processen, wetten of software, dan krijgen ze ook een kaart.\n- **Foto's** bij de namen in het organogram en bij de managers.\n- Activiteiten, notities en financiën gaan er nooit in.\n- De ontvanger kan zoeken op afdeling, manager, proces, wet of applicatie. In het organogram lichten dan alleen de afdelingen op waar iets gevonden is.\n- Met **Afdrukken / PDF** maak je er een PDF van: het organogram op de eerste pagina, daarna de afdelingen.\n- **Bekijken** opent het overzicht in een nieuw tabblad, **Downloaden** slaat het op.\n\nDe app onthoudt je keuzes zolang hij openstaat.\n\n# Contacten importeren\nOpen het via **Importeren…** in Relaties → Contacten, of via Instellingen → Importeren & exporteren. Het werkt met elk CSV- of Excel-bestand, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.\n1. **Kies een bestand** (CSV, TXT, XLSX, XLS of ODS), sleep het in het venster, of plak rijen die je uit Excel of een tabel hebt gekopieerd. Het scheidingsteken (komma, puntkomma of tab) en de tekenset worden vanzelf herkend.\n2. **Koppel de kolommen.** Per kolom zie je een voorbeeld en kies je **Niet importeren** of een veld: naam, voornaam, tussenvoegsel, achternaam, rol / functie, e-mail, telefoon, bedrijf, afdeling of LinkedIn. De app doet een voorstel op basis van de kolomnamen.\n   - Meerdere kolommen bij hetzelfde veld mag. Voornaam, tussenvoegsel en achternaam worden samen de naam. Meerdere kolommen bij rol / functie worden met een komma samengevoegd. Bij e-mail, bedrijf, afdeling en LinkedIn telt de eerste kolom met een waarde.\n   - Koppel je een kolom aan **Afdeling**, dan verschijnt **Afdelingen koppelen**: elke afdeling uit het bestand staat er één keer, met een voorstel uit je organogram. De app herkent ook schrijfwijzen als *Afdeling Burgerzaken*, *P en O* voor *P&O*, of *Sector / Afdeling / Team*. Niet herkend? Kies zelf een afdeling, of laat het op **Niet koppelen** staan. De app onthoudt je keuzes zolang hij openstaat.\n   - Alleen contacten van je standaardbedrijf krijgen een afdeling. Heeft een contact geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij een contact van een ander bedrijf wordt de afdeling niet overgenomen; dat zie je bij het controleren. Zonder standaardbedrijf wordt er geen afdeling geïmporteerd.\n   - Bij meerdere telefoonkolommen gaat het **mobiele nummer** voor. De app herkent dat aan de kolomnaam (zoals *Mobiel* of *GSM*) of aan het nummer zelf (06 of +31 6). Is er geen mobiel nummer, dan telt de eerste kolom met een waarde.\n   - Met **Alle contacten koppelen aan** geef je alle contacten in één keer hetzelfde bedrijf, bijvoorbeeld je eigen organisatie. Het standaardbedrijf staat al voorgeselecteerd. Een kolom met bedrijfsnamen wordt dan niet gebruikt. Contacten die al een ander bedrijf hebben, houden dat, tenzij je bij het controleren kiest voor overschrijven.\n   - Staan de kolomnamen niet op de eerste rij, of zijn er geen kolomnamen? Kies dat bij **Kolomnamen**. Heeft het bestand meerdere tabbladen, dan kies je het tabblad.\n   - Staan namen er als *Jansen, Jan*? Vink dan aan dat ze worden omgedraaid naar *Jan Jansen*.\n   - Onderin zie je hoe de eerste contacten worden ingelezen.\n   - **Indeling opslaan**: importeer je vaker een bestand uit dezelfde bron, bijvoorbeeld een export uit een applicatie? Klik dan op **Opslaan als indeling…** en geef de indeling een naam. De koppeling van de kolommen wordt bewaard, net als het omdraaien van namen, *Alle contacten koppelen aan* en de gekoppelde afdelingen. Bij een volgend bestand met dezelfde kolomnamen herkent de app de indeling en past hij hem vanzelf toe; dat zie je in de melding onder **Indeling**. Je kunt een indeling ook zelf kiezen. Pas je de koppeling aan, klik dan op **Opslaan…** om de indeling bij te werken, of geef een nieuwe naam om een extra indeling te maken. Met **Verwijderen** gooi je een indeling weg. Indelingen worden bewaard bij je gegevens, ook in de gekoppelde map.\n3. **Controleer.** Per persoon zie je wat er gebeurt:\n   - **Nieuw**: het contact komt erbij.\n   - **Aanvullen**: de persoon staat al in je contacten (zelfde e-mailadres, of anders dezelfde naam). Alleen lege velden worden aangevuld; je ziet welke.\n   - **Staat er al in**: er is niets nieuws.\n   - **Geen naam**: de rij heeft geen naam en hoort niet bij een bestaand contact; die wordt overgeslagen.\n   - Komt iemand meer dan eens voor in het bestand, dan worden die rijen eerst samengevoegd.\n   - Per persoon kun je kiezen voor **Overslaan**, of bij een bestaand contact voor **Als nieuw contact**. Een oranje melding waarschuwt als het e-mailadres afwijkt van wat er in je contacten staat.\n   - Wil je bestaande gegevens vervangen door wat in het bestand staat, vink dan **Bestaande gegevens overschrijven** aan.\n   - Een bedrijf dat nog niet bestaat, wordt aangemaakt bij Relaties → Bedrijven.\n4. Klik op **Importeren**. Klopt er iets niet, dan zet **Ongedaan maken** de contacten en bedrijven terug zoals ze vóór de import waren.\n\nGebruik je **Contacten synchroniseren met iPhone/Mac**, dan komen geïmporteerde contacten met een telefoonnummer daar ook in.\n\n# Excel en de map vendor\nExcel-bestanden lezen en maken gaat met een bibliotheek die in de map `vendor` naast `index.html` staat. Gebruik je een gedownload exemplaar van de tool, bewaar dan de hele map. Alleen `index.html` is niet genoeg voor Excel. CSV werkt altijd."
  },
  {
   "id": "tips",
@@ -20761,13 +20851,13 @@ function renderImportExportView(main){
     ]},
     { titel: "Exporteren", items: [
       { ic:"excel", btn:"btnExportTabel", tit:"Gegevens exporteren (Excel, CSV of PDF)",
-        desc:"Exporteer een lijst naar keuze: afdelingen, activiteiten, functioneel beheerders, applicaties, externe inhuur, begroting of contacten. Je kiest zelf welke kolommen erin komen, optioneel per sector." },
+        desc:"Exporteer een lijst naar keuze: afdelingen, activiteiten, functioneel beheerders, applicaties, processen volgens GEMMA, externe inhuur, begroting of contacten. Je kiest zelf welke kolommen erin komen, optioneel per sector." },
       { ic:"organogram", run: ()=> openOrganogramExport(), tit:"Organogram exporteren",
         desc:"Het organogram als afbeelding (PNG of SVG) voor een presentatie of document, of als PDF om af te drukken. Je kiest zelf wat erin staat, voor de hele organisatie of één sector." },
       { ic:"afdelingen", run: ()=> openOrgOverzichtExport(), tit:"Organisatieoverzicht exporteren (delen)",
-        desc:"Download een HTML-pagina met het organogram en per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software. Klik in het organogram op een afdeling om naar de gegevens te gaan. Iedereen kan het in de browser openen, doorzoeken en als PDF opslaan." },
+        desc:"Download een HTML-pagina met het organogram en per afdeling de manager, teams, hoofdprocessen, wet- en regelgeving en software, met de processen volgens GEMMA. Klik in het organogram op een afdeling om naar de gegevens te gaan. Iedereen kan het in de browser openen, doorzoeken en als PDF opslaan." },
       { ic:"export", btn:"btnExportAppOverzicht", tit:"Applicatie-overzicht exporteren (delen)",
-        desc:"Download een visueel overzicht per sector en afdeling met de applicaties en hun functioneel beheerders, als HTML-bestand dat iedereen in de browser kan openen, doorzoeken en als PDF kan opslaan." },
+        desc:"Download een visueel overzicht per sector en afdeling met de applicaties, hun functioneel beheerders en de processen volgens GEMMA, als HTML-bestand dat iedereen in de browser kan openen, doorzoeken en als PDF kan opslaan." },
       { ic:"export", btn:"btnExportBasis", tit:"Basisdata exporteren (delen)",
         desc:"Exporteer de organisatiestructuur, managers, functioneel beheerders en collegeleden, zonder activiteiten en notities. Een collega importeert dit via 'Basisdata importeren'." },
     ]},
@@ -20778,6 +20868,8 @@ function renderImportExportView(main){
         desc:"Voeg structuur, managers, teams, processen, wetten, software, beheerders en collegeleden uit een basisdata-bestand samen met je huidige gegevens. Bestaande gegevens en activiteiten worden nooit overschreven." },
       { ic:"excel", btn:"btnImportSoftware", tit:"Software assets importeren vanuit Topdesk",
         desc:"Lees een Topdesk Excel-export in met Middel-ID, applicatienaam en BIV-classificatie. Je krijgt eerst een voorbeeldweergave van wat er wijzigt." },
+      { ic:"software", run: ()=> openSwcImport(), tit: SWC_IMPORT_TITEL + " (GEMMA)",
+        desc:`Lees een nieuwere export Alle pakketten van de GEMMA Softwarecatalogus in. Daarmee vindt de tool bij je applicaties het pakket en de processen volgens GEMMA. Nu in gebruik: ${gemmaIndex().eigen ? "je eigen export van " + swcDatumNL(gemmaIndex().datum) : "de ingebouwde lijst van " + swcDatumNL(GEMMA_DATA.swcDatum)}.` },
     ]},
   ]);
 }

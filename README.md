@@ -146,6 +146,7 @@ Alles staat bij elkaar onder Instellingen → **Importeren & exporteren**.
 - **Organisatieoverzicht** als losse webpagina: het organogram, met per afdeling de manager, teams, processen, wetten en software, met de processen volgens GEMMA. Iedereen kan het openen, doorzoeken en afdrukken.
 - **Applicatie-overzicht** als losse webpagina die iedereen kan openen, doorzoeken en afdrukken. Per applicatie staan de beheerders en de processen volgens GEMMA erin, en onderaan per proces de applicaties.
 - **Contacten importeren** uit CSV of Excel, met elke indeling. Bestaande contacten worden aangevuld.
+- **Pakketlijst van de GEMMA Softwarecatalogus bijwerken.** Je leest de nieuwste export *Alle pakketten* in, zodat de tool ook nieuwe pakketten herkent.
 - **Markdown-bestand per activiteit** in je gekoppelde map. Zo vind je activiteiten ook terug met Spotlight, Verkenner of Obsidian.
 
 De ingebouwde **Help & handleiding** (de knop **?** rechtsboven, of F1) legt elk onderdeel stap voor stap uit.
@@ -212,7 +213,7 @@ Map koppelen gebruikt de *File System Access API*, die alleen Chrome en Edge ond
 - **Eén bestand** (`index.html`) met HTML, CSS en JavaScript. Er is geen build-stap, geen framework en geen installatie.
 - De enige externe bibliotheek is [SheetJS](https://sheetjs.com) voor Excel (Apache-licentie 2.0). Die staat in de map `vendor` en wordt pas geladen als je hem nodig hebt. Er is geen internetverbinding voor nodig.
 - Iconen: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), inline opgenomen als SVG.
-- GEMMA-gegevens: referentiecomponenten en bedrijfsfuncties uit het [GEMMA-model van VNG Realisatie](https://github.com/VNG-Realisatie/GEMMA-Archi-repository) (EUPL), en pakketten uit de openbare export *Alle pakketten* van de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl/Beschikbare%20downloads). Ze zitten compact in `index.html`, met de datum van de bronnen erbij. Een nieuwere export van de Softwarecatalogus kun je in de tool zelf inlezen.
+- GEMMA-gegevens: referentiecomponenten en bedrijfsfuncties uit het [GEMMA-model van VNG Realisatie](https://github.com/VNG-Realisatie/GEMMA-Archi-repository) (EUPL), en pakketten uit de openbare export *Alle pakketten* van de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl/Beschikbare%20downloads). Ze zitten compact in `index.html`, met de datum van de bronnen erbij. Een nieuwere export van de Softwarecatalogus lees je in bij Instellingen → Importeren & exporteren.
 - Gegevens worden opgeslagen als JSON. Oudere gegevensbestanden blijven altijd inlaadbaar.
 - De contacten-sync gebruikt alleen Python 3 uit macOS zelf, zonder extra pakketten.
 
