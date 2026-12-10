@@ -932,6 +932,20 @@
   .contact-suggest-row:hover,.contact-suggest-row.focused{background:var(--accent-soft)}
   .contact-suggest-row .cs-naam{font-weight:500;color:var(--text)}
   .contact-suggest-row .cs-meta{font-size:11.5px;color:var(--muted)}
+  /* @-vermeldingen in het logboek: de keuzelijst bij het typen, en de vermelding in een notitie */
+  .contact-suggest.is-vermeld .contact-suggest-row{flex-direction:row;align-items:center;gap:9px;padding:6px 10px}
+  .contact-suggest.is-vermeld .cs-tekst{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .contact-suggest.is-vermeld .cs-naam,.contact-suggest.is-vermeld .cs-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .md-content a.mention{background:var(--accent-soft);border-radius:5px;padding:1px 5px;font-weight:500}
+  .md-content a.mention:hover{background:rgba(15,108,189,.18)}
+  .vermeld-link{color:var(--accent);text-decoration:none;cursor:pointer}
+  .vermeld-link:hover{text-decoration:underline}
+  .vermeld-lijst{display:flex;flex-direction:column;margin:0 -8px;max-height:55vh;overflow-y:auto}
+  .vermeld-rij{display:flex;flex-direction:column;gap:2px;padding:8px;border:0;border-radius:8px;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .vermeld-rij:hover,.vermeld-rij:focus-visible{background:var(--accent-soft);outline:none}
+  .vermeld-rij .vr-kop{font-size:13px;font-weight:500}
+  .vermeld-rij .vr-meta{font-size:11.5px;color:var(--muted)}
+  .vermeld-rij .vr-tekst{font-size:12.5px;color:var(--muted);line-height:1.45}
   .contact{
     background:var(--panel-soft);border-radius:9px;padding:8px 10px;
     display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:start;
@@ -2180,8 +2194,15 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.61.0";
+const APP_VERSION = "4.62.0";
 const CHANGELOG = [
+  { version: "4.62.0", datum: "2026-12-10", items: [
+    "In het logboek noem je nu iemand uit je contacten met een @. Typ @ en de eerste letters van een naam, kies met de pijltjes en bevestig met Enter of Tab. Je zoekt ook op achternaam, rol of bedrijf.",
+    "De contactpersonen van de activiteit staan bovenaan de keuzelijst. Het werkt in het notitieveld, bij het bewerken van een notitie en in Snel vastleggen.",
+    "In de notitie is de naam gemarkeerd. Klik erop om het contact te openen.",
+    "Bij Relaties → Contacten zie je per contact in hoeveel notities hij of zij genoemd is. Klik erop voor de lijst en ga van daaruit naar de activiteit.",
+    "Geef je een contact een andere naam, of voeg je twee contacten samen, dan gaan de vermeldingen in je notities mee.",
+  ]},
   { version: "4.61.0", datum: "2026-12-09", items: [
     "Een nieuwere pakketlijst van de GEMMA Softwarecatalogus lees je nu in bij Instellingen → Importeren & exporteren, onder Pakketlijst Softwarecatalogus bijwerken. Zo staan alle import- en exportfuncties bij elkaar.",
     "In dat venster zie je welke lijst de tool gebruikt en van welke datum. Je downloadt er de export Alle pakketten en leest hem in. Met Terug naar de ingebouwde lijst haal je je eigen export weer weg.",
@@ -2753,6 +2774,7 @@ function mergeContacts(sourceId, targetId){
   if (!target.linkedin && source.linkedin) target.linkedin = source.linkedin;
   if (!target.afdeling && source.afdeling) target.afdeling = source.afdeling;
   if (!target.foto && source.foto) target.foto = source.foto;
+  hernoemVermeldingen(sourceId, target.naam);   // @-vermeldingen in het logboek gaan mee naar het doelcontact
   forEachContactLink((entry, veld) => { if (entry[veld] === sourceId) entry[veld] = targetId; });
   state.contacten = getContacts().filter(c => c.id !== sourceId);
 }
@@ -2979,6 +3001,7 @@ function contactIdVoorNaam(naam, huidigId, eigenFoto){
   if (bestaand) return bestaand.id;
   if (huidig && contactUsageCount(huidig.id) <= 1 && !huidig.email && !huidig.telefoon && !huidig.linkedin
       && (!huidig.foto || huidig.foto === eigenFoto)){
+    hernoemVermeldingen(huidig.id, naam);
     huidig.naam = naam;
     return huidig.id;
   }
@@ -3288,6 +3311,7 @@ function openContactEditor(id, onSaved, opts={}){
   backdrop.querySelector("#cSave").onclick = ()=>{
     const naam = backdrop.querySelector("#cNaam").value.trim();
     if (!naam){ alert("Naam mag niet leeg zijn."); return; }
+    hernoemVermeldingen(c.id, naam);   // @-vermeldingen in het logboek krijgen de nieuwe naam
     c.naam = naam;
     c.rol = backdrop.querySelector("#cRol").value.trim();
     c.email = backdrop.querySelector("#cEmail").value.trim();
@@ -7482,10 +7506,13 @@ function escapeHTML(s){ return (s ?? "").toString().replace(/[&<>"']/g, c => ({"
    Escapet eerst alle HTML zodat gebruikersinvoer nooit als markup geïnjecteerd kan
    worden — de daaropvolgende regex-stappen werken alleen op ongebruikte tekens
    (*, _, `, [, ], #, >, -), nooit op < > & " ' die al ge-escaped zijn. */
-function renderMarkdown(src){
+function renderMarkdown(src, opts){
   const raw = (src ?? "").toString();
   if (!raw.trim()) return "";
   const lines = escapeHTML(raw).replace(/\r\n/g, "\n").split("\n");
+  // @-vermeldingen van contacten, alleen waar de aanroeper erom vraagt (het logboek):
+  // opts.vermeldingen is true, of een kant-en-klare index van vermeldIndex(true)
+  let vermeldIdx = (opts && opts.vermeldingen) || null;
 
   // Code, links en kale URL's worden eerst "geparkeerd" achter een placeholder, zodat de
   // vet/cursief-stappen niet aan * of _ in een webadres zitten (SharePoint-paden!).
@@ -7517,6 +7544,11 @@ function renderMarkdown(src){
       }
       return pre + aTag(url, url) + tail;
     });
+    if (vermeldIdx && t.includes("@")){
+      if (vermeldIdx === true) vermeldIdx = vermeldIndex(true);
+      const ms = vindVermeldingen(t, vermeldIdx);
+      for (let i = ms.length - 1; i >= 0; i--) t = t.slice(0, ms[i].start) + park(vermeldingHTML(ms[i].contact)) + t.slice(ms[i].end);
+    }
     t = emph(t).replace(/\\([\[\]|])/g, "$1");
     for (let i = 0; i < 3 && t.includes("\u0000"); i++) t = t.replace(/\u0000(\d+)\u0000/g, (m, n) => parked[+n]);
     return t;
@@ -8055,7 +8087,7 @@ function openQuickCaptureModal(preset){
 
       <div class="row" style="margin-bottom:6px">
         <label>Notitie</label>
-        <textarea id="qcNotitie" rows="10" placeholder="Plak de mail of typ je samenvatting…"></textarea>
+        <textarea id="qcNotitie" rows="10" placeholder="Plak de mail of typ je samenvatting… Typ @ om iemand te noemen."></textarea>
       </div>
       <div class="md-hint">Plak je een doorgestuurde mail (met een Van/Verzonden/Aan/Onderwerp-blok erboven) — dan vullen Van/Onderwerp/Datum hierboven zich automatisch. Gewoon tekst plakken werkt ook, met opmaak (vet, cursief, links) automatisch omgezet naar Markdown.</div>
 
@@ -8091,6 +8123,8 @@ function openQuickCaptureModal(preset){
   const onderwerpInp = backdrop.querySelector("#qcOnderwerp");
   const datumInp = backdrop.querySelector("#qcDatum");
   const notitieTa = backdrop.querySelector("#qcNotitie");
+  // "@" in de notitie: iemand uit de contacten noemen; de contactpersonen van de gekozen activiteit staan bovenaan
+  attachVermeldingAutocomplete(notitieTa, { eerst: ()=> ((chosen && chosen.p.contacten) || []).map(l => l.contactId) });
 
   notitieTa.addEventListener("paste", (e)=>{
     if (!e.clipboardData) return;
@@ -8273,6 +8307,336 @@ function attachContactAutocomplete(inp, onFill, opts={}){
   });
 
   inp.addEventListener("blur", ()=> setTimeout(removePop, 150));
+}
+
+/* ---------- @-vermeldingen in het logboek ----------
+   In een logboeknotitie noem je iemand uit het contactenregister met "@" + de naam. De notitie
+   blijft gewone tekst ("@Jan Jansen"): er staat geen id in. Bij het tonen wordt de naam opgezocht
+   in het register (vindVermeldingen) en klikbaar gemaakt. Zo blijft de tekst leesbaar in het
+   bewerkveld, in de zoekresultaten en in de Markdown-export. Krijgt een contact een andere naam,
+   of voeg je contacten samen, dan past hernoemVermeldingen de notities aan. */
+const VERMELD_WOORDTEKEN = /[\p{L}\p{N}]/u;
+
+/* Index om vermeldingen te herkennen: eerste teken van de naam → kandidaten, langste naam eerst
+   (bij "Jan" en "Jan Jansen" wint de langste). esc=true: de namen zoals ze er na escapeHTML
+   uitzien, voor gebruik binnen renderMarkdown. */
+function vermeldIndex(esc){
+  const idx = new Map();
+  for (const c of getContacts()){
+    let naam = (c.naam || "").trim();
+    if (!naam) continue;
+    if (esc) naam = escapeHTML(naam);
+    const low = naam.toLowerCase();
+    if (!idx.has(low[0])) idx.set(low[0], []);
+    idx.get(low[0]).push({ naam, low, contact: c });
+  }
+  for (const lijst of idx.values()) lijst.sort((a, b) => b.naam.length - a.naam.length);
+  return idx;
+}
+
+/* Zoekt vermeldingen in een tekst: "@" + de volledige naam van een contact. Hoofdletters maken
+   niet uit. Een "@" midden in een woord (een e-mailadres) telt niet, en de naam mag niet doorlopen
+   in een langer woord. Geeft [{ start, end, contact }] terug, in de volgorde van de tekst. */
+function vindVermeldingen(tekst, idx){
+  const uit = [];
+  if (!tekst) return uit;
+  let i = tekst.indexOf("@");
+  if (i < 0) return uit;
+  idx = idx || vermeldIndex();
+  while (i >= 0){
+    let verder = i + 1;
+    if (i === 0 || !VERMELD_WOORDTEKEN.test(tekst[i - 1])){
+      const eerste = tekst[i + 1];
+      for (const k of ((eerste && idx.get(eerste.toLowerCase()[0])) || [])){
+        const eind = i + 1 + k.naam.length;
+        if (eind > tekst.length || tekst.slice(i + 1, eind).toLowerCase() !== k.low) continue;
+        if (eind < tekst.length && VERMELD_WOORDTEKEN.test(tekst[eind])) continue;
+        uit.push({ start: i, end: eind, contact: k.contact });
+        verder = eind;
+        break;
+      }
+    }
+    i = tekst.indexOf("@", verder);
+  }
+  return uit;
+}
+
+/* Een vermelding in een getoonde notitie: klikbaar, opent het contact (zie de klik-afhandeling hieronder) */
+function vermeldingHTML(c){
+  const info = [c.rol, bedrijfNaam(c), c.email, c.telefoon].filter(Boolean).join(" · ");
+  return `<a href="#" class="mention" data-mention="${escapeHTML(c.id)}" title="${escapeHTML((info ? info + ". " : "") + "Klik om het contact te openen.")}">@${escapeHTML((c.naam || "").trim())}</a>`;
+}
+document.addEventListener("click", (e)=>{
+  const m = e.target.closest && e.target.closest("a.mention[data-mention]");
+  if (!m) return;
+  e.preventDefault();
+  if (getContact(m.dataset.mention)) openContactEditor(m.dataset.mention, ()=>{ renderSidebar(); renderMain(); });
+});
+
+/* Roept fn(p) aan voor alles met een logboek: activiteiten bij afdelingen (ook College B&W en
+   Control), bij congressen en overleggen, en standaarden en beleidsstukken. */
+function forEachLogboekProject(fn){
+  for (const afd of Object.values(state.afdelingen || {})) for (const p of (afd.projects || [])) fn(p);
+  for (const c of (state.congressen || [])) for (const p of (c.projects || [])) fn(p);
+  for (const p of (state.standaarden || [])) fn(p);
+  for (const p of (state.beleid || [])) fn(p);
+}
+
+/* Vervangt in alle notities (en in concepten in het notitieveld) de vermeldingen van één contact
+   door "@" + de nieuwe naam. Aanroepen vóórdat de naam in het register verandert of het contact
+   verdwijnt: de vermeldingen worden nog op de oude naam herkend. Geeft het aantal terug. */
+function hernoemVermeldingen(contactId, nieuweNaam){
+  nieuweNaam = (nieuweNaam || "").trim();
+  const c = getContact(contactId);
+  if (!c || !nieuweNaam || (c.naam || "").trim() === nieuweNaam) return 0;
+  const idx = vermeldIndex();
+  let aantal = 0;
+  const pasAan = (tekst)=>{
+    if (typeof tekst !== "string") return tekst;
+    const ms = vindVermeldingen(tekst, idx).filter(m => m.contact.id === contactId);
+    for (let i = ms.length - 1; i >= 0; i--) tekst = tekst.slice(0, ms[i].start) + "@" + nieuweNaam + tekst.slice(ms[i].end);
+    aantal += ms.length;
+    return tekst;
+  };
+  forEachLogboekProject(p => {
+    for (const e of (p.logboek || [])) e.text = pasAan(e.text);
+    if (p.logboekDraft) p.logboekDraft = pasAan(p.logboekDraft);
+  });
+  return aantal;
+}
+
+/* Per contact de notities waarin hij of zij genoemd is: Map(contactId → [{ p, entry }]) */
+function vermeldingenPerContact(){
+  const uit = new Map();
+  const idx = vermeldIndex();
+  forEachLogboekProject(p => {
+    for (const entry of (p.logboek || [])){
+      const ids = new Set(vindVermeldingen(entry.text, idx).map(m => m.contact.id));
+      for (const id of ids){
+        if (!uit.has(id)) uit.set(id, []);
+        uit.get(id).push({ p, entry });
+      }
+    }
+  });
+  return uit;
+}
+
+/* Venster met de notities waarin een contact genoemd is; een klik gaat naar de activiteit */
+function openVermeldingenVanContact(contactId){
+  const c = getContact(contactId);
+  if (!c) return;
+  const lijst = (vermeldingenPerContact().get(contactId) || []).slice()
+    .sort((a, b) => (b.entry.ts || "").localeCompare(a.entry.ts || ""));
+  const naam = (c.naam || "").trim();
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal" style="max-width:560px">
+      <h3 style="margin-bottom:4px">Genoemd in het logboek</h3>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${lijst.length
+        ? `${lijst.length} notitie${lijst.length === 1 ? "" : "s"} waarin <b>${escapeHTML(naam)}</b> genoemd is, de nieuwste bovenaan. Klik op een notitie om naar de activiteit te gaan.`
+        : `<b>${escapeHTML(naam)}</b> is nog in geen enkele notitie genoemd.`}</div>
+      <div class="vermeld-lijst">${lijst.map((v, i) => `
+        <button type="button" class="vermeld-rij" data-i="${i}">
+          <span class="vr-kop">${escapeHTML(v.p.titel || "(zonder titel)")}</span>
+          <span class="vr-meta">${v.entry.ts ? escapeHTML(new Date(v.entry.ts).toLocaleDateString("nl-NL", { day:"numeric", month:"long", year:"numeric" })) : ""}</span>
+          <span class="vr-tekst">${escapeHTML(zoekSnippet(v.entry.text, ["@" + naam.toLowerCase()], 150) || (v.entry.text || "").slice(0, 150))}</span>
+        </button>`).join("")}</div>
+      <div class="modal-actions"><button class="secondary" data-act="sluit">Sluiten</button></div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const close = ()=> backdrop.remove();
+  backdrop.onclick = (e)=>{ if (e.target === backdrop) close(); };
+  backdrop.querySelector('[data-act="sluit"]').onclick = close;
+  backdrop.querySelectorAll(".vermeld-rij").forEach(btn => {
+    btn.onclick = ()=>{ const v = lijst[+btn.dataset.i]; close(); gaNaarProject(v.p.id); };
+  });
+}
+
+/* Plek van een tekenpositie in een textarea, in schermcoördinaten: voor een keuzelijst bij de
+   cursor. Bouwt een onzichtbare kopie van het veld met dezelfde opmaak en meet waar het teken staat. */
+function textareaTekenPositie(ta, pos){
+  const cs = getComputedStyle(ta);
+  const spiegel = document.createElement("div");
+  for (const k of ["boxSizing","width","fontFamily","fontSize","fontWeight","fontStyle","fontVariant","letterSpacing","lineHeight",
+    "textTransform","textIndent","wordSpacing","tabSize","paddingTop","paddingRight","paddingBottom","paddingLeft",
+    "borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"]) spiegel.style[k] = cs[k];
+  Object.assign(spiegel.style, { position:"absolute", visibility:"hidden", top:"0", left:"-9999px", height:"auto",
+    whiteSpace:"pre-wrap", overflowWrap:"break-word", borderStyle:"solid", overflow:"hidden" });
+  spiegel.textContent = ta.value.slice(0, pos);
+  const merk = document.createElement("span");
+  merk.textContent = ta.value.slice(pos) || ".";
+  spiegel.appendChild(merk);
+  document.body.appendChild(spiegel);
+  const r = ta.getBoundingClientRect();
+  const regel = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 13) * 1.35;
+  const left = r.left + (parseFloat(cs.borderLeftWidth) || 0) + merk.offsetLeft - ta.scrollLeft;
+  const top = r.top + (parseFloat(cs.borderTopWidth) || 0) + merk.offsetTop - ta.scrollTop;
+  spiegel.remove();
+  return { left, top, bottom: top + regel };
+}
+
+/* Keuzelijst met contacten zodra je "@" typt in een notitieveld. Typ verder om te zoeken op naam
+   (ook op achternaam), rol of bedrijf. Pijltjes om te kiezen, Enter of Tab om in te voegen, Esc om
+   te sluiten. opts.eerst() geeft contact-id's die bovenaan horen: de contactpersonen van de activiteit. */
+const VERMELD_MAX = 6;
+function attachVermeldingAutocomplete(ta, opts = {}){
+  if (!ta || ta.dataset.vermeld) return;
+  ta.dataset.vermeld = "1";
+  let pop = null, keuzes = [], focusIdx = 0, bereik = null;
+  let genegeerd = -1;   // plek van een "@" waarvoor de lijst dicht moet blijven (na Esc)
+
+  const plaats = ()=>{
+    if (!pop || !bereik) return;
+    if (!ta.isConnected){ sluit(); return; }
+    const pt = textareaTekenPositie(ta, bereik.start);
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const left = Math.max(8, Math.min(pt.left, window.innerWidth - pw - 8));
+    const boven = pt.bottom + 4 + ph > window.innerHeight - 8 && pt.top - 4 - ph > 8;
+    pop.style.left = left + "px";
+    pop.style.top = (boven ? pt.top - 4 - ph : pt.bottom + 4) + "px";
+  };
+  function sluit(){
+    if (pop){
+      pop.remove(); pop = null;
+      window.removeEventListener("scroll", plaats, true);
+      window.removeEventListener("resize", plaats);
+    }
+    keuzes = []; bereik = null;
+  }
+
+  // De "@zoektekst" direct vóór de cursor, of null
+  function zoekBereik(){
+    const pos = ta.selectionStart;
+    if (pos !== ta.selectionEnd) return null;
+    const v = ta.value;
+    for (let i = pos - 1; i >= Math.max(0, pos - 60); i--){
+      if (v[i] === "\n") return null;
+      if (v[i] === "@"){
+        if (i > 0 && VERMELD_WOORDTEKEN.test(v[i - 1])) return null;   // e-mailadres
+        return { start: i, end: pos, q: v.slice(i + 1, pos) };
+      }
+    }
+    return null;
+  }
+
+  function zoek(q){
+    if (/^\s/.test(q)) return [];
+    // Staat er al een volledige naam met een spatie erachter, dan is de vermelding af
+    if (/\s$/.test(q) && getContacts().some(c => normName(c.naam) === normName(q))) return [];
+    const ql = q.toLowerCase();
+    // 0 = de tekst begint met de zoektekst, 1 = een later woord begint ermee, -1 = geen treffer
+    const woordStart = (tekst)=>{
+      const low = (tekst || "").toLowerCase();
+      if (low.startsWith(ql)) return 0;
+      for (let s = 1; s < low.length; s++) if ((low[s - 1] === " " || low[s - 1] === "-") && low.startsWith(ql, s)) return 1;
+      return -1;
+    };
+    const eerst = new Set((opts.eerst ? opts.eerst() : []).filter(Boolean));
+    const lijst = [];
+    for (const c of getContacts()){
+      const naam = (c.naam || "").trim();
+      if (!naam) continue;
+      const bedrijf = bedrijfNaam(c);
+      let score = woordStart(naam);
+      if (score < 0 && ql.length >= 2 && (woordStart(c.rol) >= 0 || woordStart(bedrijf) >= 0)) score = 2;
+      if (score < 0) continue;
+      // Eerst treffers op naam, dan op rol of bedrijf; binnen elke groep de contactpersonen van de activiteit voorop
+      lijst.push({ naam, foto: c.foto || null, meta: [c.rol, bedrijf].filter(Boolean).join(" · "), contact: c,
+        rang: (score === 2 ? 100 : 0) + (eerst.has(c.id) ? 0 : 10) + score });
+    }
+    // Mensen uit het organogram (managers, college, control) die nog geen contact zijn:
+    // bij kiezen komen ze in het contactenregister, net als bij het koppelen van een contactpersoon
+    const bekend = new Set(getContacts().map(c => normName(c.naam)));
+    for (const op of orgPersonenZonderContact(bekend)){
+      const score = woordStart(op.naam);
+      if (score >= 0) lijst.push({ naam: op.naam, foto: null, meta: op.meta, org: op, rang: 20 + score });
+    }
+    lijst.sort((a, b) => a.rang - b.rang || a.naam.localeCompare(b.naam, "nl"));
+    return lijst.slice(0, VERMELD_MAX);
+  }
+
+  function toon(){
+    const nieuw = !pop;
+    if (nieuw){
+      pop = document.createElement("div");
+      pop.className = "contact-suggest is-vermeld";
+      pop.setAttribute("role", "listbox");
+      pop.setAttribute("aria-label", "Contacten om te noemen");
+      pop.style.position = "fixed";
+      document.body.appendChild(pop);
+      window.addEventListener("scroll", plaats, true);
+      window.addEventListener("resize", plaats);
+    }
+    pop.innerHTML = "";
+    keuzes.forEach((k, i) => {
+      const row = document.createElement("div");
+      row.className = "contact-suggest-row" + (i === focusIdx ? " focused" : "");
+      row.setAttribute("role", "option");
+      row.innerHTML = `${avatarHTML(k.naam, k.foto, 26)}<span class="cs-tekst"><span class="cs-naam">${escapeHTML(k.naam)}</span>${k.meta ? `<span class="cs-meta">${escapeHTML(k.meta)}</span>` : ""}</span>`;
+      row.addEventListener("mousedown", (e)=>{ e.preventDefault(); kies(i); });   // preventDefault: het veld houdt de focus
+      pop.appendChild(row);
+    });
+    plaats();
+  }
+
+  function werkBij(){
+    const b = zoekBereik();
+    if (!b){ genegeerd = -1; sluit(); return; }
+    if (b.start === genegeerd && b.q){ sluit(); return; }   // na Esc dicht; een vers getypte "@" opent weer
+    genegeerd = -1;
+    const lijst = zoek(b.q);
+    if (!lijst.length){ sluit(); return; }
+    bereik = b; keuzes = lijst; focusIdx = 0;
+    toon();
+  }
+
+  function kies(i){
+    const k = keuzes[i];
+    if (!k || !bereik) return;
+    let c = k.contact || null;
+    if (!c && k.org){
+      c = getContact(findOrCreateContactByName(k.org.naam, k.org.rol));
+      if (c && !c.bedrijfId && k.org.bedrijfId) c.bedrijfId = k.org.bedrijfId;
+      markDirty();
+    }
+    const { start, end } = bereik;
+    sluit();
+    if (!c) return;
+    const spatieVolgt = ta.value[end] === " ";
+    const ins = "@" + c.naam.trim() + (spatieVolgt ? "" : " ");
+    ta.focus();
+    ta.setSelectionRange(start, end);
+    // insertText houdt Ongedaan maken (⌘Z) werkend en geeft zelf een input-event
+    let ok = false;
+    try { ok = document.execCommand("insertText", false, ins); } catch(_){}
+    if (!ok){
+      ta.setRangeText(ins, start, end, "end");
+      ta.dispatchEvent(new Event("input", { bubbles:true }));
+    }
+    if (spatieVolgt){ const np = start + ins.length + 1; ta.setSelectionRange(np, np); }
+  }
+
+  ta.addEventListener("input", werkBij);
+  ta.addEventListener("click", werkBij);
+  ta.addEventListener("keydown", (e)=>{
+    if (!pop) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault();
+      focusIdx = (focusIdx + (e.key === "ArrowDown" ? 1 : keuzes.length - 1)) % keuzes.length;
+      [...pop.children].forEach((r, i) => r.classList.toggle("focused", i === focusIdx));
+    } else if ((e.key === "Enter" || e.key === "Tab") && !e.shiftKey && !e.isComposing){
+      e.preventDefault(); e.stopPropagation();
+      kies(focusIdx);
+    } else if (e.key === "Escape"){
+      e.preventDefault(); e.stopPropagation();
+      genegeerd = bereik.start;
+      sluit();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End"){
+      sluit();
+    }
+  });
+  ta.addEventListener("blur", ()=> setTimeout(sluit, 150));
 }
 
 /* Koppelt een zoekveld dat bij elke toetsaanslag de hele omringende weergave herbouwt
@@ -14513,8 +14877,10 @@ function renderContactenView(main){
     html += `<div style="padding:0 24px;color:var(--muted);font-size:13px">Geen contacten gevonden${contactenSearch.trim() ? ` voor "${escapeHTML(contactenSearch)}"` : ""}${af ? " met dit afdelingsfilter" : ""}.</div>`;
   } else {
     html += `<div class="fb-grid">`;
+    const genoemd = vermeldingenPerContact();   // @-vermeldingen in logboeknotities, per contact
     for (const c of sorted){
       const usage = contactUsageCount(c.id);
+      const nGenoemd = (genoemd.get(c.id) || []).length;
       html += `
         <div class="fb-card" data-id="${escapeHTML(c.id)}">
           <div class="fb-head" style="display:flex;gap:12px;align-items:center">
@@ -14528,7 +14894,7 @@ function renderContactenView(main){
               ${c.linkedin ? `<div class="fb-meta"><a class="ct-linkedin" href="${escapeHTML(c.linkedin)}" target="_blank" rel="noopener" title="LinkedIn-profiel openen">${faIcon("linkedin")}${escapeHTML(linkedInLabel(c.linkedin))}</a></div>` : ``}
             </div>
           </div>
-          <div class="fb-meta" style="color:var(--muted)">${usage ? `Gebruikt bij ${usage} plek${usage===1?"":"ken"}` : `Nog nergens gekoppeld`}</div>
+          <div class="fb-meta" style="color:var(--muted)">${usage ? `Gebruikt bij ${usage} plek${usage===1?"":"ken"}` : `Nog nergens gekoppeld`}${nGenoemd ? ` · <a href="#" class="vermeld-link" data-genoemd="${escapeHTML(c.id)}" title="Toon de logboeknotities waarin dit contact met @ genoemd is">genoemd in ${nGenoemd} notitie${nGenoemd===1?"":"s"}</a>` : ``}</div>
           <div class="fb-actions">
             ${all.length > 1 ? `<button class="ghost-btn" data-merge="${escapeHTML(c.id)}" title="Samenvoegen met een ander contact (bijv. bij dezelfde persoon dubbel geregistreerd)">⇄ Samenvoegen</button>` : ``}
             <button class="ghost-btn" data-edit="${escapeHTML(c.id)}">Bewerken</button>
@@ -14559,6 +14925,9 @@ function renderContactenView(main){
   });
   main.querySelectorAll("[data-merge]").forEach(btn=>{
     btn.onclick = ()=> openContactMergePicker(btn.dataset.merge, ()=>{ renderMain(); renderSidebar(); });
+  });
+  main.querySelectorAll("[data-genoemd]").forEach(a=>{
+    a.onclick = (e)=>{ e.preventDefault(); openVermeldingenVanContact(a.dataset.genoemd); };
   });
   main.querySelectorAll("[data-del]").forEach(btn=>{
     btn.onclick = ()=>{
@@ -18281,7 +18650,7 @@ const HELP_SECTIES = [
   "icon": "capture",
   "views": [],
   "nav": "",
-  "tekst": "# Een notitie toevoegen\nTyp in het notitieveld bovenaan het logboek en voeg de notitie toe. Wat je typt maar nog niet hebt toegevoegd, blijft bewaard als concept, ook als je wegklikt of de app sluit. Een bestaande notitie pas je aan met het potlood; hij krijgt dan het label *bewerkt*.\n\n# Opmaak (Markdown)\nNotities, de dashboard-aantekeningen, werkinstructies en procesnotities ondersteunen eenvoudige opmaak:\n\n| Typ | Resultaat |\n|---|---|\n| `**vet**` | **vet** |\n| `*cursief*` | *cursief* |\n| `# Kop` aan het begin van een regel | een kop |\n| `- punt` | een opsomming |\n| `1. punt` | een genummerde lijst |\n| `> tekst` | een citaat |\n| `[tekst](https://…)` | een link |\n\nEen **tabel** typ je als regels met verticale strepen, met onder de kopregel een scheidingsregel van streepjes, bijvoorbeeld `| Naam | Rol |` en daaronder `|---|---|`.\n\nEen los geplakt webadres wordt vanzelf klikbaar.\n\n# Plakken uit Word, Outlook, OneNote of Excel\n- Plak je tekst met opmaak, dan zet de app die automatisch om: vet, cursief, koppen, lijsten, links en tabellen blijven behouden.\n- Regels die OneNote alleen om de kolombreedte heeft afgebroken, lopen weer door als één zin.\n- Tabellen die alleen voor de opmaak bestaan, zoals in mailhandtekeningen, blijven gewone tekst.\n\n# Mails vastleggen\n- Plak je een **doorgestuurde mail** met het Van/Verzonden/Aan/Onderwerp-blok erboven, dan herkent de app Van, Onderwerp en Datum en zet die netjes bovenaan de notitie. Dat werkt ook met Nederlandse datums uit Outlook.\n- De knop **Mail of gesprek vastleggen** bij het logboek opent het venster van Snel vastleggen, met deze activiteit al gekozen.\n\n# Snel vastleggen\nMet de blauwe knop **Snel vastleggen** rechtsboven, of **⌘⇧L** (Ctrl+Shift+L), zet je vanuit elk scherm een mail of gesprek in het logboek van een activiteit, zonder eerst te navigeren:\n1. Zoek de activiteit.\n2. Plak de mail of typ je notitie. Van, Onderwerp en Datum vullen zich vanzelf als je een doorgestuurde mail plakt.\n3. Sla op. De notitie staat direct in het logboek van die activiteit."
+  "tekst": "# Een notitie toevoegen\nTyp in het notitieveld bovenaan het logboek en voeg de notitie toe. Wat je typt maar nog niet hebt toegevoegd, blijft bewaard als concept, ook als je wegklikt of de app sluit. Een bestaande notitie pas je aan met het potlood; hij krijgt dan het label *bewerkt*.\n\n# Iemand noemen met @\nTyp **@** in een notitie en daarna de eerste letters van een naam. Je ziet een lijst met mensen uit je contacten.\n- Zoek op voornaam, achternaam, rol of bedrijf. De contactpersonen van de activiteit staan bovenaan.\n- Kies met de pijltjes en bevestig met **Enter** of **Tab**, of klik op een naam. Met **Esc** sluit je de lijst.\n- In de notitie is de naam gemarkeerd. Klik erop om het contact te openen.\n- Mensen uit het organogram die nog geen contact zijn, staan ook in de lijst. Kies je er één, dan komt hij of zij in je contacten.\n- Bij **Relaties → Contacten** zie je per contact in hoeveel notities hij of zij genoemd is. Klik op *genoemd in … notities* voor de lijst, en klik op een notitie om naar de activiteit te gaan.\n- Krijgt een contact een andere naam, of voeg je contacten samen, dan gaan de vermeldingen mee. Verwijder je een contact, dan blijft de naam als gewone tekst in de notitie staan.\n\nDit werkt in het notitieveld, bij het bewerken van een notitie en in **Snel vastleggen**.\n\n# Opmaak (Markdown)\nNotities, de dashboard-aantekeningen, werkinstructies en procesnotities ondersteunen eenvoudige opmaak:\n\n| Typ | Resultaat |\n|---|---|\n| `**vet**` | **vet** |\n| `*cursief*` | *cursief* |\n| `# Kop` aan het begin van een regel | een kop |\n| `- punt` | een opsomming |\n| `1. punt` | een genummerde lijst |\n| `> tekst` | een citaat |\n| `[tekst](https://…)` | een link |\n\nEen **tabel** typ je als regels met verticale strepen, met onder de kopregel een scheidingsregel van streepjes, bijvoorbeeld `| Naam | Rol |` en daaronder `|---|---|`.\n\nEen los geplakt webadres wordt vanzelf klikbaar.\n\n# Plakken uit Word, Outlook, OneNote of Excel\n- Plak je tekst met opmaak, dan zet de app die automatisch om: vet, cursief, koppen, lijsten, links en tabellen blijven behouden.\n- Regels die OneNote alleen om de kolombreedte heeft afgebroken, lopen weer door als één zin.\n- Tabellen die alleen voor de opmaak bestaan, zoals in mailhandtekeningen, blijven gewone tekst.\n\n# Mails vastleggen\n- Plak je een **doorgestuurde mail** met het Van/Verzonden/Aan/Onderwerp-blok erboven, dan herkent de app Van, Onderwerp en Datum en zet die netjes bovenaan de notitie. Dat werkt ook met Nederlandse datums uit Outlook.\n- De knop **Mail of gesprek vastleggen** bij het logboek opent het venster van Snel vastleggen, met deze activiteit al gekozen.\n\n# Snel vastleggen\nMet de blauwe knop **Snel vastleggen** rechtsboven, of **⌘⇧L** (Ctrl+Shift+L), zet je vanuit elk scherm een mail of gesprek in het logboek van een activiteit, zonder eerst te navigeren:\n1. Zoek de activiteit.\n2. Plak de mail of typ je notitie. Van, Onderwerp en Datum vullen zich vanzelf als je een doorgestuurde mail plakt.\n3. Sla op. De notitie staat direct in het logboek van die activiteit."
  },
  {
   "id": "activiteiten",
@@ -18426,7 +18795,7 @@ const HELP_SECTIES = [
    "contacten"
   ],
   "nav": "contacten",
-  "tekst": "Onder **Relaties → Contacten** staat het centrale contactenregister. Elke persoon staat er één keer in, met naam, rol, e-mail, telefoon, bedrijf, LinkedIn-profiel en foto. Overal waar iemand gekoppeld is (activiteiten, functioneel beheerders, externe inhuur, processtappen, managers, directeuren, burgemeester, gemeentesecretaris, College B&W en Control), worden die gegevens live overgenomen. Tekst als *vacature* of *n.v.t.* in een naamveld wordt geen contact.\n\n- **Zoeken** op voornaam, achternaam of beide, en op rol, e-mail, telefoon of afdeling.\n- **Afdeling**: hoort iemand bij je eigen organisatie (het standaardbedrijf, zie **Bedrijven**), dan kies je in de contacteditor onder Bedrijf ook de afdeling. Je kiest uit de afdelingen in het organogram, of uit de afdelingsoverstijgende onderdelen: Raad, Griffie, College B&W, Control en Directie. Heeft het contact nog geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij contacten van een ander bedrijf kies je geen afdeling.\n  - De afdeling staat op de contactkaart achter het bedrijf. Klik erop om naar de afdeling te gaan; daar staat het contact op het tabblad *Mensen & teams*.\n  - Met het keuzemenu naast het zoekveld toon je alleen de contacten van één afdeling, alle contacten van je eigen organisatie, of die zonder afdeling.\n- Per contact zie je op hoeveel plekken het gekoppeld is.\n- **+ Nieuw contact**, **Bewerken** en **Verwijderen** doe je hier centraal. Bij het koppelen elders kun je ook direct een nieuw contact aanmaken.\n- **Importeren…**: lees contacten in uit een CSV- of Excel-bestand met elke indeling. Je koppelt zelf de kolommen, en wie er al in staat wordt aangevuld in plaats van dubbel aangemaakt. Zie **Exporteren en importeren**.\n- **⇄ Samenvoegen**: staat iemand er dubbel in, bijvoorbeeld een keer alleen met voornaam, dan voeg je de twee samen. Alle koppelingen gaan mee naar het contact dat blijft.\n- Klik op het telefoonnummer om te bellen, bijvoorbeeld via Teams. Met de kopieerknop kopieer je e-mail of telefoon.\n- **LinkedIn**: plak in de contacteditor het profieladres (of alleen de profielnaam). De knop **Openen** opent het profiel; staat er nog niets, dan zoekt **Zoeken** de persoon op naam op LinkedIn.\n- **Foto**: kies een bestand, of neem de profielfoto van LinkedIn over. LinkedIn staat niet toe dat de app de foto zelf ophaalt, dus: open het profiel, klik met rechts op de profielfoto, kies *Afbeelding kopiëren* en plak hem in de contacteditor met ⌘V (of sleep de foto erheen). De foto verschijnt op de contactkaart, overal waar het contact gekoppeld is, en bij functioneel beheerders zonder eigen foto.\n- **Synchroniseren met iPhone/Mac**: via Instellingen kun je contacten met een telefoonnummer automatisch naar een aparte groep in Contacten op je Mac en iPhone laten zetten. Dat werkt via een eenmalig te installeren achtergrondprogramma in de map *contacten-sync*. Bij de installatie krijg je een **koppelcode**: die plak je één keer in de tracker, zodat alleen jouw tracker het programma kan aansturen."
+  "tekst": "Onder **Relaties → Contacten** staat het centrale contactenregister. Elke persoon staat er één keer in, met naam, rol, e-mail, telefoon, bedrijf, LinkedIn-profiel en foto. Overal waar iemand gekoppeld is (activiteiten, functioneel beheerders, externe inhuur, processtappen, managers, directeuren, burgemeester, gemeentesecretaris, College B&W en Control), worden die gegevens live overgenomen. Tekst als *vacature* of *n.v.t.* in een naamveld wordt geen contact.\n\n- **Zoeken** op voornaam, achternaam of beide, en op rol, e-mail, telefoon of afdeling.\n- **Afdeling**: hoort iemand bij je eigen organisatie (het standaardbedrijf, zie **Bedrijven**), dan kies je in de contacteditor onder Bedrijf ook de afdeling. Je kiest uit de afdelingen in het organogram, of uit de afdelingsoverstijgende onderdelen: Raad, Griffie, College B&W, Control en Directie. Heeft het contact nog geen bedrijf, dan krijgt het met de afdeling ook het standaardbedrijf. Bij contacten van een ander bedrijf kies je geen afdeling.\n  - De afdeling staat op de contactkaart achter het bedrijf. Klik erop om naar de afdeling te gaan; daar staat het contact op het tabblad *Mensen & teams*.\n  - Met het keuzemenu naast het zoekveld toon je alleen de contacten van één afdeling, alle contacten van je eigen organisatie, of die zonder afdeling.\n- Per contact zie je op hoeveel plekken het gekoppeld is, en in hoeveel logboeknotities hij of zij met een @ genoemd is. Klik op *genoemd in … notities* voor de lijst.\n- **+ Nieuw contact**, **Bewerken** en **Verwijderen** doe je hier centraal. Bij het koppelen elders kun je ook direct een nieuw contact aanmaken.\n- **Importeren…**: lees contacten in uit een CSV- of Excel-bestand met elke indeling. Je koppelt zelf de kolommen, en wie er al in staat wordt aangevuld in plaats van dubbel aangemaakt. Zie **Exporteren en importeren**.\n- **⇄ Samenvoegen**: staat iemand er dubbel in, bijvoorbeeld een keer alleen met voornaam, dan voeg je de twee samen. Alle koppelingen gaan mee naar het contact dat blijft.\n- Klik op het telefoonnummer om te bellen, bijvoorbeeld via Teams. Met de kopieerknop kopieer je e-mail of telefoon.\n- **LinkedIn**: plak in de contacteditor het profieladres (of alleen de profielnaam). De knop **Openen** opent het profiel; staat er nog niets, dan zoekt **Zoeken** de persoon op naam op LinkedIn.\n- **Foto**: kies een bestand, of neem de profielfoto van LinkedIn over. LinkedIn staat niet toe dat de app de foto zelf ophaalt, dus: open het profiel, klik met rechts op de profielfoto, kies *Afbeelding kopiëren* en plak hem in de contacteditor met ⌘V (of sleep de foto erheen). De foto verschijnt op de contactkaart, overal waar het contact gekoppeld is, en bij functioneel beheerders zonder eigen foto.\n- **Synchroniseren met iPhone/Mac**: via Instellingen kun je contacten met een telefoonnummer automatisch naar een aparte groep in Contacten op je Mac en iPhone laten zetten. Dat werkt via een eenmalig te installeren achtergrondprogramma in de map *contacten-sync*. Bij de installatie krijg je een **koppelcode**: die plak je één keer in de tracker, zodat alleen jouw tracker het programma kan aansturen."
  },
  {
   "id": "bedrijven",
@@ -21863,12 +22232,13 @@ ${isStd ? `
     <div class="section">
       <h4><span class="text">Logboek <span class="count" data-role="log-count"></span></span> <button class="ghost-btn log-capture-btn" data-action="quick-log" title="Plak een mail of gesprek — Van, Onderwerp en Datum worden automatisch herkend">${faIcon("capture")} Mail of gesprek vastleggen</button></h4>
       <div class="log-add">
-        <textarea data-role="newlog" placeholder="Nieuwe notitie of gespreksverslag…">${escapeHTML(p.logboekDraft || "")}</textarea>
+        <textarea data-role="newlog" placeholder="Nieuwe notitie of gespreksverslag… Typ @ om iemand te noemen.">${escapeHTML(p.logboekDraft || "")}</textarea>
         <button data-action="add-log">Toevoegen</button>
       </div>
       <details class="md-help"><summary>Opmaak en plakken</summary>
         <div class="md-hint">Markdown: <code># kop</code> · <code>**vet**</code> · <code>*cursief*</code> · <code>\`code\`</code> · <code>[tekst](url)</code> · <code>- lijst</code> · <code>1. lijst</code> · <code>&gt; citaat</code> · <code>| tabel |</code></div>
         <div class="md-hint">Plak je iets vanuit OneNote, Word of Outlook, dan wordt de opmaak (vet, cursief, koppen, lijsten, links) automatisch omgezet naar Markdown. Plak je een doorgestuurde mail, dan komen Van, Onderwerp en Datum er netjes bovenaan.</div>
+        <div class="md-hint">Iemand noemen: typ <code>@</code> en de eerste letters van een naam, en kies iemand uit je contacten met Enter. In de notitie klik je op de naam om het contact te openen.</div>
       </details>
       <div class="log" data-role="log"></div>
     </div>
@@ -22316,11 +22686,15 @@ ${isStd ? `
   // Lange logboeken blijven overzichtelijk: standaard alleen de nieuwste notities in beeld.
   const LOG_ZICHTBAAR = 5;
   let logAlles = false;
+  // Bij "@" in een notitieveld staan de contactpersonen van deze activiteit bovenaan de keuzelijst
+  const vermeldEerst = ()=> (p.contacten || []).map(l => l.contactId);
   function renderLog(){
     logEl.innerHTML = "";
     const alleEntries = (p.logboek||[]).slice().sort((a,b)=> b.ts.localeCompare(a.ts));
     body.querySelector('[data-role="log-count"]').textContent = alleEntries.length ? String(alleEntries.length) : "";
     const entries = (!logAlles && alleEntries.length > LOG_ZICHTBAAR) ? alleEntries.slice(0, LOG_ZICHTBAAR) : alleEntries;
+    // Eén index voor alle notities: @-vermeldingen van contacten worden klikbaar
+    const vermeldIdx = entries.some(e => (e.text || "").includes("@")) ? vermeldIndex(true) : null;
     for (const entry of entries){
       const row = document.createElement("div");
       row.className = "log-entry";
@@ -22338,6 +22712,7 @@ ${isStd ? `
         const editTa = row.querySelector('[data-role="editlog"]');
         editTa.addEventListener("input", ()=> autoResize(editTa));
         wireMarkdownPaste(editTa);
+        attachVermeldingAutocomplete(editTa, { eerst: vermeldEerst });
         row.querySelector('[data-act="save-log"]').onclick = ()=>{
           const v = editTa.value.trim();
           if (!v) return;
@@ -22360,7 +22735,7 @@ ${isStd ? `
               <button class="del" title="Verwijder" aria-label="Notitie verwijderen">${faIcon("trash")}</button>
             </div>
           </div>
-          <div class="text md-content">${renderMarkdown(entry.text)}</div>
+          <div class="text md-content">${renderMarkdown(entry.text, { vermeldingen: vermeldIdx })}</div>
         `;
         row.querySelector(".edit").onclick = ()=>{
           editingLogId = entry.id;
@@ -22436,6 +22811,7 @@ ${isStd ? `
     autoResize(newLogTa);
   });
   wireMarkdownPaste(body.querySelector('[data-role="newlog"]'));
+  attachVermeldingAutocomplete(newLogTa, { eerst: vermeldEerst });
   body.querySelector('[data-action="quick-log"]').onclick = ()=> openQuickCaptureModal({ p, afdNaam });
 
   // -------- Acties --------

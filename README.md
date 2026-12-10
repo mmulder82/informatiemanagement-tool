@@ -40,6 +40,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Logboek en Snel vastleggen.** Leg notities en gespreksverslagen vast met eenvoudige opmaak (Markdown).
   - Plakken uit Outlook, Word, OneNote of Excel behoudt koppen, lijsten, links en tabellen.
   - Een doorgestuurde mail krijgt automatisch Van, Onderwerp en Datum bovenaan.
+  - Met een **@** noem je iemand uit je contacten. Typ @ en de eerste letters van een naam en kies uit de lijst. In de notitie klik je op de naam om het contact te openen.
   - Met **Snel vastleggen** (⌘⇧L of Ctrl+Shift+L) zet je een mail of gesprek vanuit elk scherm bij de juiste activiteit.
 - **Activiteiten- en Acties-overzicht.** Je ziet alle activiteiten en open acties van alle afdelingen in één lijst. Je kunt zoeken en filteren op afdeling, manager, status en tag.
 - **Weekstart & processen.** Werk met terugkerende checklists en draaiboeken, bijvoorbeeld *Aanschaf nieuwe software*.
@@ -53,7 +54,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 
 ![Een afdeling met een opengeklapte activiteit: links de omschrijving en acties, rechts een zijpaneel met status, prioriteit, data, tags en contactpersonen](screenshots/afdeling.png)
 
-![Het logboek van een activiteit met de nieuwste notities, en ernaast in het zijpaneel de contactpersonen, links en bestanden](screenshots/logboek.png)
+![Het logboek van een activiteit met de nieuwste notities, waarin contacten met een @ genoemd zijn, en ernaast in het zijpaneel de contactpersonen, links en bestanden](screenshots/logboek.png)
 
 ![Het Activiteiten-overzicht over alle afdelingen heen, met filters](screenshots/activiteiten.png)
 
@@ -95,7 +96,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 
 ### Relaties
 
-- **Contacten** staan in één centraal register: naam, rol, e-mail, telefoon, bedrijf, LinkedIn en foto. Overal waar iemand gekoppeld is, worden wijzigingen direct overgenomen. Ook managers, directeuren, de burgemeester, de gemeentesecretaris, collegeleden en de personen bij Control komen hier automatisch in. Dubbele contacten voeg je eenvoudig samen.
+- **Contacten** staan in één centraal register: naam, rol, e-mail, telefoon, bedrijf, LinkedIn en foto. Overal waar iemand gekoppeld is, worden wijzigingen direct overgenomen. Ook managers, directeuren, de burgemeester, de gemeentesecretaris, collegeleden en de personen bij Control komen hier automatisch in. Dubbele contacten voeg je eenvoudig samen. Per contact zie je in welke logboeknotities hij of zij met een @ genoemd is.
 - **Afdeling bij een contact.** Hoort iemand bij je eigen organisatie, dan koppel je hem aan een afdeling uit het organogram, of aan Raad, Griffie, College B&W, Control of Directie. Bij elke afdeling zie je zo wie erbij hoort, en in Contacten filter je op afdeling.
 - **Contacten importeren** uit een CSV- of Excel-bestand met elke indeling, bijvoorbeeld een export uit Outlook of Google of een eigen lijst.
   - Je kiest per kolom of hij wordt ingelezen en bij welk veld hij hoort. Meerdere kolommen kunnen samen één veld vormen, zoals voornaam en achternaam.
