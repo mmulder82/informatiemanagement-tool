@@ -30,7 +30,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - contactpersonen, links en bijlagen;
   - een logboek.
 - **Overzichtelijke activiteitenkaart.** Links staat waar je mee werkt: omschrijving, acties en logboek. Rechts staat een zijpaneel met status, prioriteit, data en alles wat je koppelt. Lange logboeken tonen de vijf nieuwste notities; de rest klap je open. Een verlopen deadline staat in rood.
-- **PDF's ondertekenen en samenvoegen.** Open een PDF-bijlage met één klik in de [PDF-tool](https://mmulder82.github.io/pdf-tool/). Onderteken, vul in of voeg samen. Met **Terugzetten** komt het resultaat als nieuwe bijlage terug bij de activiteit. Alles blijft in je browser.
+- **PDF's ondertekenen en samenvoegen.** Open een PDF-bijlage met één klik in de [PDF-tool](https://mmulder82.github.io/pdf-tool/). Onderteken, vul in of voeg samen. Met **Terugzetten** komt het resultaat als nieuwe bijlage terug bij de activiteit of de inhuur. Alles blijft in je browser.
 - **Word of PDF omzetten naar Markdown.** Zet een Word-bijlage (.docx) of een PDF met één klik om in [Markdown Studio](https://mmulder82.github.io/markdown-studio/), handig om een document aan een AI-chat te geven. Het .md-bestand komt als nieuwe bijlage terug, onder het origineel. Bij een Word-document opent een klik op de naam daarna dat .md-bestand; wijzigingen schrijf je met **Opslaan en terug** naar hetzelfde bestand. Een PDF opent bij een klik gewoon zelf. Het Word-document zelf open je altijd met de knop **Openen in Word**; Excel- en PowerPoint-bijlagen hebben een eigen knop. Met het SharePoint-adres bij Instellingen openen ze online. Alles blijft in je browser.
 - **Rustige bijlagenlijst.** Bij meer dan drie bijlagen toont de kaart de laatste drie; een .md uit een Word-document of PDF staat als regeltje onder zijn bron.
 - **Bestanden slepen of plakken.** Sleep een bestand naar een activiteit, of kopieer het en plak het met Ctrl+V (Mac: ⌘V). Een geplakte schermafbeelding krijgt een naam met datum en tijd. Niet elke bijlage uit Outlook komt via het klembord mee; sleep hem dan naar het vak.
@@ -42,13 +42,14 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Een doorgestuurde mail krijgt automatisch Van, Onderwerp en Datum bovenaan.
   - Met een **@** noem je iemand uit je contacten. Typ @ en de eerste letters van een naam en kies uit de lijst. In de notitie klik je op de naam om het contact te openen.
   - Met **Snel vastleggen** (⌘⇧L of Ctrl+Shift+L) zet je een mail of gesprek vanuit elk scherm bij de juiste activiteit.
+- **Rustig in gebruik.** Vensters sluit je met Esc; heb je iets gewijzigd, dan vraagt de app eerst of je wilt sluiten zonder op te slaan. Meldingen verschijnen kort rechtsonder, en bij verwijderen vraagt de app het in een eigen venster.
 - **Activiteiten- en Acties-overzicht.** Je ziet alle activiteiten en open acties van alle afdelingen in één lijst. Je kunt zoeken en filteren op afdeling, manager, status en tag.
 - **Weekstart & processen.** Werk met terugkerende checklists en draaiboeken, bijvoorbeeld *Aanschaf nieuwe software*.
   - Elke stap kan een werkinstructie, een uitvoerder uit je contacten, een fase en een deadline hebben.
   - Een bestaande werkinstructie uit Word of Markdown zet je met één import om in een sjabloon.
 - **Congressen, opleidingen en landelijke overleggen.** Per congres, opleiding of overleg houd je activiteiten, acties en verslagen bij.
 - **Meldingen.** Het belletje waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
-- **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen en meer.
+- **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen, begrotingsregels, weekstart- en processjablonen en de namen van bijlagen.
   - Activiteiten vind je ook op de naam van een contactpersoon.
   - Bij een persoon in de zoekresultaten maak je met **+ Activiteit** meteen een activiteit aan. Die persoon is dan contactpersoon, en de afdeling waar hij of zij bij hoort staat al gekozen.
 
@@ -90,7 +91,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - uren per week, het uurtarief en de inkooporder;
   - periodieke beoordelingen.
 
-  De app signaleert op tijd wanneer een contract verlengd moet worden en houdt de verlengingshistorie bij.
+  De app signaleert op tijd wanneer een contract verlengd moet worden en houdt de verlengingshistorie bij. Contracten en andere bijlagen werken net als bij activiteiten: slepen of plakken, openen in de PDF-tool of Markdown Studio, en openen in Word, Excel of PowerPoint.
 
 ![Het organogram met College B&W, Control, sectoren en afdelingen](screenshots/organogram.png)
 
@@ -115,7 +116,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Software-catalogus.** Per applicatie zie je de Middel-ID, de BIV-classificatie, welke afdelingen hem gebruiken en wie de functioneel beheerders zijn.
   - Filters tonen bijvoorbeeld applicaties zonder Middel-ID, zonder beheerder of met een hoge BIV.
   - Je kunt importeren uit een Topdesk-export (Excel), dubbele applicaties opsporen en samenvoegen, en een deelbaar applicatie-overzicht maken.
-- **Processen per applicatie, volgens GEMMA.** Per applicatie zie je welke processen hij ondersteunt. De tool zoekt het pakket op in de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl) en leest in [GEMMA](https://www.gemmaonline.nl) welke processen bij de referentiecomponenten van dat pakket horen. GEMMA noemt die processen bedrijfsfuncties.
+- **Processen per applicatie, volgens GEMMA.** Per applicatie zie je welke processen hij ondersteunt. De app zoekt het pakket op in de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl) en leest in [GEMMA](https://www.gemmaonline.nl) welke processen bij de referentiecomponenten van dat pakket horen. GEMMA noemt die processen bedrijfsfuncties.
   - Met één knop koppel je al je applicaties aan een pakket. Een exacte naam staat al aangevinkt, de rest kies of zoek je zelf.
   - Per applicatie zie je het pakket, de referentiecomponenten en de processen. Gebruiken jullie een breed pakket maar voor een deel? Haal dan weg wat niet klopt.
   - Onder Processen zie je ook andersom welke applicaties een proces ondersteunen.
@@ -147,7 +148,7 @@ Alles staat bij elkaar onder Instellingen → **Importeren & exporteren**.
 - **Organisatieoverzicht** als losse webpagina: het organogram, met per afdeling de manager, teams, processen, wetten en software, met de processen volgens GEMMA. Iedereen kan het openen, doorzoeken en afdrukken.
 - **Applicatie-overzicht** als losse webpagina die iedereen kan openen, doorzoeken en afdrukken. Per applicatie staan de beheerders en de processen volgens GEMMA erin, en onderaan per proces de applicaties.
 - **Contacten importeren** uit CSV of Excel, met elke indeling. Bestaande contacten worden aangevuld.
-- **Pakketlijst van de GEMMA Softwarecatalogus bijwerken.** Je leest de nieuwste export *Alle pakketten* in, zodat de tool ook nieuwe pakketten herkent.
+- **Pakketlijst van de GEMMA Softwarecatalogus bijwerken.** Je leest de nieuwste export *Alle pakketten* in, zodat de app ook nieuwe pakketten herkent.
 - **Markdown-bestand per activiteit** in je gekoppelde map. Zo vind je activiteiten ook terug met Spotlight, Verkenner of Obsidian.
 
 De ingebouwde **Help & handleiding** (de knop **?** rechtsboven, of F1) legt elk onderdeel stap voor stap uit.
