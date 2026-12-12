@@ -2668,7 +2668,7 @@ let bedrijvenSearch = "";          // zoekstring binnen het centrale Bedrijven-o
    verband kan immers anders zijn dan in het andere. */
 function getContacts(){ return state.contacten || (state.contacten = []); }
 function getContact(id){ return id ? (getContacts().find(c => c.id === id) || null) : null; }
-function newContact(){ return { id: uid(), naam: "", rol: "", email: "", telefoon: "", bedrijfId: null, linkedin: "", foto: null }; }
+function newContact(){ const nu = new Date().toISOString(); return { id: uid(), naam: "", rol: "", email: "", telefoon: "", bedrijfId: null, linkedin: "", foto: null, aangemaakt: nu, gewijzigd: nu }; }
 
 /* Afdeling van een contact (c.afdeling?, optioneel): alleen voor contacten van het standaardbedrijf,
    de eigen organisatie. De waarde is de naam van een afdeling uit het organogram (state.org) of van
@@ -2752,22 +2752,22 @@ function forEachContactLink(fn){
       for (const link of (p.contacten||[])) fn(link, "contactId");
     fn(afd, "managerContactId");
   }
-  for (const cgr of (state.congressen||[]))
+  for (const cgr of getCongressen())
     for (const p of (cgr.projects||[]))
       for (const link of (p.contacten||[])) fn(link, "contactId");
-  for (const p of (state.standaarden||[]))
+  for (const p of getStandaarden())
     for (const link of (p.contacten||[])) fn(link, "contactId");
-  for (const p of (state.beleid||[]))
+  for (const p of getBeleid())
     for (const link of (p.contacten||[])) fn(link, "contactId");
-  for (const b of (state.beheerders||[])) fn(b, "contactId");
-  for (const x of (state.externeInhuur||[])) fn(x, "contactId");
-  for (const pp of (state.collegeleden||[])) fn(pp, "contactId");
-  for (const pp of (state.controlPersonen||[])) fn(pp, "contactId");
+  for (const b of getBeheerders()) fn(b, "contactId");
+  for (const x of getExterneInhuur()) fn(x, "contactId");
+  for (const pp of getCollegeleden()) fn(pp, "contactId");
+  for (const pp of getControlPersonen()) fn(pp, "contactId");
   for (const b of (state.org||[])) fn(b, "directeurContactId");
   for (const t of Object.values(state.topFuncties||{})) if (t) fn(t, "contactId");
   // uitvoerders van processtappen: in processjablonen én in lopende/afgeronde processen
-  for (const s of (state.checklistSjablonen||[])) for (const t of (s.taken||[])) fn(t, "contactId");
-  for (const r of (state.checklistRuns||[])) for (const t of (r.taken||[])) fn(t, "contactId");
+  for (const s of getChecklistSjablonen()) for (const t of (s.taken||[])) fn(t, "contactId");
+  for (const r of getChecklistRuns()) for (const t of (r.taken||[])) fn(t, "contactId");
 }
 function contactUsageCount(contactId){
   let n = 0;
@@ -2831,8 +2831,8 @@ function legeStandaardBedrijfPlekken(){
     const afd = state.afdelingen[a.naam];
     if (!afd.managerBedrijfId) plekken.push([afd, "managerBedrijfId"]);
   }
-  for (const pp of (state.collegeleden||[])) if (!pp.bedrijfId) plekken.push([pp, "bedrijfId"]);
-  for (const pp of (state.controlPersonen||[])) if (!pp.bedrijfId) plekken.push([pp, "bedrijfId"]);
+  for (const pp of getCollegeleden()) if (!pp.bedrijfId) plekken.push([pp, "bedrijfId"]);
+  for (const pp of getControlPersonen()) if (!pp.bedrijfId) plekken.push([pp, "bedrijfId"]);
   return plekken;
 }
 async function setStandaardBedrijf(id){
@@ -2845,7 +2845,7 @@ async function setStandaardBedrijf(id){
   }
   markDirty();
 }
-function newBedrijf(naam){ return { id: uid(), naam: naam || "", adres: "", kvkNummer: "", telefoon: "", website: "" }; }
+function newBedrijf(naam){ const nu = new Date().toISOString(); return { id: uid(), naam: naam || "", adres: "", kvkNummer: "", telefoon: "", website: "", aangemaakt: nu, gewijzigd: nu }; }
 
 /* Loopt over elke plek in de app die een bedrijfskoppeling kan bevatten en roept fn(entry, veld)
    aan — veld is de naam van het koppel-veld op die entry ("bedrijfId" overal, behalve bij een
@@ -2855,8 +2855,8 @@ function newBedrijf(naam){ return { id: uid(), naam: naam || "", adres: "", kvkN
 function forEachBedrijfLink(fn){
   for (const c of getContacts()) fn(c, "bedrijfId");
   for (const a of Object.values(state.afdelingen||{})) fn(a, "managerBedrijfId");
-  for (const p of (state.collegeleden||[])) fn(p, "bedrijfId");
-  for (const p of (state.controlPersonen||[])) fn(p, "bedrijfId");
+  for (const p of getCollegeleden()) fn(p, "bedrijfId");
+  for (const p of getControlPersonen()) fn(p, "bedrijfId");
 }
 function bedrijfUsageCount(bedrijfId){
   let n = 0;
@@ -2995,7 +2995,7 @@ function findOrCreateContactByName(naam, rol, email, telefoon){
   const registry = getContacts();
   let c = registry.find(c => normName(c.naam) === key);
   if (!c){
-    c = { id: uid(), naam: naamTrim, rol: rol||"", email: email||"", telefoon: telefoon||"" };
+    c = Object.assign(newContact(), { naam: naamTrim, rol: rol||"", email: email||"", telefoon: telefoon||"" });
     registry.push(c);
   } else {
     if (!c.rol && rol) c.rol = rol;
@@ -3117,12 +3117,12 @@ function migreerContactenEenmalig(){
     }
   }
   for (const afd of Object.values(state.afdelingen||{})) migreerProjecten(afd.projects);
-  for (const cgr of (state.congressen||[])) migreerProjecten(cgr.projects);
-  for (const b of (state.beheerders||[])){
+  for (const cgr of getCongressen()) migreerProjecten(cgr.projects);
+  for (const b of getBeheerders()){
     if (b.contactId || !b.naam || !b.naam.trim()) continue;
     b.contactId = findOrCreateContactByName(b.naam, "Functioneel beheerder", b.email, b.telefoon);
   }
-  for (const x of (state.externeInhuur||[])){
+  for (const x of getExterneInhuur()){
     if (x.contactId || !x.naam || !x.naam.trim()) continue;
     x.contactId = findOrCreateContactByName(x.naam, x.functie, x.email, x.telefoon);
   }
@@ -3353,6 +3353,7 @@ function openContactEditor(id, onSaved, opts={}){
       if (afdDraft && !c.bedrijfId) c.bedrijfId = stdId;
       if (afdDraft) c.afdeling = afdDraft; else delete c.afdeling;
     } else if (stdId) delete c.afdeling;   // ander bedrijf: geen afdeling van de eigen organisatie
+    c.gewijzigd = new Date().toISOString();
     markDirty(); close();
     onSaved && onSaved();
   };
@@ -3574,6 +3575,7 @@ function openBedrijfEditor(id, onSaved, opts={}){
     b.kvkNummer = backdrop.querySelector("#bKvk").value.trim();
     b.telefoon = backdrop.querySelector("#bTel").value.trim();
     b.website = backdrop.querySelector("#bWeb").value.trim();
+    b.gewijzigd = new Date().toISOString();
     markDirty(); close();
     onSaved && onSaved();
   };
@@ -4374,13 +4376,13 @@ function mergeSoftwareInto(canonicalName, duplicateName){
   }
 
   // 2b) Standaarden: koppeling verleggen naar de canonieke naam
-  for (const p of (state.standaarden||[])){
+  for (const p of getStandaarden()){
     if (!(p.software||[]).some(x => normName(x) === normName(duplicateName))) continue;
     p.software = p.software.filter(x => normName(x) !== normName(duplicateName));
     if (!p.software.some(x => normName(x) === normName(canonicalName))) p.software.push(canonicalName);
   }
   // 2c) Eisen: koppeling verleggen naar de canonieke naam
-  for (const e of (state.eisen||[])){
+  for (const e of getEisen()){
     if (!(e.software||[]).some(x => normName(x) === normName(duplicateName))) continue;
     e.software = e.software.filter(x => normName(x) !== normName(duplicateName));
     if (!e.software.some(x => normName(x) === normName(canonicalName))) e.software.push(canonicalName);
@@ -4430,10 +4432,10 @@ function deleteSoftwareEverywhere(softwareName){
       removed.fb += before - b.software.length;
     }
   }
-  for (const p of (state.standaarden||[])){
+  for (const p of getStandaarden()){
     if (Array.isArray(p.software)) p.software = p.software.filter(s => normName(s) !== k);
   }
-  for (const e of (state.eisen||[])){
+  for (const e of getEisen()){
     if (Array.isArray(e.software)) e.software = e.software.filter(s => normName(s) !== k);
   }
   if (state.softwareGemma) delete state.softwareGemma[k];
@@ -8398,8 +8400,8 @@ function orgPersonenZonderContact(bekendeNamen){
     const n = pl.getNaam();
     if (n && !plekContact(pl) && !isGeenPersoonsnaam(n)) voeg(n, pl.rol, pl.rol, standaardBedrijfId());
   }
-  for (const pp of (state.collegeleden||[])) if (pp.naam && !getContact(pp.contactId)) voeg(pp.naam, pp.functie || "Collegelid", ["College B&W", pp.functie].filter(Boolean).join(" · "), pp.bedrijfId);
-  for (const pp of (state.controlPersonen||[])) if (pp.naam && !getContact(pp.contactId)) voeg(pp.naam, pp.functie || "", ["Control", pp.functie].filter(Boolean).join(" · "), pp.bedrijfId);
+  for (const pp of getCollegeleden()) if (pp.naam && !getContact(pp.contactId)) voeg(pp.naam, pp.functie || "Collegelid", ["College B&W", pp.functie].filter(Boolean).join(" · "), pp.bedrijfId);
+  for (const pp of getControlPersonen()) if (pp.naam && !getContact(pp.contactId)) voeg(pp.naam, pp.functie || "", ["Control", pp.functie].filter(Boolean).join(" · "), pp.bedrijfId);
   return uit;
 }
 
@@ -8566,9 +8568,9 @@ document.addEventListener("click", (e)=>{
    Control), bij congressen en overleggen, en standaarden en beleidsstukken. */
 function forEachLogboekProject(fn){
   for (const afd of Object.values(state.afdelingen || {})) for (const p of (afd.projects || [])) fn(p);
-  for (const c of (state.congressen || [])) for (const p of (c.projects || [])) fn(p);
-  for (const p of (state.standaarden || [])) fn(p);
-  for (const p of (state.beleid || [])) fn(p);
+  for (const c of getCongressen()) for (const p of (c.projects || [])) fn(p);
+  for (const p of getStandaarden()) fn(p);
+  for (const p of getBeleid()) fn(p);
 }
 
 /* Vervangt in alle notities (en in concepten in het notitieveld) de vermeldingen van één contact
@@ -9336,8 +9338,8 @@ function renderSidebar(){
   const urgent = countUrgenteActies();
   const counts = {
     acties:     { n: countOpenActies(), kind: "accent" },
-    congressen: { n: (state.congressen||[]).filter(c => !isOverleg(c)).length, kind: "muted" },
-    overleggen: { n: (state.congressen||[]).filter(c => isOverleg(c) && c.status !== "beeindigd").length, kind: "muted" },
+    congressen: { n: getCongressen().filter(c => !isOverleg(c)).length, kind: "muted" },
+    overleggen: { n: getCongressen().filter(c => isOverleg(c) && c.status !== "beeindigd").length, kind: "muted" },
     runs:       { n: getChecklistRuns().filter(r => !r.afgerond).length, kind: "accent" },
     inhuur:     inhuurExpiring ? { n: inhuurExpiring, kind: "danger" } : { n: getExterneInhuur().length, kind: "muted" },
     contacten:  { n: getContacts().length, kind: "muted" },
@@ -9546,7 +9548,7 @@ function renderSidebar(){
       const div = document.createElement("div");
       div.className = "afd" + (activeView === effectiveView ? " active" : "");
       const count = specialView
-        ? (a.naam === "College B&W" ? (state.collegeleden||[]).length : (state.controlPersonen||[]).length)
+        ? (a.naam === "College B&W" ? getCollegeleden().length : getControlPersonen().length)
         : (state.afdelingen[a.naam]?.projects || []).filter(p => activityInScope(p, "actief")).length;
       let extras = "";
       if (matchedTeams.length){
@@ -9805,7 +9807,7 @@ function runGlobalSearch(q){
         nieuweAct: zoekNieuweAct(c.naam, c.id, [contactAfdeling(c)], c.rol, c.email, c.telefoon) });
     }
   }
-  for (const pp of (state.collegeleden||[])){
+  for (const pp of getCollegeleden()){
     if (zoekMatch(terms, personNaam(pp), pp.functie, pp.portefeuille)){
       mensen.push({ titel: personNaam(pp) || "(naamloos)", icon: "user", bron: ["College B&W", pp.functie, pp.portefeuille].filter(Boolean).join(" · "),
         email: resolveContactField(pp, "email"), telefoon: resolveContactField(pp, "telefoon"),
@@ -9813,7 +9815,7 @@ function runGlobalSearch(q){
         nieuweAct: zoekNieuweAct(personNaam(pp), pp.contactId, ["College B&W"], pp.functie, resolveContactField(pp, "email"), resolveContactField(pp, "telefoon")) });
     }
   }
-  for (const pp of (state.controlPersonen||[])){
+  for (const pp of getControlPersonen()){
     if (zoekMatch(terms, personNaam(pp), pp.functie)){
       mensen.push({ titel: personNaam(pp) || "(naamloos)", icon: "user", bron: ["Control", pp.functie].filter(Boolean).join(" · "),
         email: resolveContactField(pp, "email"), telefoon: resolveContactField(pp, "telefoon"),
@@ -9875,18 +9877,18 @@ function runGlobalSearch(q){
       go: ()=> e.afds.length === 1 ? zoekGaNaarAfdeling(e.afds[0], "kennis") : (activeView = e.cat === "wetten" ? "wetten" : "processen", renderSidebar(), renderMain()) })));
 
   // Congressen
-  add("congressen", "Congressen", "congressen", (state.congressen||[])
+  add("congressen", "Congressen", "congressen", getCongressen()
     .filter(c => !isOverleg(c) && zoekMatch(terms, c.naam, c.locatie, c.beschrijving))
     .map(c => ({ titel: c.naam || "Congres", icon: "congressen", bron: ["Congres", c.datum && datumKort(c.datum), c.locatie].filter(Boolean).join(" · "),
       go: ()=>{ openCongressen.add(c.id); activeView = "congressen"; renderSidebar(); renderMain(); } })));
   // Landelijke overleggen
-  add("overleggen", "Landelijke overleggen", "teams", (state.congressen||[])
+  add("overleggen", "Landelijke overleggen", "teams", getCongressen()
     .filter(c => isOverleg(c) && zoekMatch(terms, c.naam, c.organisatie, c.rol, c.locatie, c.beschrijving))
     .map(c => ({ titel: c.naam || "Overleg", icon: "teams", bron: ["Overleg", c.organisatie, c.rol, c.status === "beeindigd" ? "beëindigd" : ""].filter(Boolean).join(" · "),
       go: ()=>{ openCongressen.add(c.id); activeView = "overleggen"; renderSidebar(); renderMain(); } })));
 
   // Standaarden
-  add("standaarden", "Standaarden", "standaarden", (state.standaarden||[])
+  add("standaarden", "Standaarden", "standaarden", getStandaarden()
     .filter(p => zoekMatch(terms, p.titel, p.omschrijving, p.versie, p.beheerorganisatie, p.tags, p.software, p.wetten, stdPersoonNamen(p)))
     .sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"))
     .map(p => ({ titel: p.titel || "(naamloze standaard)", icon: "standaarden",
@@ -9894,7 +9896,7 @@ function runGlobalSearch(q){
       go: ()=> gaNaarProject(p.id) })));
 
   // Beleid
-  add("beleid", "Beleid", "beleid", (state.beleid||[])
+  add("beleid", "Beleid", "beleid", getBeleid()
     .filter(p => zoekMatch(terms, p.titel, p.omschrijving, p.versie, p.eigenaar, p.vastgesteldDoor, p.zaaknummer, p.tags, stdPersoonNamen(p)))
     .sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"))
     .map(p => ({ titel: p.titel || "(naamloos beleidsstuk)", icon: "beleid",
@@ -10177,7 +10179,7 @@ function collectAllActies(){
     }
   }
   // ook congressen-activiteiten
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     for (const proj of (c.projects||[])){
       for (const a of (proj.acties||[])){
         out.push({ ...a, _afd: `${congresPrefix(c)}${c.naam||congresSoortLabel(c)}`, _projId: proj.id, _projTitel: proj.titel || "(zonder titel)", _projStatus: proj.status });
@@ -10185,13 +10187,13 @@ function collectAllActies(){
     }
   }
   // standaarden
-  for (const proj of (state.standaarden||[])){
+  for (const proj of getStandaarden()){
     for (const a of (proj.acties||[])){
       out.push({ ...a, _afd: "Standaard", _projId: proj.id, _projTitel: proj.titel || "(naamloze standaard)", _projStatus: proj.status });
     }
   }
   // beleid (vervallen beleid telt niet mee, net als gearchiveerde activiteiten)
-  for (const proj of (state.beleid||[])){
+  for (const proj of getBeleid()){
     if (proj.status === "vervallen") continue;
     for (const a of (proj.acties||[])){
       out.push({ ...a, _afd: "Beleid", _projId: proj.id, _projTitel: proj.titel || "(naamloos beleidsstuk)", _projStatus: proj.status });
@@ -10210,10 +10212,10 @@ function countUrgenteActies(){
   const tel = (a)=>{ if (!a.done && a.due && a.due <= today){ n++; if (a.due < today) telaat++; } };
   for (const [, afd] of Object.entries(state.afdelingen||{}))
     for (const proj of (afd.projects||[])) if (proj.status !== "gearchiveerd") (proj.acties||[]).forEach(tel);
-  for (const c of (state.congressen||[]))
+  for (const c of getCongressen())
     for (const proj of (c.projects||[])) if (proj.status !== "gearchiveerd") (proj.acties||[]).forEach(tel);
-  for (const proj of (state.standaarden||[])) (proj.acties||[]).forEach(tel);
-  for (const proj of (state.beleid||[])) if (proj.status !== "vervallen") (proj.acties||[]).forEach(tel);
+  for (const proj of getStandaarden()) (proj.acties||[]).forEach(tel);
+  for (const proj of getBeleid()) if (proj.status !== "vervallen") (proj.acties||[]).forEach(tel);
   getLosseActies().forEach(tel);
   for (const { t } of collectOpenProcesStappen()) tel({ done: false, due: t.deadline });
   return { n, telaat };
@@ -10334,10 +10336,10 @@ function collectMeldingen(today){
   };
   for (const [afdNaam, afd] of Object.entries(state.afdelingen||{}))
     for (const p of (afd.projects||[])) if (p.status !== "gearchiveerd") (p.acties||[]).forEach(a => actie(a, p, afdNaam));
-  for (const c of (state.congressen||[]))
+  for (const c of getCongressen())
     for (const p of (c.projects||[])) if (p.status !== "gearchiveerd") (p.acties||[]).forEach(a => actie(a, p, c.naam || "Congres"));
-  for (const p of (state.standaarden||[])) (p.acties||[]).forEach(a => actie(a, p, "Standaard"));
-  for (const p of (state.beleid||[])) if (p.status !== "vervallen") (p.acties||[]).forEach(a => actie(a, p, "Beleid"));
+  for (const p of getStandaarden()) (p.acties||[]).forEach(a => actie(a, p, "Standaard"));
+  for (const p of getBeleid()) if (p.status !== "vervallen") (p.acties||[]).forEach(a => actie(a, p, "Beleid"));
   getLosseActies().forEach(a => actie(a, null, ""));
 
   // --- Processtappen ---
@@ -10366,7 +10368,7 @@ function collectMeldingen(today){
   }
 
   // --- Herziening beleid (niet bij beleid dat al in herziening of vervallen is) ---
-  for (const p of (state.beleid||[])){
+  for (const p of getBeleid()){
     if (!beleidHerziening(p, today)) continue;
     out.push({ key: "beleid:" + p.id, type: "beleidHerziening", sig: sigVan(p.herzieningsdatum), datum: p.herzieningsdatum, fase: fase(p.herzieningsdatum),
       titel: p.titel || "(naamloos beleidsstuk)",
@@ -10378,7 +10380,7 @@ function collectMeldingen(today){
   }
 
   // --- Congressen en opleidingen (alleen zolang ze nog niet voorbij zijn) ---
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     if (!isIsoDatum(c.datum) || c.datum < today) continue;
     if (isOverleg(c) && c.status === "beeindigd") continue;
     if (today < meldingSignaalDatum(c.datum, "congres")) continue;
@@ -10761,17 +10763,17 @@ function countOpenActies(){
       }
     }
   }
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     for (const proj of (c.projects||[])){
       for (const a of (proj.acties||[])){
         if (!a.done && proj.status !== "gearchiveerd") n++;
       }
     }
   }
-  for (const proj of (state.standaarden||[])){
+  for (const proj of getStandaarden()){
     for (const a of (proj.acties||[])) if (!a.done) n++;
   }
-  for (const proj of (state.beleid||[])){
+  for (const proj of getBeleid()){
     if (proj.status === "vervallen") continue;
     for (const a of (proj.acties||[])) if (!a.done) n++;
   }
@@ -11111,7 +11113,7 @@ function collectActivities(){
       out.push({ p, afdNaam, manager: getManager(afdNaam), kind:"afd" });
     }
   }
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     for (const p of (c.projects||[])){
       out.push({ p, congresId: c.id, congresNaam: c.naam || congresSoortLabel(c), isOverleg: isOverleg(c), kind:"congres", manager:"" });
     }
@@ -11153,7 +11155,7 @@ function renderActiviteitenView(main){
         for (const t of (p.tags||[])) set.add(t);
       }
     }
-    for (const c of (state.congressen||[])){
+    for (const c of getCongressen()){
       for (const p of (c.projects||[])){
         for (const t of (p.tags||[])) set.add(t);
       }
@@ -11302,7 +11304,7 @@ function renderActiviteitenView(main){
         const kind = el.dataset.kind;
         const projId = el.dataset.projId;
         if (kind === "congres"){
-          const c = (state.congressen||[]).find(c => c.id === el.dataset.congresId);
+          const c = getCongressen().find(c => c.id === el.dataset.congresId);
           const proj = c ? (c.projects||[]).find(p => p.id === projId) : null;
           if (proj) proj._open = true;
           if (c) openCongressen.add(c.id);
@@ -11591,11 +11593,12 @@ function congresPrefix(c){ return isOverleg(c) ? "◇ " : "🎓 "; }
 function congresGroepLabel(c){ return isOverleg(c) ? "Landelijke overleggen" : "Congressen en Opleidingen"; }
 function congresNaamOf(c){ return (c && c.naam) || (isOverleg(c) ? "Naamloos overleg" : "Naamloos congres"); }
 function newCongres(){
-  return { id: uid(), naam: "Nieuw congres", datum: "", locatie: "", beschrijving: "", projects: [] };
+  const nu = new Date().toISOString();
+  return { id: uid(), naam: "Nieuw congres", datum: "", locatie: "", beschrijving: "", projects: [], aangemaakt: nu, gewijzigd: nu };
 }
 function newOverleg(){
   return { id: uid(), soort: "overleg", naam: "Nieuw overleg", organisatie: "", rol: "", frequentie: "",
-    datum: "", locatie: "", status: "actief", beschrijving: "", projects: [] };
+    datum: "", locatie: "", status: "actief", beschrijving: "", projects: [], aangemaakt: new Date().toISOString(), gewijzigd: new Date().toISOString() };
 }
 const OVERLEG_ROLLEN = ["Deelnemer", "Lid", "Voorzitter", "Secretaris", "Trekker", "Toehoorder"];
 const OVERLEG_FREQUENTIES = ["Wekelijks", "Tweewekelijks", "Maandelijks", "Per kwartaal", "Halfjaarlijks", "Jaarlijks", "Ad hoc"];
@@ -11794,6 +11797,7 @@ function renderCongressenView(main, soort){
       const ev = inp.tagName === "SELECT" ? "change" : "input";
       inp.addEventListener(ev, ()=>{
         c[inp.dataset.ck] = inp.value;
+        c.gewijzigd = new Date().toISOString();
         markDirty();
         if (inp.dataset.ck === "naam"){
           card.querySelector(".congres-naam").textContent = congresNaamOf(c);
@@ -12388,7 +12392,7 @@ function renderDashboard(main){
     }
   }
   // Ook congres-activiteiten en hun acties meenemen
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     const label = `${congresPrefix(c)}${c.naam || congresSoortLabel(c)}`;
     for (const p of (c.projects||[])){
       recent.push({ p, label, kind:"congres", congresId: c.id });
@@ -12398,13 +12402,13 @@ function renderDashboard(main){
     }
   }
   // Acties bij standaarden
-  for (const p of (state.standaarden||[])){
+  for (const p of getStandaarden()){
     for (const a of (p.acties||[])){
       acties.push({ a, p, label: "Standaard", kind:"standaard" });
     }
   }
   // Acties bij beleid (niet bij vervallen beleid)
-  for (const p of (state.beleid||[])){
+  for (const p of getBeleid()){
     if (p.status === "vervallen") continue;
     for (const a of (p.acties||[])){
       acties.push({ a, p, label: "Beleid", kind:"beleid" });
@@ -12685,11 +12689,11 @@ function renderDashboard(main){
     const kind = el.dataset.kind;
     const projId = el.dataset.projId;
     if (kind === "congres"){
-      const c = (state.congressen||[]).find(c => c.id === el.dataset.congresId);
+      const c = getCongressen().find(c => c.id === el.dataset.congresId);
       return c ? (c.projects||[]).find(p => p.id === projId) : null;
     }
-    if (kind === "standaard") return (state.standaarden||[]).find(p => p.id === projId) || null;
-    if (kind === "beleid") return (state.beleid||[]).find(p => p.id === projId) || null;
+    if (kind === "standaard") return getStandaarden().find(p => p.id === projId) || null;
+    if (kind === "beleid") return getBeleid().find(p => p.id === projId) || null;
     return (state.afdelingen[el.dataset.goAfd]?.projects||[]).find(p => p.id === projId);
   }
   main.querySelectorAll("[data-proj-id]").forEach(el=>{
@@ -12918,7 +12922,7 @@ function stdPersoonNamen(p){
 /* Standaarden waaraan een software-pakket of wet gekoppeld is (koppeling op naam) */
 function standaardenVoor(soort, naam){
   const k = normName(naam);
-  return (state.standaarden||[]).filter(p => (p[soort]||[]).some(x => normName(x) === k))
+  return getStandaarden().filter(p => (p[soort]||[]).some(x => normName(x) === k))
     .sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"));
 }
 function stdChipsHTML(soort, naam){
@@ -13262,7 +13266,7 @@ function newEis(){
   return { id: uid(), titel: "", tekst: "", toelichting: "", soort: "functioneel", categorie: "",
     prioriteit: "must", standaardId: "", software: [], projecten: [], aangemaakt: t, gewijzigd: t };
 }
-function eisStandaard(e){ return e.standaardId ? ((state.standaarden||[]).find(p => p.id === e.standaardId) || null) : null; }
+function eisStandaard(e){ return e.standaardId ? (getStandaarden().find(p => p.id === e.standaardId) || null) : null; }
 /* Leesbare bron van een eis: naam en versie van de standaard */
 function eisBron(e){
   if (!e.standaardId) return "";
@@ -13492,7 +13496,7 @@ function renderEisCard(e, cb = {}){
   if (!e._open) return el;
 
   const body = el.querySelector(".project-body");
-  const stds = (state.standaarden||[]).slice().sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"));
+  const stds = getStandaarden().slice().sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"));
   const stdOpties = [`<option value="">(geen standaard)</option>`,
     ...stds.map(s => `<option value="${escapeHTML(s.id)}" ${s.id === e.standaardId ? "selected" : ""}>${escapeHTML((s.titel || "(naamloze standaard)") + (s.versie ? " v" + String(s.versie).replace(/^v/i, "") : ""))}</option>`),
     ...(e.standaardId && !eisStandaard(e) ? [`<option value="${escapeHTML(e.standaardId)}" selected>(standaard verwijderd)</option>`] : [])
@@ -13625,7 +13629,7 @@ function renderEisenView(main){
     if (eisFilterCat && !cats.some(c => normName(c) === normName(eisFilterCat))) eisFilterCat = "";
     catSel.innerHTML = `<option value="">Alle categorieën</option>` + cats.map(c => `<option value="${escapeHTML(c)}" ${normName(c) === normName(eisFilterCat) ? "selected" : ""}>${escapeHTML(c)}</option>`).join("");
     const ids = new Set(alle.map(e => e.standaardId).filter(Boolean));
-    const stds = (state.standaarden||[]).filter(s => ids.has(s.id)).sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"));
+    const stds = getStandaarden().filter(s => ids.has(s.id)).sort((a,b)=> (a.titel||"").localeCompare(b.titel||"", "nl"));
     if (eisFilterStd && eisFilterStd !== "_geen" && !stds.some(s => s.id === eisFilterStd)) eisFilterStd = "";
     stdSel.innerHTML = `<option value="">Alle bronnen</option>`
       + (alle.some(e => !e.standaardId) ? `<option value="_geen" ${eisFilterStd === "_geen" ? "selected" : ""}>Zonder standaard</option>` : "")
@@ -13703,7 +13707,7 @@ function renderWettenView(main){
     all.push({ name: list[0].name, afdelingen: afds });
   }
   // Wetten die alleen bij een standaard genoemd zijn, ook tonen
-  for (const p of (state.standaarden||[])){
+  for (const p of getStandaarden()){
     for (const w of (p.wetten||[])){
       if (!all.some(g => normName(g.name) === normName(w))) all.push({ name: w, afdelingen: [] });
     }
@@ -13717,7 +13721,7 @@ function renderWettenView(main){
     <div class="afd-header">
       <div>
         <h2>Wet- en regelgeving</h2>
-        <div class="sub">${all.length} unieke wetten en regelingen — ${overlap.length} relevant voor meerdere afdelingen${(state.standaarden||[]).some(p => (p.wetten||[]).length) ? " · blauwe labels zijn gekoppelde standaarden" : ""}</div>
+        <div class="sub">${all.length} unieke wetten en regelingen — ${overlap.length} relevant voor meerdere afdelingen${getStandaarden().some(p => (p.wetten||[]).length) ? " · blauwe labels zijn gekoppelde standaarden" : ""}</div>
       </div>
     </div>
     <div class="card">
@@ -14973,7 +14977,7 @@ function openContactenImport(){
   }
   function importeer(){
     const gs = st.groep.groepen;
-    const vorige = { contacten: JSON.stringify(state.contacten || []), bedrijven: JSON.stringify(state.bedrijven || []) };
+    const vorige = { contacten: JSON.stringifygetContacts(), bedrijven: JSON.stringifygetBedrijven() };
     const bedrijvenVoor = getBedrijven().length;
     let toegevoegd = 0, aangevuld = 0;
     gs.forEach((g, i) => {
@@ -16503,7 +16507,7 @@ function renderOrganogramView(main){
   collegeNode.firstChild ? collegeNode.replaceChild(collegeLabel, collegeNode.firstChild) : collegeNode.appendChild(collegeLabel);
   const collegeAvatars = document.createElement("div");
   collegeAvatars.className = "org-college-avatars";
-  (state.collegeleden||[]).forEach(p=>{
+  getCollegeleden().forEach(p=>{
     const av = document.createElement("div");
     av.className = "org-college-av";
     av.title = personNaam(p);
@@ -16516,7 +16520,7 @@ function renderOrganogramView(main){
     }
     collegeAvatars.appendChild(av);
   });
-  if ((state.collegeleden||[]).length) collegeNode.appendChild(collegeAvatars);
+  if (getCollegeleden().length) collegeNode.appendChild(collegeAvatars);
   l3.appendChild(collegeNode);
   l3.appendChild(node("org-n-control", "Control", "org-topnode--pol",
     ()=>{ activeView="control-functies"; renderSidebar(); renderMain(); }));
@@ -16899,7 +16903,7 @@ function buildOrganogramSVG(o){
       raad:    topKnoop("Raad", "pol"),
       burg:    topKnoop("Burgemeester", "pol", persoonVan("burgemeester")),
       griffie: topKnoop("Griffie", "pol"),
-      college: topKnoop("College B&W", "pol", null, (state.collegeleden || []).map(p => ({ naam: personNaam(p), foto: personFoto(p) })).filter(l => l.naam)),
+      college: topKnoop("College B&W", "pol", null, getCollegeleden().map(p => ({ naam: personNaam(p), foto: personFoto(p) })).filter(l => l.naam)),
       control: topKnoop("Control", "pol"),
       gemsec:  topKnoop("Gemeentesecretaris / Algemeen Directeur", "admin", persoonVan("gemeentesecretaris")),
     };
@@ -17142,6 +17146,8 @@ function openOrganogramExport(){
 
 /* ====== College B&W & Control ====== */
 
+function getCollegeleden(){ return state.collegeleden || (state.collegeleden = []); }
+function getControlPersonen(){ return state.controlPersonen || (state.controlPersonen = []); }
 function ensurePersonState(){
   if (!state.collegeleden)    state.collegeleden    = [];
   if (!state.controlPersonen) state.controlPersonen = [];
@@ -17591,7 +17597,7 @@ function renameAfdelingOveral(oud, nieuw){
     state.afdelingen[nieuw] = state.afdelingen[oud];
     delete state.afdelingen[oud];
   }
-  for (const b of (state.beheerders||[])){
+  for (const b of getBeheerders()){
     if (Array.isArray(b.afdelingen)) b.afdelingen = b.afdelingen.map(n => n === oud ? nieuw : n);
   }
   for (const x of getExterneInhuur()){
@@ -17602,7 +17608,7 @@ function renameAfdelingOveral(oud, nieuw){
 }
 function verwijderAfdelingOveral(naam){
   delete state.afdelingen[naam];
-  for (const b of (state.beheerders||[])){
+  for (const b of getBeheerders()){
     if (Array.isArray(b.afdelingen)) b.afdelingen = b.afdelingen.filter(n => n !== naam);
   }
   for (const x of getExterneInhuur()){
@@ -18172,13 +18178,13 @@ function findProjectAnywhere(projId){
     const p = (a.projects||[]).find(x => x.id === projId);
     if (p) return { p, afd };
   }
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     const p = (c.projects||[]).find(x => x.id === projId);
     if (p) return { p, congresId: c.id };
   }
-  const std = (state.standaarden||[]).find(x => x.id === projId);
+  const std = getStandaarden().find(x => x.id === projId);
   if (std) return { p: std, standaard: true };
-  const bel = (state.beleid||[]).find(x => x.id === projId);
+  const bel = getBeleid().find(x => x.id === projId);
   if (bel) return { p: bel, beleid: true };
   return null;
 }
@@ -24174,7 +24180,7 @@ async function regenerateAllActivityMarkdown(){
       n++;
     }
   }
-  for (const c of (state.congressen||[])){
+  for (const c of getCongressen()){
     for (const p of (c.projects||[])){
       await syncActivityMarkdown("congres", c.naam || "Naamloos congres", p);
       n++;
@@ -24398,7 +24404,7 @@ document.getElementById("btnExportBasis").onclick = ()=>{
     };
   }
   // Collegeleden delen zonder persoonlijke acties en notities
-  const collegeleden = (state.collegeleden||[]).map(p => ({
+  const collegeleden = getCollegeleden().map(p => ({
     id: p.id, naam: personNaam(p), functie: p.functie || "",
     portefeuille: p.portefeuille || "", foto: personFoto(p),
     bedrijf: bedrijfNaam(p) || null,
