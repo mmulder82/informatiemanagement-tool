@@ -91,6 +91,8 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - uren per week, het uurtarief en de inkooporder;
   - periodieke beoordelingen.
 
+  Op elke kaart zie je meteen tot wanneer het contract loopt en hoe vaak er nog verlengd mag worden. De rest klap je open met Details.
+
   De app signaleert op tijd wanneer een contract verlengd moet worden en houdt de verlengingshistorie bij. Contracten en andere bijlagen werken net als bij activiteiten: slepen of plakken, openen in de PDF-tool of Markdown Studio, en openen in Word, Excel of PowerPoint.
 
 ![Het organogram met College B&W, Control, sectoren en afdelingen](screenshots/organogram.png)
@@ -205,6 +207,7 @@ Installatie en uitleg vind je in [`contacten-sync/LEES-MIJ.md`](contacten-sync/L
 | PDF-bijlagen openen in de PDF-tool | ✓ | – |
 | Word- en PDF-bijlagen omzetten in Markdown Studio | ✓ | – |
 | Contacten synchroniseren met iPhone/Mac | ✓ | – |
+| Glas dat aan de rand buigt wat erachter ligt | ✓ | – (gewoon matglas) |
 
 Map koppelen gebruikt de *File System Access API*, die alleen Chrome en Edge ondersteunen.
 
@@ -213,8 +216,10 @@ Map koppelen gebruikt de *File System Access API*, die alleen Chrome en Edge ond
 ## Techniek
 
 - **Eén bestand** (`index.html`) met HTML, CSS en JavaScript. Er is geen build-stap, geen framework en geen installatie.
-- De enige externe bibliotheek is [SheetJS](https://sheetjs.com) voor Excel (Apache-licentie 2.0). Die staat in de map `vendor` en wordt pas geladen als je hem nodig hebt. Er is geen internetverbinding voor nodig.
-- Iconen: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), inline opgenomen als SVG.
+- Voor Excel gebruikt de tool [SheetJS](https://sheetjs.com) (Apache-licentie 2.0). Dat is de enige losse bibliotheek: ze staat in de map `vendor` en wordt pas geladen als je haar nodig hebt. Er is geen internetverbinding voor nodig.
+- Iconen: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), inline opgenomen als SVG. De iconen in het menu zijn eigen lijntekeningen.
+- Uiterlijk: witte kaarten op een lichtgrijze ondergrond. Alleen wat boven de inhoud zweeft is licht doorschijnend, als matglas: het menu, de balk bovenin, meldingen en keuzelijstjes. De inhoud zelf blijft dekkend. Vraagt je computer om minder doorzichtigheid of meer contrast, dan is ook het glas dekkend.
+- In Chrome en Edge buigt het glas aan de rand wat erachter ligt. Dat doet `refraction.js` uit [liquid-glass-skill](https://github.com/xenitV1/liquid-glass-skill) van Xenit (MIT-licentie). Het script staat onderaan in `index.html`, met de licentietekst erbij; er wordt niets van internet geladen. Ook het recept voor het glas komt uit dat project.
 - GEMMA-gegevens: referentiecomponenten en bedrijfsfuncties uit het [GEMMA-model van VNG Realisatie](https://github.com/VNG-Realisatie/GEMMA-Archi-repository) (EUPL), en pakketten uit de openbare export *Alle pakketten* van de [GEMMA Softwarecatalogus](https://www.softwarecatalogus.nl/Beschikbare%20downloads). Ze zitten compact in `index.html`, met de datum van de bronnen erbij. Een nieuwere export van de Softwarecatalogus lees je in bij Instellingen → Importeren & exporteren.
 - Gegevens worden opgeslagen als JSON. Oudere gegevensbestanden blijven altijd inlaadbaar.
 - De contacten-sync gebruikt alleen Python 3 uit macOS zelf, zonder extra pakketten.
@@ -233,6 +238,17 @@ LICENSE             de licentie (EUPL-1.2)
 Deze tool is open source onder de **European Union Public Licence v1.2** ([EUPL-1.2](LICENSE)). In het kort mag je de tool gebruiken, aanpassen en verder verspreiden, ook binnen je eigen organisatie. Verspreid je een aangepaste versie, of stel je die online beschikbaar? Dan doe je dat onder de EUPL (of een daarmee compatibele licentie) en maak je de broncode beschikbaar.
 
 De EUPL is opgesteld door de Europese Commissie en is in alle officiële EU-talen even geldig, ook in het [Nederlands](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+
+Onderdelen van anderen houden hun eigen licentie:
+
+| Onderdeel | Waarvoor | Licentie |
+|---|---|---|
+| [SheetJS](https://sheetjs.com) | Excel lezen en schrijven | Apache-2.0 |
+| [Font Awesome Free](https://fontawesome.com) | iconen | CC BY 4.0 |
+| `refraction.js` uit [liquid-glass-skill](https://github.com/xenitV1/liquid-glass-skill), © 2026 Xenit (Mehmet) | het buigeffect van het glas | MIT; de volledige tekst staat bij het script in `index.html` |
+| [GEMMA-model](https://github.com/VNG-Realisatie/GEMMA-Archi-repository) van VNG Realisatie | referentiecomponenten en bedrijfsfuncties | EUPL |
+
+Neem je de tool of een deel ervan over, laat die vermeldingen dan staan.
 
 ---
 
