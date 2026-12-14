@@ -41,14 +41,14 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Plakken uit Outlook, Word, OneNote of Excel behoudt koppen, lijsten, links en tabellen.
   - Een doorgestuurde mail krijgt automatisch Van, Onderwerp en Datum bovenaan.
   - Met een **@** noem je iemand uit je contacten. Typ @ en de eerste letters van een naam en kies uit de lijst. In de notitie klik je op de naam om het contact te openen.
-  - Met **Snel vastleggen** (⌘⇧L of Ctrl+Shift+L) zet je een mail of gesprek vanuit elk scherm bij de juiste activiteit.
-- **Rustig in gebruik.** Vensters sluit je met Esc; heb je iets gewijzigd, dan vraagt de app eerst of je wilt sluiten zonder op te slaan. Meldingen verschijnen kort rechtsonder, en bij verwijderen vraagt de app het in een eigen venster.
+  - Met **Snel vastleggen** (⌘K, ⌘⇧L of Ctrl+Shift+L) zet je een mail of gesprek vanuit elk scherm bij de juiste activiteit.
+- **Rustig in gebruik.** Bovenaan het werkvlak staat een werkbalk met de naam van het scherm, het zoekveld en één hoofdknop. Onderaan het menu zie je met een gekleurd stipje of alles is opgeslagen. Vensters sluit je met Esc; heb je iets gewijzigd, dan vraagt de app eerst of je wilt sluiten zonder op te slaan. Meldingen verschijnen kort rechtsonder, en bij verwijderen vraagt de app het in een eigen venster.
 - **Activiteiten- en Acties-overzicht.** Je ziet alle activiteiten en open acties van alle afdelingen in één lijst. Je kunt zoeken en filteren op afdeling, manager, status en tag.
 - **Weekstart & processen.** Werk met terugkerende checklists en draaiboeken, bijvoorbeeld *Aanschaf nieuwe software*.
   - Elke stap kan een werkinstructie, een uitvoerder uit je contacten, een fase en een deadline hebben.
   - Een bestaande werkinstructie uit Word of Markdown zet je met één import om in een sjabloon.
 - **Congressen, opleidingen en landelijke overleggen.** Per congres, opleiding of overleg houd je activiteiten, acties en verslagen bij.
-- **Meldingen.** Het belletje waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
+- **Meldingen.** Het belletje rechtsboven in de werkbalk waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
 - **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen, begrotingsregels, weekstart- en processjablonen en de namen van bijlagen.
   - Activiteiten vind je ook op de naam van een contactpersoon.
   - Bij een persoon in de zoekresultaten maak je met **+ Activiteit** meteen een activiteit aan. Die persoon is dan contactpersoon, en de afdeling waar hij of zij bij hoort staat al gekozen.
@@ -153,7 +153,9 @@ Alles staat bij elkaar onder Instellingen → **Importeren & exporteren**.
 - **Pakketlijst van de GEMMA Softwarecatalogus bijwerken.** Je leest de nieuwste export *Alle pakketten* in, zodat de app ook nieuwe pakketten herkent.
 - **Markdown-bestand per activiteit** in je gekoppelde map. Zo vind je activiteiten ook terug met Spotlight, Verkenner of Obsidian.
 
-De ingebouwde **Help & handleiding** (de knop **?** rechtsboven, of F1) legt elk onderdeel stap voor stap uit.
+De ingebouwde **Help & handleiding** (de knop **?** in de werkbalk, of F1) legt elk onderdeel stap voor stap uit en opent bij het scherm waar je bent.
+
+De app volgt de lichte of donkere weergave van je computer. Onder Instellingen → **Weergave** kies je zelf Systeem, Licht of Donker.
 
 ---
 
