@@ -36,7 +36,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Rustige bijlagenlijst.** Bij meer dan drie bijlagen toont de kaart de laatste drie; een .md uit een Word-document of PDF staat als regeltje onder zijn bron.
 - **Bestanden slepen of plakken.** Sleep een bestand naar een activiteit, of kopieer het en plak het met Ctrl+V (Mac: ⌘V). Een geplakte schermafbeelding krijgt een naam met datum en tijd. Niet elke bijlage uit Outlook komt via het klembord mee; sleep hem dan naar het vak.
 
-![De bestanden van een activiteit: de laatste bijlagen in beeld, met een Word-bijlage, het bijbehorende .md-bestand eronder en oudere bijlagen ingeklapt](screenshots/bijlagen.png)
+![De bestanden van een activiteit: de laatste bijlagen in beeld, met een plaatje, een PDF, een Word-bijlage, het bijbehorende .md-bestand eronder en oudere bijlagen ingeklapt](screenshots/bijlagen.png)
 
 - **Logboek en Snel vastleggen.** Leg notities en gespreksverslagen vast met eenvoudige opmaak (Markdown).
   - Plakken uit Outlook, Word, OneNote of Excel behoudt koppen, lijsten, links en tabellen.
