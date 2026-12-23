@@ -1,0 +1,268 @@
+// Browsertests voor de prullenbak, de kopie per dag en de voortgangsrapportage.
+// Draaien: node --test "tests/*.test.cjs" (Playwright met Chromium moet geïnstalleerd zijn).
+const { test, before, after, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const startServer = require('./server.cjs');
+
+let server, browser, context, page, fouten;
+before(async () => { server = await startServer(); browser = await chromium.launch(); });
+after(async () => { await browser?.close(); server?.close(); });
+
+// Verzonnen gegevens: twee sectoren, een contact dat overal aan hangt en een map in de browser zelf (OPFS)
+beforeEach(async () => {
+    context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1300, height: 900 } });
+    page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    fouten = [];
+    page.on('pageerror', (e) => fouten.push(e.message));
+    await page.goto(server.url);
+    await page.evaluate(async () => {
+        window.dag = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+        const act = (id, titel, extra) => Object.assign(newProject(), { id, titel, _open: false, startdatum: dag(-400) }, extra);
+        applyLoadedState({
+            org: [{ sector: 'Bedrijfsvoering', afdelingen: [{ naam: 'ICT' }, { naam: 'Inkoop' }] }, { sector: 'Ruimte', afdelingen: [{ naam: 'Wonen' }] }],
+            contacten: [Object.assign(newContact(), { id: 'c1', naam: 'Robin Voorbeeld' })],
+            afdelingen: {
+                ICT: { managerContactId: 'c1', projects: [
+                    act('a1', 'Nieuw zaaksysteem', { contacten: [{ id: 'k1', contactId: 'c1' }], besluitNodig: 'Akkoord op <extra> budget', acties: [{ id: 't1', text: 'Offerte vragen', done: false, due: '' }, { id: 't2', text: 'Demo', done: true }] }),
+                    act('a2', 'Wifi vervangen', { status: 'on hold' }),
+                    act('a3', 'Laptops uitgerold', { status: 'afgerond', afgerondOp: dag(0) }),
+                    act('a4', 'Oud project', { status: 'afgerond', afgerondOp: dag(-800) })] },
+                Inkoop: { projects: [act('a5', 'Contractenregister', { einddatum: dag(-3), logboek: [{ id: 'l1', ts: new Date().toISOString(), text: 'Vertrouwelijke notitie' }] })] },
+                Wonen: { projects: [act('a6', 'Omgevingsplan')] },
+            },
+        });
+        const root = await navigator.storage.getDirectory();
+        folderHandle = await root.getDirectoryHandle('werkmap', { create: true });
+        await tryLoadFromFolder();
+        window.pad = async (p) => { let d = folderHandle; const delen = p.split('/'), laatste = delen.pop(); for (const x of delen) d = await d.getDirectoryHandle(x); return d.getFileHandle(laatste); };
+        window.bestaat = (p) => pad(p).then(() => true, () => false);
+        window.vindProject = (id) => findProjectAnywhere(id)?.p;
+    });
+});
+afterEach(async () => { await context.close(); assert.deepEqual(fouten, []); });
+
+const klaarMetOpslaan = () => page.waitForFunction(() => !folderSavePending);
+const klik = (knop) => page.locator('.modal-backdrop').last().getByRole('button', { name: knop, exact: true }).click();
+
+test('een verwijderde activiteit komt met Ongedaan maken terug, met bijlage', async () => {
+    await page.evaluate(async () => {
+        const h = houderActiviteit('ICT', vindProject('a1'));
+        vindProject('a1').attachments.push(await bijlageSchrijven(h, new File(['inhoud'], 'offerte.txt')));
+        navTo('ICT');
+    });
+    const mapNaam = await page.evaluate(() => vindProject('a1').folderName);
+    await page.locator('[data-proj-id="a1"] .project-head .danger-btn').click();
+    await klik('Verwijderen');
+    await page.waitForFunction(() => !vindProject('a1') && getPrullenbak().length === 1);
+    assert.ok(await page.evaluate((m) => bestaat(`Bijlagen/ICT/${m}/offerte.txt`), mapNaam), 'de bijlage blijft staan zolang het item in de prullenbak zit');
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    await page.waitForFunction(() => vindProject('a1'));
+    const na = await page.evaluate(() => ({ p: vindProject('a1'), plek: state.afdelingen.ICT.projects.findIndex((x) => x.id === 'a1'), bak: getPrullenbak().length }));
+    assert.equal(na.plek, 0);
+    assert.equal(na.bak, 0);
+    assert.equal(na.p.attachments[0].filename, 'offerte.txt');
+});
+
+test('definitief verwijderen haalt ook de bijlagen weg, maar niet die van een activiteit die nog bestaat', async () => {
+    const uit = await page.evaluate(async () => {
+        const maak = async (id, afd) => { const p = vindProject(id); p.attachments.push(await bijlageSchrijven(houderActiviteit(afd, p), new File(['x'], 'f.txt'))); return `Bijlagen/${afd}/${p.folderName}/f.txt`; };
+        const p1 = await maak('a1', 'ICT'), p2 = await maak('a5', 'Inkoop');
+        const weg = (id, afd) => inPrullenbak({ soort: 'Activiteit', naam: id }, () => { state.afdelingen[afd].projects = state.afdelingen[afd].projects.filter((p) => p.id !== id); });
+        const a5 = vindProject('a5');
+        weg('a1', 'ICT'); weg('a5', 'Inkoop');
+        state.afdelingen.Inkoop.projects.push(a5);   // bijvoorbeeld teruggekomen vanaf een andere computer
+        await prullenbakWissen(getPrullenbak().map((x) => x.id));
+        return [await bestaat(p1), await bestaat(p2), getPrullenbak().length];
+    });
+    assert.deepEqual(uit, [false, true, 0]);
+});
+
+test('een losse bijlage gaat naar de map Prullenbak en weer terug, ook als de naam intussen bezet is', async () => {
+    await page.evaluate(async () => {
+        const p = vindProject('a1');
+        p.attachments.push(await bijlageSchrijven(houderActiviteit('ICT', p), new File(['eerste'], 'plan.txt')));
+        p._open = true; navTo('ICT');
+    });
+    await page.locator('[data-role="atts"]').getByTitle(/verwijder/i).first().click();
+    await klik('Verwijderen');
+    await page.waitForFunction(() => getPrullenbak().length === 1);
+    const uit = await page.evaluate(async () => {
+        const item = getPrullenbak()[0], p = vindProject('a1');
+        const inBak = await bestaat(`Prullenbak/${item.id}/plan.txt`), opPlek = await bestaat(`Bijlagen/ICT/${p.folderName}/plan.txt`);
+        p.attachments.push(await bijlageSchrijven(houderActiviteit('ICT', p), new File(['tweede'], 'plan.txt')));
+        await prullenbakTerugzetten(item.id);
+        const terug = vindProject('a1').attachments.find((a) => a.id === item.stappen[0].waarde.id);
+        return { inBak, opPlek, naam: terug.filename, tekst: await (await (await pad(`Bijlagen/ICT/${p.folderName}/${terug.filename}`)).getFile()).text(), nogInBak: await bestaat(`Prullenbak/${item.id}/plan.txt`), n: vindProject('a1').attachments.length };
+    });
+    assert.deepEqual(uit, { inBak: true, opPlek: false, naam: 'plan (2).txt', tekst: 'eerste', nogInBak: false, n: 2 });
+});
+
+test('een contact komt terug met zijn koppelingen, behalve waar je intussen iemand anders koos', async () => {
+    const uit = await page.evaluate(async () => {
+        inPrullenbak({ soort: 'Contact', naam: 'Robin' }, () => { ontkoppelContactOveral('c1'); state.contacten = []; });
+        const los = [vindProject('a1').contacten[0].contactId, state.afdelingen.ICT.managerContactId];
+        state.contacten.push(Object.assign(newContact(), { id: 'c2', naam: 'Sam Anders' }));
+        state.afdelingen.ICT.managerContactId = 'c2';
+        await prullenbakTerugzetten(getPrullenbak()[0].id);
+        return { los, act: vindProject('a1').contacten[0].contactId, mgr: state.afdelingen.ICT.managerContactId, namen: state.contacten.map((c) => c.naam).sort() };
+    });
+    assert.deepEqual(uit, { los: [null, null], act: 'c1', mgr: 'c2', namen: ['Robin Voorbeeld', 'Sam Anders'] });
+});
+
+test('een afdeling en een hele sector komen compleet terug', async () => {
+    const uit = await page.evaluate(async () => {
+        const voor = JSON.stringify([state.org, state.afdelingen]);
+        inPrullenbak({ soort: 'Afdeling', naam: 'Inkoop' }, () => { verwijderAfdelingOveral('Inkoop'); ORG[0].afdelingen.splice(1, 1); });
+        inPrullenbak({ soort: 'Sector', naam: 'Bedrijfsvoering' }, () => { verwijderAfdelingOveral('ICT'); ORG.splice(0, 1); });
+        const [sector, afd] = getPrullenbak().map((x) => x.id);
+        const teVroeg = await prullenbakTerugzetten(afd);   // de sector is er nog niet
+        const na = [await prullenbakTerugzetten(sector), await prullenbakTerugzetten(afd)];
+        const s = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+        return { teVroeg, na, gelijk: s(JSON.parse(voor)) === s([state.org, state.afdelingen]) };
+    });
+    assert.deepEqual(uit, { teVroeg: false, na: [true, true], gelijk: true });
+});
+
+test('een actie komt terug nadat de afdeling een andere naam kreeg', async () => {
+    const uit = await page.evaluate(async () => {
+        const p = vindProject('a1');
+        inPrullenbak({ soort: 'Actie', naam: 'Offerte vragen' }, () => { p.acties = p.acties.filter((a) => a.id !== 't1'); });
+        renameAfdelingOveral('ICT', 'I&A'); ORG[0].afdelingen[0].naam = 'I&A';
+        const ok = await prullenbakTerugzetten(getPrullenbak()[0].id);
+        return [ok, vindProject('a1').acties.map((a) => a.id)];
+    });
+    assert.deepEqual(uit, [true, ['t1', 't2']]);
+});
+
+test('de prullenbak ruimt na 30 dagen op', async () => {
+    const uit = await page.evaluate(async () => {
+        const weg = (id) => inPrullenbak({ soort: 'Activiteit', naam: id }, () => { state.afdelingen.ICT.projects = state.afdelingen.ICT.projects.filter((p) => p.id !== id); });
+        weg('a1').verwijderd = new Date(Date.now() - 31 * 86400000).toISOString();
+        weg('a2').verwijderd = new Date(Date.now() - 29 * 86400000).toISOString();
+        await prullenbakOpruimen();
+        return getPrullenbak().map((x) => x.naam);
+    });
+    assert.deepEqual(uit, ['a2']);
+});
+
+test('de eerste opslag van een dag bewaart de stand van daarvoor, latere opslagen veranderen die niet', async () => {
+    const uit = await page.evaluate(async () => {
+        vindProject('a1').titel = 'Eerste wijziging'; await saveToFolder();
+        vindProject('a1').titel = 'Tweede wijziging'; await saveToFolder();
+        dagkopieGemaakt = '';   // alsof de app opnieuw is geopend
+        vindProject('a1').titel = 'Derde wijziging'; await saveToFolder();
+        const l = await dagkopieLijst();
+        return { namen: l.map((x) => x.naam), titel: (await dagkopieLees(l[0])).afdelingen.ICT.projects[0].titel };
+    });
+    assert.deepEqual(uit, { namen: [`tracker-data-${await page.evaluate(() => todayISO())}.json`], titel: 'Nieuw zaaksysteem' });
+});
+
+test('er blijven 30 kopieën per dag staan, en andere bestanden in de map worden niet aangeraakt', async () => {
+    const uit = await page.evaluate(async () => {
+        const map = await folderHandle.getDirectoryHandle('Back-ups', { create: true });
+        for (let i = 1; i <= 34; i++) await map.getFileHandle(`tracker-data-${dag(-i)}.json`, { create: true });
+        await map.getFileHandle('eigen bestand.json', { create: true });
+        vindProject('a1').titel = 'x'; await saveToFolder();
+        const l = await dagkopieLijst();
+        return [l.length, l[0].dag === dag(0), l[29].dag === dag(-29), await bestaat('Back-ups/eigen bestand.json')];
+    });
+    assert.deepEqual(uit, [30, true, true, true]);
+});
+
+test('een kopie terugzetten bewaart eerst de stand van nu', async () => {
+    await page.evaluate(async () => {
+        await saveToFolder();
+        vindProject('a1').titel = 'Verkeerde titel';
+        state.afdelingen.Wonen.projects = [];
+        await saveToFolder();
+        navTo('veiligstellen');
+    });
+    await page.locator('#vsKopieen').getByRole('button', { name: 'Terugzetten…' }).click();
+    const tekst = await page.locator('.bev-tekst').innerText();
+    assert.match(tekst, /activiteiten: nu 5, in de kopie 6/);
+    await klik('Terugzetten');
+    await page.waitForFunction(() => vindProject('a1').titel === 'Nieuw zaaksysteem');
+    await klaarMetOpslaan();
+    const uit = await page.evaluate(async () => {
+        const bewaard = (await dagkopieLijst()).find((x) => x.tijd);
+        return { nu: (await dagkopieLees(bewaard)).afdelingen.ICT.projects[0].titel, map: JSON.parse(await (await fileHandle.getFile()).text()).afdelingen.Wonen.projects.length };
+    });
+    assert.deepEqual(uit, { nu: 'Verkeerde titel', map: 1 });
+});
+
+test('een onleesbaar databestand herstelt uit de kopie per dag als ook de reservekopie kapot is', async () => {
+    const titel = await page.evaluate(async () => {
+        await saveToFolder(); vindProject('a1').titel = 'x'; await saveToFolder();
+        for (const n of ['tracker-data.json', 'tracker-data.bak.json']){ const w = await (await folderHandle.getFileHandle(n)).createWritable(); await w.write('{kapot'); await w.close(); }
+        await tryLoadFromFolder();
+        return vindProject('a1').titel;
+    });
+    assert.equal(titel, 'Nieuw zaaksysteem');
+});
+
+test('de rapportage deelt activiteiten goed in en telt alleen wat erin hoort', async () => {
+    const uit = await page.evaluate(() => {
+        const k = { titel: 'T', scope: 's:Bedrijfsvoering', van: dag(-30), tot: dag(30), inleiding: '', omschrijving: true, notitie: false, kosten: true, congres: false, uit: new Set() };
+        const ids = (g) => Object.fromEntries(['afgerond', 'loopt', 'aandacht', 'besluiten'].map((x) => [x, g[x].map((r) => r.p.id)]));
+        return { sector: ids(rapportGegevens(k)), afd: ids(rapportGegevens({ ...k, scope: 'a:Wonen' })), zonder: ids(rapportGegevens({ ...k, uit: new Set(['a1']) })),
+            reden: rapportGegevens(k).aandacht.map((r) => r.redenen.length), html: buildRapportHTML(k), metNotitie: buildRapportHTML({ ...k, notitie: true }) };
+    });
+    assert.deepEqual(uit.sector, { afgerond: ['a3'], loopt: ['a1'], aandacht: ['a2', 'a5'], besluiten: ['a1'] });
+    assert.deepEqual(uit.afd, { afgerond: [], loopt: ['a6'], aandacht: [], besluiten: [] });
+    assert.deepEqual(uit.zonder.besluiten, []);
+    assert.deepEqual(uit.reden, [1, 1]);
+    assert.match(uit.html, /Akkoord op &lt;extra&gt; budget/);
+    assert.doesNotMatch(uit.html, /Vertrouwelijke notitie|Omgevingsplan|Oud project/);
+    assert.match(uit.metNotitie, /Vertrouwelijke notitie/);
+});
+
+test('de kosten in de rapportage: gekoppelde regels en inhuur zonder namen', async () => {
+    const html = await page.evaluate(() => {
+        const jaar = Number(todayISO().slice(0, 4));
+        const prog = newBegrProgramma('Informatie');
+        prog.jaren[jaar] = { budget: 100000 };
+        prog.regels.push(Object.assign(newBegrRegel(jaar), { projectnaam: 'Licenties', activiteitId: 'a1', begroot: 5000, uitgegeven: 6000 }),
+            Object.assign(newBegrRegel(jaar - 1), { projectnaam: 'Oud', activiteitId: 'a1', begroot: 777, uitgegeven: 777 }));
+        getBegroting().programmas.push(prog);
+        getExterneInhuur().push(Object.assign(newExterneInhuur(), { naam: 'Kim Inhuur', afdelingen: ['ICT'], begroting: { actief: true, programmaId: prog.id, perJaar: { [jaar]: { begroot: 20000, uitgegeven: 8000 } } } }));
+        return buildRapportHTML({ titel: 'T', scope: '', ...rapportPeriode('jaar'), inleiding: '', omschrijving: true, notitie: false, kosten: true, congres: false, uit: new Set() });
+    });
+    const plat = html.replace(/<style>.*?<\/style>/s, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.match(plat, /Nieuw zaaksysteem € 5\.000 € 6\.000 −€ 1\.000/);
+    assert.match(plat, /Externe inhuur \(1 persoon\) € 20\.000 € 8\.000 € 12\.000/);
+    assert.match(plat, /Totaal € 25\.000 € 14\.000 € 11\.000/);
+    assert.doesNotMatch(plat, /Kim Inhuur|777/);
+});
+
+test('perioden kloppen, ook rond de jaarwisseling', async () => {
+    const uit = await page.evaluate(() => [rapportPeriode('vorigkwartaal', '2027-02-10'), rapportPeriode('kwartaal', '2026-12-23'), rapportPeriode('vorigemaand', '2027-01-31'), rapportPeriode('maand', '2028-02-01')]);
+    assert.deepEqual(uit, [{ van: '2026-10-01', tot: '2026-12-31' }, { van: '2026-10-01', tot: '2026-12-31' }, { van: '2026-12-01', tot: '2026-12-31' }, { van: '2028-02-01', tot: '2028-02-29' }]);
+});
+
+test('afronden legt de datum vast en heropenen haalt die weer weg', async () => {
+    await page.evaluate(() => { vindProject('a1')._open = true; navTo('ICT'); });
+    const kies = (v) => page.locator(`[data-proj-id="a1"] [data-pick="status"][data-val="${v}"]`).click();
+    await kies('afgerond');
+    assert.equal(await page.evaluate(() => vindProject('a1').afgerondOp === todayISO()), true);
+    await kies('gearchiveerd');
+    assert.equal(await page.evaluate(() => vindProject('a1').afgerondOp === todayISO()), true);
+    await kies('lopend');
+    assert.equal(await page.evaluate(() => 'afgerondOp' in vindProject('a1')), false);
+});
+
+test('het rapportagevenster opent vanaf een afdeling en maakt een download', async () => {
+    await page.evaluate(() => navTo('ICT'));
+    await page.locator('#afdRapport').click();
+    assert.equal(await page.locator('#rpScope').inputValue(), 'a:ICT');
+    await page.locator('#rpInleiding').fill('Het gaat goed.');
+    await page.locator('.rp-kies summary').click();
+    await page.locator('[data-pid="a2"]').uncheck();
+    assert.match(await page.locator('#rpInfo').innerText(), /0 vragen aandacht/);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#rpDownload').click()]);
+    assert.match(download.suggestedFilename(), /^voortgangsrapportage_ict_.*\.html$/);
+    const html = require('node:fs').readFileSync(await download.path(), 'utf8');
+    assert.match(html, /Het gaat goed\./);
+    assert.doesNotMatch(html, /Wifi vervangen/);
+});
