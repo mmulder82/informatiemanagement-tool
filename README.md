@@ -30,7 +30,8 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - contactpersonen, links en bijlagen;
   - een logboek.
 - **Overzichtelijke activiteitenkaart.** Links staat waar je mee werkt: omschrijving, acties en logboek. Rechts staat een zijpaneel met status, prioriteit, data en alles wat je koppelt. Lange logboeken tonen de vijf nieuwste notities; de rest klap je open. Een verlopen deadline staat in rood.
-- **PDF's ondertekenen en samenvoegen.** Open een PDF-bijlage met één klik in de [PDF-tool](https://mmulder82.github.io/pdf-tool/). Onderteken, vul in of voeg samen. Met **Terugzetten** komt het resultaat als nieuwe bijlage terug bij de activiteit of de inhuur. Alles blijft in je browser.
+- **PDF's ondertekenen en samenvoegen.** Open een PDF-bijlage met één klik in [PDF & Beeld Studio](https://mmulder82.github.io/pdf-tool/). Onderteken, vul in of voeg samen. Met **Terugzetten** komt het resultaat als nieuwe bijlage terug bij de activiteit of de inhuur. Alles blijft in je browser.
+- **Plaatjes bijsnijden.** Een JPG, PNG of WebP bij de bijlagen open je ook in PDF & Beeld Studio. Snijd bij of draai, en zet het resultaat met **Terugzetten** terug als nieuwe bijlage. Het origineel blijft staan.
 - **Word of PDF omzetten naar Markdown.** Zet een Word-bijlage (.docx) of een PDF met één klik om in [Markdown Studio](https://mmulder82.github.io/markdown-studio/), handig om een document aan een AI-chat te geven. Het .md-bestand komt als nieuwe bijlage terug, onder het origineel. Bij een Word-document opent een klik op de naam daarna dat .md-bestand; wijzigingen schrijf je met **Opslaan en terug** naar hetzelfde bestand. Een PDF opent bij een klik gewoon zelf. Het Word-document zelf open je altijd met de knop **Openen in Word**; Excel- en PowerPoint-bijlagen hebben een eigen knop. Met het SharePoint-adres bij Instellingen openen ze online. Alles blijft in je browser.
 - **Rustige bijlagenlijst.** Bij meer dan drie bijlagen toont de kaart de laatste drie; een .md uit een Word-document of PDF staat als regeltje onder zijn bron.
 - **Bestanden slepen of plakken.** Sleep een bestand naar een activiteit, of kopieer het en plak het met Ctrl+V (Mac: ⌘V). Een geplakte schermafbeelding krijgt een naam met datum en tijd. Niet elke bijlage uit Outlook komt via het klembord mee; sleep hem dan naar het vak.
@@ -93,7 +94,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 
   Op elke kaart zie je meteen tot wanneer het contract loopt en hoe vaak er nog verlengd mag worden. De rest klap je open met Details.
 
-  De app signaleert op tijd wanneer een contract verlengd moet worden en houdt de verlengingshistorie bij. Contracten en andere bijlagen werken net als bij activiteiten: slepen of plakken, openen in de PDF-tool of Markdown Studio, en openen in Word, Excel of PowerPoint.
+  De app signaleert op tijd wanneer een contract verlengd moet worden en houdt de verlengingshistorie bij. Contracten en andere bijlagen werken net als bij activiteiten: slepen of plakken, openen in PDF & Beeld Studio of Markdown Studio, en openen in Word, Excel of PowerPoint.
 
 ![Het organogram met College B&W, Control, sectoren en afdelingen](screenshots/organogram.png)
 
@@ -206,7 +207,7 @@ Installatie en uitleg vind je in [`contacten-sync/LEES-MIJ.md`](contacten-sync/L
 | Installeren als app, met eigen venster en icoon | ✓ | alleen Safari |
 | Map koppelen, back-ups en bijlagen | ✓ | – |
 | Markdown-bestanden per activiteit | ✓ | – |
-| PDF-bijlagen openen in de PDF-tool | ✓ | – |
+| PDF's en plaatjes openen in PDF & Beeld Studio | ✓ | – |
 | Word- en PDF-bijlagen omzetten in Markdown Studio | ✓ | – |
 | Contacten synchroniseren met iPhone/Mac | ✓ | – |
 | Glas dat aan de rand buigt wat erachter ligt | ✓ | – (gewoon matglas) |
