@@ -45,6 +45,10 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
   - Met **Snel vastleggen** (⌘K, ⌘⇧L of Ctrl+Shift+L) zet je een mail of gesprek vanuit elk scherm bij de juiste activiteit.
 - **Rustig in gebruik.** Bovenaan het werkvlak staat een werkbalk met de naam van het scherm, het zoekveld en één hoofdknop. Onderaan het menu zie je met een gekleurd stipje of alles is opgeslagen. Vensters sluit je met Esc; heb je iets gewijzigd, dan vraagt de app eerst of je wilt sluiten zonder op te slaan. Meldingen verschijnen kort rechtsonder, en bij verwijderen vraagt de app het in een eigen venster.
 - **Activiteiten- en Acties-overzicht.** Je ziet alle activiteiten en open acties van alle afdelingen in één lijst. Je kunt zoeken en filteren op afdeling, manager, status en tag.
+- **Voortgangsrapportage.** Met één knop maak je een rapportage voor je manager of directie, voor alle sectoren, één sector of één afdeling, over een periode die je kiest.
+  - Erin staat wat af is, wat loopt, wat aandacht vraagt en waarom, welke besluiten je nodig hebt en wat het kost.
+  - Je kiest zelf welke activiteiten erin komen en schrijft er een inleiding bij. Notities uit het logboek staan er standaard niet in.
+  - Je deelt hem als webpagina of als PDF.
 - **Weekstart & processen.** Werk met terugkerende checklists en draaiboeken, bijvoorbeeld *Aanschaf nieuwe software*.
   - Elke stap kan een werkinstructie, een uitvoerder uit je contacten, een fase en een deadline hebben.
   - Een bestaande werkinstructie uit Word of Markdown zet je met één import om in een sjabloon.
@@ -57,6 +61,8 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 ![Een afdeling met een opengeklapte activiteit: links de omschrijving en acties, rechts een zijpaneel met status, prioriteit, data, tags en contactpersonen](screenshots/afdeling.png)
 
 ![Het logboek van een activiteit met de nieuwste notities, waarin contacten met een @ genoemd zijn, en ernaast in het zijpaneel de contactpersonen, links en bestanden](screenshots/logboek.png)
+
+![Een voortgangsrapportage: aantallen, gevraagde besluiten en de activiteiten die aandacht vragen, met de reden erbij](screenshots/rapportage.png)
 
 ![Het Activiteiten-overzicht over alle afdelingen heen, met filters](screenshots/activiteiten.png)
 
@@ -140,9 +146,12 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 
 ![De eisenbibliotheek voor een Programma van Eisen: per eis de bron-standaard, prioriteit en categorie, met een aangevinkte selectie klaar voor export](screenshots/eisen.png)
 
-### Importeren en exporteren
+### Back-ups, importeren en exporteren
 
-Alles staat bij elkaar onder Instellingen → **Importeren & exporteren**.
+- **Prullenbak.** Wat je verwijdert, blijft 30 dagen staan bij Instellingen → **Back-ups & prullenbak**. Je zet het terug met alle koppelingen en bijlagen, of maakt het meteen ongedaan.
+- **Kopie per dag.** Met een gekoppelde map bewaart de app van de laatste 30 werkdagen hoe je gegevens er aan het begin van de dag uitzagen. Je kunt al je gegevens terugzetten naar zo'n dag.
+
+De rest staat bij elkaar onder Instellingen → **Importeren & exporteren**.
 
 - **Volledige back-up** als JSON-bestand.
 - **Basisdata delen** met een collega. Dat is alleen de organisatiestructuur, managers, processen, wetten, software en beheerders, zonder je activiteiten en notities.
@@ -178,6 +187,7 @@ De app volgt de lichte of donkere weergave van je computer. Onder Instellingen �
 
 - **Er is geen server en geen account.** De tool draait helemaal in je browser. GitHub levert alleen het bestand. Je gegevens gaan nooit naar GitHub of naar een andere server.
 - Alles wordt bewaard in de **lokale opslag van je browser**. Heb je een map gekoppeld, dan ook in **`tracker-data.json`** in die map, met **`tracker-data.bak.json`** als reservekopie.
+- In die map staan ook de kopieën per dag (`Back-ups`) en losse bijlagen die je hebt verwijderd (`Prullenbak`). Na 30 dagen verdwijnt wat in de prullenbak zit definitief. Van de kopieën per dag blijven de laatste 30 bewaard, dus daarin kan verwijderde informatie langer staan.
 - Zonder gekoppelde map staat alles alleen in je browser. Wis je de browsergegevens, dan ben je het kwijt. Het dashboard waarschuwt je daarvoor met een melding, totdat je een map koppelt.
 - Werk je op twee computers of in twee vensters tegelijk, dan herkent de app dat en voegt hij de wijzigingen samen.
 - De app maakt maar een paar verbindingen met internet:
