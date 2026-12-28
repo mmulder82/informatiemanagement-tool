@@ -52,6 +52,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Weekstart & processen.** Werk met terugkerende checklists en draaiboeken, bijvoorbeeld *Aanschaf nieuwe software*.
   - Elke stap kan een werkinstructie, een uitvoerder uit je contacten, een fase en een deadline hebben.
   - Een bestaande werkinstructie uit Word of Markdown zet je met één import om in een sjabloon.
+  - Een proces exporteer je als Markdown, bewerk je in Markdown Studio of een ander programma, en importeer je weer. Je ziet eerst wat er verandert; daarna wordt het bestaande proces bijgewerkt.
 - **Congressen, opleidingen en landelijke overleggen.** Per congres, opleiding of overleg houd je activiteiten, acties en verslagen bij.
 - **Meldingen.** Het belletje rechtsboven in de werkbalk waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
 - **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen, begrotingsregels, weekstart- en processjablonen en de namen van bijlagen.
