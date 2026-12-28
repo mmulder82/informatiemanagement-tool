@@ -266,3 +266,24 @@ test('het rapportagevenster opent vanaf een afdeling en maakt een download', asy
     assert.match(html, /Het gaat goed\./);
     assert.doesNotMatch(html, /Wifi vervangen/);
 });
+
+test('de omschrijving van een link loopt door en het webadres blijft op één regel', async () => {
+    const lang = 'https://voorbeeld.example/sites/projecten/' + 'zaaksysteem/'.repeat(12);
+    await page.evaluate((url) => {
+        const p = vindProject('a1');
+        p._open = true;
+        p.links = [{ label: 'Projectmap van het nieuwe zaaksysteem met alle verslagen, offertes en besluiten van de stuurgroep', url }, { label: '', url }];
+        navTo('ICT');
+    }, lang);
+    const rijen = page.locator('[data-proj-id="a1"] .link-row.is-view');
+    const maten = await rijen.evaluateAll((els) => els.map((el) => {
+        const meet = (n) => n && { regels: Math.round(n.clientHeight / parseFloat(getComputedStyle(n).lineHeight)), afgekapt: n.scrollWidth > n.clientWidth };
+        return { naam: meet(el.querySelector('.link-naam')), url: meet(el.querySelector('.link-url')), titel: el.querySelector('.link-txt').title };
+    }));
+    assert.ok(maten[0].naam.regels > 1);
+    assert.equal(maten[0].naam.afgekapt, false);
+    assert.deepEqual(maten[0].url, { regels: 1, afgekapt: true });
+    assert.deepEqual(maten[1].naam, { regels: 1, afgekapt: true });
+    assert.deepEqual(maten.map((m) => m.titel), [lang, lang]);
+    if (process.env.SHOT) await page.locator('[data-proj-id="a1"] .pb-side').first().screenshot({ path: process.env.SHOT });
+});
