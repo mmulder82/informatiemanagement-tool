@@ -2659,8 +2659,12 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.69.1";
+const APP_VERSION = "4.70.0";
 const CHANGELOG = [
+  { version: "4.70.0", datum: "2026-12-28", items: [
+    "Noem je in het logboek iemand met een @ die nog niet bij de contactpersonen van de activiteit staat, dan vraagt de app bij het opslaan of je die persoon wilt toevoegen. Noem je meer mensen, dan vink je aan wie erbij moet.",
+    "Dit werkt bij een nieuwe notitie, bij het bewerken van een notitie en in Snel vastleggen, ook bij standaarden en beleid.",
+  ] },
   { version: "4.69.1", datum: "2026-12-28", items: [
     "Een lange omschrijving bij een link wordt niet meer afgekapt, maar loopt door op de volgende regel. Het webadres blijft op één regel staan; het volledige adres zie je als je de muis erop houdt.",
   ] },
@@ -8404,6 +8408,7 @@ function bevestig(tekst, opts = {}){
         </div>
       </div>`;
     backdrop.querySelector(".bev-tekst").textContent = String(tekst ?? "");
+    if (opts.extra) backdrop.querySelector(".bev-tekst").after(opts.extra);   // element onder de tekst, bijv. vinkjes
     document.body.appendChild(backdrop);
     const vorigeFocus = document.activeElement;
     let klaar = false;
@@ -9153,6 +9158,7 @@ function openQuickCaptureModal(preset){
     markDirty();
     close();
     renderSidebar(); renderMain();
+    vraagVermeldingenAlsContactpersoon(p, notitie).then(erbij => { if (erbij) renderMain(); });
   };
 
   if (preset && preset.p){
@@ -9401,6 +9407,47 @@ function vermeldingenPerContact(){
     }
   });
   return uit;
+}
+
+/* Na het opslaan van een notitie: staan de mensen die er met @ in genoemd zijn nog niet bij de
+   contactpersonen van de activiteit, dan vraagt de app of ze daarbij moeten. Bij meer mensen kies je
+   met vinkjes wie. `vorigeTekst` is de tekst van vóór het bewerken: wie daar al in stond, is al eens
+   gevraagd. Geeft true terug als er iemand is toegevoegd; de aanroeper ververst dan het scherm. */
+async function vraagVermeldingenAlsContactpersoon(p, tekst, vorigeTekst){
+  const idx = vermeldIndex();
+  // Ook op naam vergelijken: van twee contacten met dezelfde naam herkent een vermelding er maar één
+  const overslaan = new Set((p.contacten || []).map(l => normName(getContact(l.contactId)?.naam)));
+  for (const m of vindVermeldingen(vorigeTekst, idx)) overslaan.add(normName(m.contact.naam));
+  const nieuw = [];
+  for (const { contact } of vindVermeldingen(tekst, idx)){
+    const k = normName(contact.naam);
+    if (overslaan.has(k)) continue;
+    overslaan.add(k);
+    nieuw.push(contact);
+  }
+  if (!nieuw.length) return false;
+
+  const soort = getStandaarden().includes(p) ? "deze standaard" : getBeleid().includes(p) ? "dit beleidsstuk" : "deze activiteit";
+  const naam = (c)=> (c.naam || "").trim();
+  let vinkjes = null;
+  if (nieuw.length > 1){
+    vinkjes = document.createElement("div");
+    vinkjes.style.marginTop = "8px";
+    vinkjes.innerHTML = nieuw.map(c => `<label class="fb-afd-row"><input type="checkbox" value="${escapeHTML(c.id)}" checked><span>${escapeHTML(naam(c))}</span></label>`).join("");
+  }
+  const ja = await bevestig(vinkjes
+    ? `Deze mensen noem je in de notitie, maar ze staan nog niet bij de contactpersonen van ${soort}. Wie wil je toevoegen?`
+    : `Je noemt ${naam(nieuw[0])} in de notitie, maar deze persoon staat nog niet bij de contactpersonen van ${soort}. Wil je dat alsnog doen?`,
+    { titel: "Toevoegen aan contactpersonen?", ja: "Toevoegen", nee: "Niet toevoegen", extra: vinkjes });
+  if (!ja) return false;
+  const gekozen = vinkjes ? nieuw.filter((c, i) => vinkjes.querySelectorAll("input")[i].checked) : nieuw;
+  if (!gekozen.length) return false;
+  p.contacten = p.contacten || [];
+  for (const c of gekozen) p.contacten.push({ id: uid(), contactId: c.id, rol: "" });
+  p.gewijzigd = new Date().toISOString();
+  markDirty();
+  meld(gekozen.length === 1 ? `${naam(gekozen[0])} staat nu bij de contactpersonen.` : `${gekozen.length} mensen staan nu bij de contactpersonen.`);
+  return true;
 }
 
 /* Venster met de notities waarin een contact genoemd is; een klik gaat naar de activiteit */
@@ -20154,7 +20201,7 @@ const HELP_SECTIES = [
   "icon": "capture",
   "views": [],
   "nav": "",
-  "tekst": "# Een notitie toevoegen\nTyp in het notitieveld bovenaan het logboek en voeg de notitie toe. Wat je typt maar nog niet hebt toegevoegd, blijft bewaard als concept, ook als je wegklikt of de app sluit. Een bestaande notitie pas je aan met het potlood; hij krijgt dan het label *bewerkt*.\n\n# Iemand noemen met @\nTyp **@** in een notitie en daarna de eerste letters van een naam. Je ziet een lijst met mensen uit je contacten.\n- Zoek op voornaam, achternaam, rol of bedrijf. De contactpersonen van de activiteit staan bovenaan.\n- Kies met de pijltjes en bevestig met **Enter** of **Tab**, of klik op een naam. Met **Esc** sluit je de lijst.\n- In de notitie is de naam gemarkeerd. Klik erop om het contact te openen.\n- Mensen uit het organogram die nog geen contact zijn, staan ook in de lijst. Kies je er één, dan komt hij of zij in je contacten.\n- Bij **Relaties → Contacten** zie je per contact in hoeveel notities hij of zij genoemd is. Klik op *genoemd in … notities* voor de lijst, en klik op een notitie om naar de activiteit te gaan.\n- Krijgt een contact een andere naam, of voeg je contacten samen, dan gaan de vermeldingen mee. Verwijder je een contact, dan blijft de naam als gewone tekst in de notitie staan.\n\nDit werkt in het notitieveld, bij het bewerken van een notitie en in **Snel vastleggen**.\n\n# Opmaak (Markdown)\nNotities, de dashboard-aantekeningen, werkinstructies en procesnotities ondersteunen eenvoudige opmaak:\n\n| Typ | Resultaat |\n|---|---|\n| `**vet**` | **vet** |\n| `*cursief*` | *cursief* |\n| `# Kop` aan het begin van een regel | een kop |\n| `- punt` | een opsomming |\n| `1. punt` | een genummerde lijst |\n| `> tekst` | een citaat |\n| `[tekst](https://…)` | een link |\n\nEen **tabel** typ je als regels met verticale strepen, met onder de kopregel een scheidingsregel van streepjes, bijvoorbeeld `| Naam | Rol |` en daaronder `|---|---|`.\n\nEen los geplakt webadres wordt vanzelf klikbaar.\n\n# Plakken uit Word, Outlook, OneNote of Excel\n- Plak je tekst met opmaak, dan zet de app die automatisch om: vet, cursief, koppen, lijsten, links en tabellen blijven behouden.\n- Regels die OneNote alleen om de kolombreedte heeft afgebroken, lopen weer door als één zin.\n- Tabellen die alleen voor de opmaak bestaan, zoals in mailhandtekeningen, blijven gewone tekst.\n\n# Mails vastleggen\n- Plak je een **doorgestuurde mail** met het Van/Verzonden/Aan/Onderwerp-blok erboven, dan herkent de app Van, Onderwerp en Datum en zet die netjes bovenaan de notitie. Dat werkt ook met Nederlandse datums uit Outlook.\n- De knop **Mail of gesprek vastleggen** bij het logboek opent het venster van Snel vastleggen, met deze activiteit al gekozen.\n\n# Snel vastleggen\nMet de knop **Snel vastleggen** (het potlood in de werkbalk), **⌘K** of **⌘⇧L** (Ctrl+Shift+L), zet je vanuit elk scherm een mail of gesprek in het logboek van een activiteit, zonder eerst te navigeren:\n1. Zoek de activiteit.\n2. Plak de mail of typ je notitie. Van, Onderwerp en Datum vullen zich vanzelf als je een doorgestuurde mail plakt.\n3. Sla op. De notitie staat direct in het logboek van die activiteit."
+  "tekst": "# Een notitie toevoegen\nTyp in het notitieveld bovenaan het logboek en voeg de notitie toe. Wat je typt maar nog niet hebt toegevoegd, blijft bewaard als concept, ook als je wegklikt of de app sluit. Een bestaande notitie pas je aan met het potlood; hij krijgt dan het label *bewerkt*.\n\n# Iemand noemen met @\nTyp **@** in een notitie en daarna de eerste letters van een naam. Je ziet een lijst met mensen uit je contacten.\n- Zoek op voornaam, achternaam, rol of bedrijf. De contactpersonen van de activiteit staan bovenaan.\n- Kies met de pijltjes en bevestig met **Enter** of **Tab**, of klik op een naam. Met **Esc** sluit je de lijst.\n- In de notitie is de naam gemarkeerd. Klik erop om het contact te openen.\n- Mensen uit het organogram die nog geen contact zijn, staan ook in de lijst. Kies je er één, dan komt hij of zij in je contacten.\n- Staat iemand die je noemt nog niet bij de contactpersonen van de activiteit, dan vraagt de app bij het opslaan of je die persoon wilt toevoegen. Bij meer mensen vink je aan wie erbij moet.\n- Bij **Relaties → Contacten** zie je per contact in hoeveel notities hij of zij genoemd is. Klik op *genoemd in … notities* voor de lijst, en klik op een notitie om naar de activiteit te gaan.\n- Krijgt een contact een andere naam, of voeg je contacten samen, dan gaan de vermeldingen mee. Verwijder je een contact, dan blijft de naam als gewone tekst in de notitie staan.\n\nDit werkt in het notitieveld, bij het bewerken van een notitie en in **Snel vastleggen**.\n\n# Opmaak (Markdown)\nNotities, de dashboard-aantekeningen, werkinstructies en procesnotities ondersteunen eenvoudige opmaak:\n\n| Typ | Resultaat |\n|---|---|\n| `**vet**` | **vet** |\n| `*cursief*` | *cursief* |\n| `# Kop` aan het begin van een regel | een kop |\n| `- punt` | een opsomming |\n| `1. punt` | een genummerde lijst |\n| `> tekst` | een citaat |\n| `[tekst](https://…)` | een link |\n\nEen **tabel** typ je als regels met verticale strepen, met onder de kopregel een scheidingsregel van streepjes, bijvoorbeeld `| Naam | Rol |` en daaronder `|---|---|`.\n\nEen los geplakt webadres wordt vanzelf klikbaar.\n\n# Plakken uit Word, Outlook, OneNote of Excel\n- Plak je tekst met opmaak, dan zet de app die automatisch om: vet, cursief, koppen, lijsten, links en tabellen blijven behouden.\n- Regels die OneNote alleen om de kolombreedte heeft afgebroken, lopen weer door als één zin.\n- Tabellen die alleen voor de opmaak bestaan, zoals in mailhandtekeningen, blijven gewone tekst.\n\n# Mails vastleggen\n- Plak je een **doorgestuurde mail** met het Van/Verzonden/Aan/Onderwerp-blok erboven, dan herkent de app Van, Onderwerp en Datum en zet die netjes bovenaan de notitie. Dat werkt ook met Nederlandse datums uit Outlook.\n- De knop **Mail of gesprek vastleggen** bij het logboek opent het venster van Snel vastleggen, met deze activiteit al gekozen.\n\n# Snel vastleggen\nMet de knop **Snel vastleggen** (het potlood in de werkbalk), **⌘K** of **⌘⇧L** (Ctrl+Shift+L), zet je vanuit elk scherm een mail of gesprek in het logboek van een activiteit, zonder eerst te navigeren:\n1. Zoek de activiteit.\n2. Plak de mail of typ je notitie. Van, Onderwerp en Datum vullen zich vanzelf als je een doorgestuurde mail plakt.\n3. Sla op. De notitie staat direct in het logboek van die activiteit."
  },
  {
   "id": "activiteiten",
@@ -24246,11 +24293,13 @@ ${isStd ? `
         row.querySelector('[data-act="save-log"]').onclick = ()=>{
           const v = editTa.value.trim();
           if (!v) return;
+          const vorige = entry.text;
           entry.text = v;
           entry.bewerkt = new Date().toISOString();
           editingLogId = null;
           p.gewijzigd = new Date().toISOString();
           markDirty(); renderLog();
+          vraagVermeldingenAlsContactpersoon(p, v, vorige).then(erbij => { if (erbij) renderContacts(); });
         };
         row.querySelector('[data-act="cancel-log"]').onclick = ()=>{
           editingLogId = null;
@@ -24323,6 +24372,7 @@ ${isStd ? `
     p.logboekDraft = "";
     autoResize(ta);
     markDirty(); renderLog();
+    vraagVermeldingenAlsContactpersoon(p, v).then(erbij => { if (erbij) renderContacts(); });
   };
   initAutoResize(newLogTa);
   // Doorgestuurde mail plakken in het logboekveld: Van/Onderwerp/Datum-blok herkennen (net als bij Snel vastleggen)

@@ -41,7 +41,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Logboek en Snel vastleggen.** Leg notities en gespreksverslagen vast met eenvoudige opmaak (Markdown).
   - Plakken uit Outlook, Word, OneNote of Excel behoudt koppen, lijsten, links en tabellen.
   - Een doorgestuurde mail krijgt automatisch Van, Onderwerp en Datum bovenaan.
-  - Met een **@** noem je iemand uit je contacten. Typ @ en de eerste letters van een naam en kies uit de lijst. In de notitie klik je op de naam om het contact te openen.
+  - Met een **@** noem je iemand uit je contacten. Typ @ en de eerste letters van een naam en kies uit de lijst. In de notitie klik je op de naam om het contact te openen. Staat die persoon nog niet bij de contactpersonen van de activiteit, dan vraagt de app of je die wilt toevoegen.
   - Met **Snel vastleggen** (⌘K, ⌘⇧L of Ctrl+Shift+L) zet je een mail of gesprek vanuit elk scherm bij de juiste activiteit.
 - **Rustig in gebruik.** Bovenaan het werkvlak staat een werkbalk met de naam van het scherm, het zoekveld en één hoofdknop. Onderaan het menu zie je met een gekleurd stipje of alles is opgeslagen. Vensters sluit je met Esc; heb je iets gewijzigd, dan vraagt de app eerst of je wilt sluiten zonder op te slaan. Meldingen verschijnen kort rechtsonder, en bij verwijderen vraagt de app het in een eigen venster.
 - **Activiteiten- en Acties-overzicht.** Je ziet alle activiteiten en open acties van alle afdelingen in één lijst. Je kunt zoeken en filteren op afdeling, manager, status en tag.

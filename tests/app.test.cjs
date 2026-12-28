@@ -287,3 +287,49 @@ test('de omschrijving van een link loopt door en het webadres blijft op één re
     assert.deepEqual(maten.map((m) => m.titel), [lang, lang]);
     if (process.env.SHOT) await page.locator('[data-proj-id="a1"] .pb-side').first().screenshot({ path: process.env.SHOT });
 });
+
+test('wie je met @ noemt, komt na een vraag bij de contactpersonen van de activiteit', async () => {
+    await page.evaluate(() => {
+        for (const [id, naam] of [['c2', 'Sam Test'], ['c3', 'Kim Proef']]) getContacts().push(Object.assign(newContact(), { id, naam }));
+        vindProject('a1')._open = true;
+        navTo('ICT');
+    });
+    const kaart = page.locator('[data-proj-id="a1"]');
+    const venster = page.locator('.modal-backdrop');
+    const noteer = async (tekst) => { await kaart.locator('[data-role="newlog"]').fill(tekst); await kaart.locator('[data-action="add-log"]').click(); };
+    const ids = (id) => page.evaluate((x) => (vindProject(x).contacten || []).map((c) => c.contactId), id);
+
+    // Al contactpersoon, of geen vermelding: geen vraag
+    await noteer('Gesproken met @Robin Voorbeeld en mail@sam test');
+    assert.equal(await venster.count(), 0);
+
+    // Kiezen uit de lijst en weigeren: de notitie blijft, de persoon komt er niet bij
+    await kaart.locator('[data-role="newlog"]').pressSequentially('Overleg met @sam');
+    await page.keyboard.press('Enter');
+    await kaart.locator('[data-action="add-log"]').click();
+    assert.match(await venster.innerText(), /Sam Test/);
+    await klik('Niet toevoegen');
+    assert.deepEqual(await ids('a1'), ['c1']);
+    assert.equal(await page.evaluate(() => vindProject('a1').logboek.length), 2);
+
+    // Bewerken: alleen wie er nieuw bij komt, telt
+    await kaart.locator('.log-entry', { hasText: 'Overleg met' }).locator('.edit').click();
+    await kaart.locator('[data-role="editlog"]').fill('Overleg met @Sam Test en @Kim Proef');
+    await kaart.locator('[data-act="save-log"]').click();
+    assert.doesNotMatch(await venster.innerText(), /Sam Test/);
+    await klik('Toevoegen');
+    await kaart.locator('[data-role="contacts"]', { hasText: 'Kim Proef' }).waitFor();
+    assert.deepEqual(await ids('a1'), ['c1', 'c3']);
+
+    // Snel vastleggen met meer mensen: kiezen met vinkjes
+    await page.evaluate(() => openQuickCaptureModal({ p: vindProject('a2'), afdNaam: 'ICT' }));
+    await page.locator('#qcNotitie').fill('Met @Sam Test, @Kim Proef en nog eens @Sam Test');
+    await page.locator('#qcSave').click();
+    assert.equal(await venster.locator('input[type="checkbox"]').count(), 2);
+    await page.locator('.contact-suggest').waitFor({ state: 'detached' });
+    if (process.env.SHOT_VRAAG) await page.screenshot({ path: process.env.SHOT_VRAAG });
+    await venster.getByLabel('Kim Proef').uncheck();
+    await klik('Toevoegen');
+    await page.waitForFunction(() => vindProject('a2').contacten.length === 1);
+    assert.deepEqual(await ids('a2'), ['c2']);
+});
