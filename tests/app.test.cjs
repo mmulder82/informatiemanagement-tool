@@ -326,7 +326,7 @@ test('wie je met @ noemt, komt na een vraag bij de contactpersonen van de activi
     await page.locator('#qcNotitie').fill('Met @Sam Test, @Kim Proef en nog eens @Sam Test');
     await page.locator('#qcSave').click();
     assert.equal(await venster.locator('input[type="checkbox"]').count(), 2);
-    await page.locator('.contact-suggest').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => !document.querySelector('.contact-suggest'));   // keuzelijsten sluiten kort na het verlaten van hun veld
     if (process.env.SHOT_VRAAG) await page.screenshot({ path: process.env.SHOT_VRAAG });
     await venster.getByLabel('Kim Proef').uncheck();
     await klik('Toevoegen');
