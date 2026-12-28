@@ -2666,8 +2666,13 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.71.0";
+const APP_VERSION = "4.72.0";
 const CHANGELOG = [
+  { version: "4.72.0", datum: "2026-12-28", items: [
+    "Een proces met werkinstructies kun je nu als Markdown exporteren, bewerken en weer importeren. De app herkent het proces en de stappen en werkt ze bij, ook als je stappen hernoemt, verplaatst, toevoegt of weghaalt.",
+    "Voor het bijwerken zie je wat er verandert. Daarna kan het nog terug met Ongedaan maken.",
+    "Met Openen in Markdown Studio bewerk je een proces direct, zonder bestanden te downloaden. Je vindt de knoppen bij elk proces in Instellingen → Weekstart & processen instellen.",
+  ] },
   { version: "4.71.0", datum: "2026-12-28", items: [
     "Vind je bij het zoeken niet de juiste activiteit, dan maak je hem meteen aan. Je zoekopdracht staat al als titel ingevuld; je kiest alleen nog de afdeling of het congres.",
     "Dit werkt in de zoekresultaten, in het zoekveld van het Activiteiten-overzicht en bij het zoeken van een activiteit in Snel vastleggen en bij een losse actie. In die laatste twee is de nieuwe activiteit daarna meteen gekozen.",
@@ -4330,7 +4335,171 @@ ${s.omschrijving ? `<div class="intro md">${renderMarkdown(s.omschrijving)}</div
 <ol class="toc">${s.taken.map((t, i) => `<li><a href="#stap-${i+1}">${escapeHTML(t.text)}</a></li>`).join("")}</ol>
 ${stappen}
 </main></body></html>`;
-  downloadBlob(new Blob([html], { type: "text/html" }), `werkinstructie-${sanitizeFileName(s.naam).replace(/\s+/g, "-").toLowerCase()}.html`);
+  downloadBlob(new Blob([html], { type: "text/html" }), clWerkinstructieBestand(s, ".html"));
+}
+function clWerkinstructieBestand(s, ext){ return `werkinstructie-${sanitizeFileName(s.naam).replace(/\s+/g, "-").toLowerCase()}${ext}`; }
+
+/* ---------- Processjabloon als Markdown: exporteren, bewerken en weer inlezen (sinds 4.72.0) ----------
+   Opbouw: # naam, omschrijving, en per stap een ## -kop met een lijstje velden (Fase, Rol, Uitvoerder,
+   Termijn, Link) en daaronder de werkinstructie.
+   - Regels als [//]: # (stap:…) zijn Markdown-commentaar: onzichtbaar in elke weergave. Daaraan herkent
+     de app het proces en de stappen, ook als ze een andere naam of plek hebben gekregen.
+   - Koppen in de teksten zelf gaan twee niveaus omlaag (# → ###), zodat een ## altijd een stap is. Bij
+     het inlezen gaan ze weer terug. */
+const CL_MD_VELDEN = { fase: "Fase", rol: "Rol", uitvoerder: "Uitvoerder", termijn: "Termijn", link: "Link" };
+function clMdKoppenOmlaag(t){
+  return String(t || "").replace(/\r\n/g, "\n").trim().split("\n")
+    .map(r => /^#{1,4}\s/.test(r) ? "##" + r : /^#{5,6}\s/.test(r) ? "\\" + r : r).join("\n");
+}
+function clMdKoppenOmhoog(t){
+  return String(t || "").split("\n")
+    .map(r => /^#{3,6}\s/.test(r) ? r.slice(2) : /^\\#{5,6}\s/.test(r) ? r.slice(1) : r).join("\n").trim();
+}
+/* Vingerafdruk van de inhoud, om bij het inlezen te zien of het proces na de export nog is gewijzigd. */
+function clSjabloonStand(s){
+  const tekst = JSON.stringify([s.naam, s.omschrijving || "", s.taken.map(t =>
+    [t.id, t.text, t.instructie || "", clLinksNaarTekst(t.links), t.fase || "", t.rol || "", t.contactId || "", t.termijnDagen || 0])]);
+  let n = 5381;
+  for (let i = 0; i < tekst.length; i++) n = ((n * 33) ^ tekst.charCodeAt(i)) >>> 0;
+  return n.toString(36);
+}
+function clSjabloonNaarMarkdown(s){
+  const uit = [
+    "[//]: # (Tip: elke kop met ## is een stap. Voeg stappen toe, verplaats ze of haal ze weg.)",
+    "[//]: # (Laat de regels met proces: en stap: staan; daaraan herkent de app wat bij elkaar hoort.)",
+    "", `# ${s.naam}`, `[//]: # (proces:${s.id} stand:${clSjabloonStand(s)})`, ""];
+  if ((s.omschrijving || "").trim()) uit.push(clMdKoppenOmlaag(s.omschrijving), "");
+  s.taken.forEach((t, i) => {
+    const veld = (k, v) => uit.push(`- **${CL_MD_VELDEN[k]}:** ${v || ""}`.trimEnd());
+    uit.push(`## ${i + 1}. ${t.text || ""}`.trimEnd(), `[//]: # (stap:${t.id})`, "");
+    veld("fase", t.fase);
+    veld("rol", t.rol);
+    veld("uitvoerder", t.contactId && getContact(t.contactId)?.naam);
+    veld("termijn", t.termijnDagen ? `${t.termijnDagen} dag${t.termijnDagen === 1 ? "" : "en"}` : "");
+    (clLinksNaarTekst(t.links) || "").split("\n").forEach(r => veld("link", r));
+    uit.push("");
+    if ((t.instructie || "").trim()) uit.push(clMdKoppenOmlaag(t.instructie), "");
+  });
+  return uit.join("\n").trimEnd() + "\n";
+}
+/* Leest een Markdown-bestand dat uit de app komt. Geeft null als het dat niet is; dan leest
+   parseWerkinstructie() het als gewone werkinstructie. Een stap zonder veldenlijstje heeft velden: null. */
+function clLeesProcesMarkdown(md){
+  const regels = String(md || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
+  const commentaar = r => r.match(/^\s*\[\/\/\]:\s*#\s*\((Tip: |Laat de regels |proces:|stap:)(.*)\)\s*$/);
+  const veldRe = /^\s*[-*+]\s+\**(fase|rol|uitvoerder|termijn|link)s?\**\s*:\s*\**\s*(.*)$/i;
+  if (!regels.some(r => /proces:|stap:/.test(commentaar(r)?.[1] || "") || /^\s*[-*+]\s+\*\*Fase:\*\*/.test(r))) return null;
+  const uit = { eigen: true, naam: "", procesId: null, stand: null, omschrijving: "", taken: [] };
+  const intro = [];
+  let cur = null;
+  for (const r of regels){
+    const c = commentaar(r);
+    if (c){
+      const id = c[2].trim().split(/\s+/)[0];
+      if (c[1] === "stap:" && cur && !cur.id) cur.id = id;
+      if (c[1] === "proces:" && !uit.procesId){ uit.procesId = id; uit.stand = c[2].match(/stand:(\w+)/)?.[1] || null; }
+      continue;
+    }
+    const h1 = r.match(/^#\s+(.*)$/);
+    if (h1 && !uit.naam && !cur){ uit.naam = h1[1].trim(); continue; }
+    const h2 = r.match(/^##(?:\s+(.*))?$/);
+    if (h2){ cur = { id: null, text: (h2[1] || "").replace(/^\d+\.(\s+|$)/, "").trim(), regels: [] }; uit.taken.push(cur); continue; }
+    (cur ? cur.regels : intro).push(r);
+  }
+  uit.omschrijving = clMdKoppenOmhoog(intro.join("\n"));
+  for (const t of uit.taken){
+    let velden = null, i = 0, wit = false;
+    for (; i < t.regels.length; i++){
+      if (!t.regels[i].trim()){ wit = true; continue; }
+      const m = t.regels[i].match(veldRe);
+      const k = m && m[1].toLowerCase();
+      // Een veld dat er al was, hoort bij de werkinstructie; alleen Link mag vaker, direct onder elkaar
+      if (!m || (velden && velden[k] !== undefined && (k !== "link" || wit))) break;
+      velden = velden || {};
+      const waarde = m[2].trim();
+      velden[k] = k === "link" ? [...(velden.link || []), waarde] : waarde;
+      wit = false;
+    }
+    t.velden = velden;
+    t.instructie = clMdKoppenOmhoog(t.regels.slice(i).join("\n"));
+    delete t.regels;
+  }
+  return uit;
+}
+function clTermijnUitTekst(v){
+  const m = String(v).trim().match(/^(\d+)\s*(d|dag|dagen|w|week|weken)?\.?$/i);
+  return m ? (Number(m[1]) * (/^w/i.test(m[2] || "") ? 7 : 1) || null) : undefined;
+}
+/* Legt een ingelezen bestand naast een sjabloon (of naast niets, voor een nieuw proces) en geeft het
+   resultaat met een lijst verschillen. Verandert zelf niets. */
+function clVergelijkProces(s, gelezen){
+  const zelfde = (a, b) => String(a || "").replace(/\r\n/g, "\n").trim() === String(b || "").replace(/\r\n/g, "\n").trim();
+  const oud = s ? s.taken : [];
+  const over = new Set(oud);
+  const bij = new Map();
+  const pak = (g, t) => { if (t){ over.delete(t); bij.set(g, t); } };
+  for (const g of gelezen.taken) if (g.id) pak(g, [...over].find(t => t.id === g.id));
+  for (const g of gelezen.taken) if (!bij.has(g)) pak(g, [...over].find(t => normName(t.text) && normName(t.text) === normName(g.text)));
+  const let_op = [];
+  const stappen = gelezen.taken.map(g => {
+    const was = bij.get(g) || null;
+    const t = was ? { ...was } : { id: uid(), text: "" };
+    const anders = [];
+    const zet = (veld, waarde, label) => { t[veld] = waarde; anders.push(label); };
+    const naam = g.text || (was && was.text) || "Stap zonder titel";
+    if (!zelfde(naam, t.text)) zet("text", naam, "titel");
+    if (!zelfde(g.instructie, t.instructie)) zet("instructie", g.instructie, "werkinstructie");
+    const v = g.velden;
+    if (v){
+      if (!zelfde(v.fase, t.fase)) zet("fase", v.fase || "", "fase");
+      if (!zelfde(v.rol, t.rol)) zet("rol", v.rol || "", "rol");
+      const links = clLinksUitTekst((v.link || []).map(l => l.replace(/^\[(.+)\]\((\S+)\)$/, "$1 | $2").replace(/<(\S+)>$/, "$1")).join("\n"));
+      if (clLinksNaarTekst(links) !== clLinksNaarTekst(clLinksUitTekst(clLinksNaarTekst(t.links)))) zet("links", links, "links");
+      const dagen = v.termijn ? clTermijnUitTekst(v.termijn) : null;
+      if (dagen === undefined) let_op.push(`Stap "${naam}": de termijn "${v.termijn}" is niet herkend en verandert niet. Gebruik bijvoorbeeld "5 dagen".`);
+      else if (dagen !== (t.termijnDagen || null)) zet("termijnDagen", dagen, "termijn");
+      const wie = (t.contactId && getContact(t.contactId)?.naam) || "";
+      if (normName(v.uitvoerder) !== normName(wie)){
+        const treffers = v.uitvoerder ? getContacts().filter(c => normName(c.naam) === normName(v.uitvoerder)) : [];
+        if (!v.uitvoerder) zet("contactId", null, "uitvoerder");
+        else if (treffers.length === 1) zet("contactId", treffers[0].id, "uitvoerder");
+        else let_op.push(`Stap "${naam}": uitvoerder "${v.uitvoerder}" ${treffers.length ? "komt vaker voor in" : "staat niet in"} je contacten en is niet overgenomen.`);
+      }
+    }
+    return { t, nieuw: !was, anders };
+  });
+  const gebleven = stappen.filter(x => !x.nieuw).map(x => x.t.id);
+  const oudeVolgorde = oud.filter(t => !over.has(t)).map(t => t.id);
+  const v = {
+    stappen, let_op, weg: [...over],
+    volgorde: gebleven.join() !== oudeVolgorde.join(),
+    omschrijving: !zelfde(gelezen.omschrijving, s && s.omschrijving),
+    naGewijzigd: !!(s && gelezen.procesId === s.id && gelezen.stand && gelezen.stand !== clSjabloonStand(s))
+  };
+  v.verschil = v.volgorde || v.omschrijving || !!v.weg.length || stappen.some(x => x.nieuw || x.anders.length);
+  return v;
+}
+/* Voert een vergelijking door in het sjabloon, met Ongedaan maken. */
+function clWerkSjabloonBij(s, naam, gelezen, v){
+  const kopie = x => JSON.parse(JSON.stringify({ naam: x.naam, omschrijving: x.omschrijving || "", taken: x.taken }));
+  const was = kopie(s);
+  Object.assign(s, { naam, taken: v.stappen.map(x => x.t) });
+  if (v.omschrijving) s.omschrijving = gelezen.omschrijving;
+  const werd = JSON.stringify(kopie(s));
+  markDirty();
+  meld(`"${s.naam}" is bijgewerkt.`, { duur: 12000, actie: { label: "Ongedaan maken", doe: ()=>{
+    const nu = getChecklistSjablonen().find(x => x.id === s.id);
+    if (!nu || JSON.stringify(kopie(nu)) !== werd){ meldFout("Ongedaan maken kan niet meer: het proces is intussen weer gewijzigd of verwijderd."); return; }
+    Object.assign(nu, was);
+    markDirty(); renderMain();
+    meld(`De vorige versie van "${was.naam}" is terug.`);
+  } } });
+}
+async function clKiesExport(s){
+  const soort = await kiesUit("Kies Markdown om de werkinstructie te bewerken en daarna weer te importeren. Kies Webpagina om hem te delen of af te drukken.", [
+    { label: "Webpagina", waarde: "html" }, { label: "Markdown", waarde: "md" }], { titel: "Werkinstructie exporteren" });
+  if (soort === "html") clExportWerkinstructie(s);
+  if (soort === "md") downloadBlob(new Blob([clSjabloonNaarMarkdown(s)], { type: "text/markdown;charset=utf-8" }), clWerkinstructieBestand(s, ".md"));
 }
 /* Deadline-label voor het dashboardblok "Deze week": "3 dagen te laat", "vandaag", "morgen" of "13 okt". */
 function dagenTekst(n){ return n === 1 ? "1 dag" : `${n} dagen`; }
@@ -19945,21 +20114,30 @@ function parseWerkinstructie(md){
   };
 }
 
-function openWerkinstructieImport(onCreated){
+/* Importvenster: maakt een nieuw proces of werkt een bestaand proces bij.
+   opts.doelId: het proces dat alvast gekozen is; opts.tekst: Markdown die al klaarstaat (uit Markdown
+   Studio). onKlaar(sjabloon) volgt na het aanmaken of bijwerken. */
+function openWerkinstructieImport(onKlaar, opts = {}){
+  const processen = getChecklistSjablonen().filter(s => s.type !== "week");
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
   backdrop.innerHTML = `
     <div class="modal" style="max-width:680px">
       <h3>Werkinstructie importeren</h3>
       <div style="font-size:var(--fs-2);color:var(--muted);margin-bottom:12px;line-height:1.5">
-        Plak een werkinstructie (Markdown, of rechtstreeks uit Word) of kies een .md- of .txt-bestand.
+        Kies een .md- of .txt-bestand, of plak de tekst (rechtstreeks uit Word kan ook).
         De titel wordt de naam van het proces en de tekst eronder de omschrijving. Elke tussenkop
         (<code>## …</code>) wordt een stap, met de tekst eronder als werkinstructie.
+        Een Markdown-bestand dat je uit de app hebt geëxporteerd, werkt het bestaande proces bij.
       </div>
       <div class="row"><input type="file" id="wiFile" accept=".md,.markdown,.txt,text/markdown,text/plain"></div>
       <div class="row"><textarea id="wiText" rows="10" placeholder="# Werkinstructie …&#10;&#10;Korte omschrijving&#10;&#10;## 1. Eerste stap&#10;Wat je bij deze stap doet…"></textarea></div>
-      <div class="row"><label>Naam van het proces</label><input id="wiNaam" type="text"></div>
-      <div id="wiPreview" class="cl-import-preview"></div>
+      <div class="row"><label for="wiDoel">Importeren als</label><select id="wiDoel">
+        <option value="">Nieuw proces</option>
+        ${processen.map(s => `<option value="${escapeHTML(s.id)}">Bijwerken: ${escapeHTML(s.naam)}</option>`).join("")}
+      </select></div>
+      <div class="row"><label for="wiNaam">Naam van het proces</label><input id="wiNaam" type="text"></div>
+      <div id="wiPreview" class="cl-import-preview" aria-live="polite"></div>
       <div class="modal-actions">
         <button class="secondary" data-close>Annuleren</button>
         <button class="primary" id="wiGo" disabled>Sjabloon aanmaken</button>
@@ -19970,21 +20148,58 @@ function openWerkinstructieImport(onCreated){
   backdrop.querySelector("[data-close]").onclick = close;
   backdrop.onclick = (e)=>{ if (e.target === backdrop) close(); };
   const ta = backdrop.querySelector("#wiText");
+  const doelSel = backdrop.querySelector("#wiDoel");
   const naamInp = backdrop.querySelector("#wiNaam");
   const prev = backdrop.querySelector("#wiPreview");
   const go = backdrop.querySelector("#wiGo");
-  let naamHandmatig = false;
-  let parsed = null;
+  let naamHandmatig = false, doelHandmatig = false;
+  let parsed = null, verg = null;
   wireMarkdownPaste(ta);
-  naamInp.oninput = ()=>{ naamHandmatig = true; };
+  const doel = ()=> getChecklistSjablonen().find(s => s.id === doelSel.value) || null;
+  const kiesDoel = id => { doelSel.value = processen.some(s => s.id === id) ? id : ""; };
+  kiesDoel(opts.doelId);
+  naamInp.oninput = ()=>{ naamHandmatig = true; toon(); };
+  doelSel.onchange = ()=>{ doelHandmatig = true; update(); };
+  const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
+  function toon(){
+    const s = doel();
+    const naam = naamInp.value.trim();
+    const hernoemd = !!s && !!naam && naam !== s.naam;
+    go.textContent = s ? "Proces bijwerken" : "Sjabloon aanmaken";
+    go.disabled = !parsed.taken.length || (!!s && !verg.verschil && !hernoemd);
+    if (!parsed.taken.length){
+      prev.innerHTML = ta.value.trim() ? `<div style="color:var(--muted)">Nog geen stappen herkend — gebruik tussenkoppen (## …) of een genummerde lijst.</div>` : ``;
+      return;
+    }
+    const waarsch = [...verg.let_op];
+    if (verg.naGewijzigd) waarsch.unshift("Dit proces is na de export nog in de app gewijzigd. Bijwerken vervangt die wijzigingen door wat in dit bestand staat.");
+    const muted = t => ` <span style="color:var(--muted)">· ${escapeHTML(t)}</span>`;
+    let kop = `${meervoud(parsed.taken.length, "stap", "stappen")} gevonden`;
+    if (s){
+      const n = verg.stappen.filter(x => x.nieuw).length, w = verg.stappen.filter(x => !x.nieuw && x.anders.length).length;
+      kop = [n && meervoud(n, "nieuwe stap", "nieuwe stappen"), w && meervoud(w, "gewijzigde stap", "gewijzigde stappen"),
+        verg.weg.length && meervoud(verg.weg.length, "stap verdwijnt", "stappen verdwijnen"), verg.volgorde && "andere volgorde",
+        verg.omschrijving && "omschrijving gewijzigd", hernoemd && "nieuwe naam"].filter(Boolean).join(", ") || "Geen verschillen met het proces in de app";
+    }
+    prev.innerHTML = `
+      ${waarsch.map(t => `<div data-let-op style="color:var(--warn-tekst);background:var(--warn-vlak);border-radius:var(--r-row);padding:7px 10px;margin-bottom:8px">${escapeHTML(t)}</div>`).join("")}
+      <div class="cl-sec-t" data-kop>${escapeHTML(kop)}</div>
+      <ol>${verg.stappen.map(x => `<li>${escapeHTML(x.t.text)}${s ? (x.nieuw ? muted("nieuw") : x.anders.length ? muted("gewijzigd: " + x.anders.join(", ")) : "") : (x.t.instructie ? muted("instructie") : "")}</li>`).join("")}</ol>
+      ${verg.weg.length ? `<div class="cl-sec-t" style="margin-top:8px;color:var(--danger)">Verdwijnt uit het proces</div><ul style="margin:0;padding-left:20px">${verg.weg.map(t => `<li>${escapeHTML(t.text || "Stap zonder titel")}</li>`).join("")}</ul>` : ""}
+      ${s ? `<div style="color:var(--muted);margin-top:8px">Processen die al lopen, houden de instructies van de start.</div>` : ""}`;
+  }
   function update(){
-    parsed = parseWerkinstructie(ta.value);
-    if (!naamHandmatig) naamInp.value = parsed.naam;
-    go.disabled = !parsed.taken.length;
-    prev.innerHTML = parsed.taken.length
-      ? `<div class="cl-sec-t">${parsed.taken.length} stap${parsed.taken.length === 1 ? "" : "pen"} gevonden</div>
-         <ol>${parsed.taken.map(t => `<li>${escapeHTML(t.text)}${t.instructie ? ` <span style="color:var(--muted)">· instructie</span>` : ""}</li>`).join("")}</ol>`
-      : (ta.value.trim() ? `<div style="color:var(--muted)">Nog geen stappen herkend — gebruik tussenkoppen (## …) of een genummerde lijst.</div>` : ``);
+    const eigen = clLeesProcesMarkdown(ta.value);
+    parsed = eigen || parseWerkinstructie(ta.value);
+    // Het bestand weet zelf bij welk proces het hoort; anders telt dezelfde naam
+    if (eigen && !doelHandmatig){
+      const s = processen.find(x => x.id === eigen.procesId) || (!opts.doelId && processen.find(x => normName(x.naam) === normName(eigen.naam)));
+      if (s) kiesDoel(s.id);
+    }
+    const s = doel();
+    if (!naamHandmatig) naamInp.value = parsed.naam || (s ? s.naam : "");
+    verg = clVergelijkProces(s, parsed);
+    toon();
   }
   ta.addEventListener("input", update);
   backdrop.querySelector("#wiFile").onchange = async (e)=>{
@@ -19994,18 +20209,22 @@ function openWerkinstructieImport(onCreated){
     update();
   };
   go.onclick = ()=>{
-    if (!parsed || !parsed.taken.length) return;
-    const s = {
-      id: uid(), naam: naamInp.value.trim() || "Nieuw proces", type: "proces",
-      omschrijving: parsed.omschrijving,
-      taken: parsed.taken.map(t => ({ id: uid(), text: t.text, instructie: t.instructie }))
-    };
-    getChecklistSjablonen().push(s);
-    markDirty();
+    update();   // het proces kan intussen elders gewijzigd zijn
+    if (!parsed.taken.length) return;
+    let s = doel();
+    if (s) clWerkSjabloonBij(s, naamInp.value.trim() || s.naam, parsed, verg);
+    else {
+      s = { id: uid(), naam: naamInp.value.trim() || "Nieuw proces", type: "proces",
+        omschrijving: parsed.omschrijving, taken: verg.stappen.map(x => x.t) };
+      getChecklistSjablonen().push(s);
+      markDirty();
+    }
     close();
-    onCreated && onCreated(s);
+    onKlaar && onKlaar(s);
   };
-  setTimeout(()=> ta.focus(), 30);
+  if (opts.tekst){ ta.value = opts.tekst; backdrop.dataset.gewijzigd = "1"; }
+  update();
+  setTimeout(()=> (opts.tekst ? go : ta).focus(), 30);
 }
 
 /* ====== Checklist-sjablonen beheren (instellingen) ====== */
@@ -20026,6 +20245,11 @@ function renderChecklistBeheerView(main){
   `;
   const listEl = document.getElementById("clTplList");
 
+  // Het hele scherm opnieuw: na Markdown Studio kan dit scherm intussen opnieuw zijn opgebouwd
+  function naImport(s){
+    renderMain();
+    document.querySelector(`[data-tpl="${CSS.escape(s.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function veld(label, html){ return `<div class="cl-tpl-f"><label>${label}</label>${html}</div>`; }
 
   function refresh(){
@@ -20054,10 +20278,18 @@ function renderChecklistBeheerView(main){
           <option value="week" ${s.type==="week"?"selected":""}>Wekelijks (weekstart)</option>
           <option value="proces" ${s.type!=="week"?"selected":""}>Proces</option>
         </select>
-        ${isProces ? `<button class="ghost-btn" data-tpl-export title="Werkinstructie downloaden als HTML-pagina om te delen of als PDF af te drukken">Exporteren</button>` : ``}
+        ${isProces ? `<button class="ghost-btn" data-tpl-studio title="Bewerk het hele proces als Markdown. Na Opslaan en terug zie je eerst wat er verandert.">Openen in Markdown Studio</button>
+        <button class="ghost-btn" data-tpl-export title="Downloaden als Markdown om te bewerken, of als webpagina om te delen of af te drukken">Exporteren</button>
+        <button class="ghost-btn" data-tpl-import title="Dit proces bijwerken met een bewerkt Markdown-bestand">Importeren</button>` : ``}
         <button class="ghost-btn" data-tpl-del title="Sjabloon verwijderen">×</button>`;
       const exp = head.querySelector("[data-tpl-export]");
-      if (exp) exp.onclick = ()=> clExportWerkinstructie(s);
+      if (exp){
+        exp.onclick = ()=> clKiesExport(s);
+        head.querySelector("[data-tpl-import]").onclick = ()=> openWerkinstructieImport(naImport, { doelId: s.id });
+        head.querySelector("[data-tpl-studio]").onclick = ()=> openInBijlageTool("md", { tekst: {
+          label: s.naam, naam: clWerkinstructieBestand(s, ".md"), inhoud: clSjabloonNaarMarkdown(s),
+          verwerk: (md)=> openWerkinstructieImport(naImport, { doelId: s.id, tekst: md }) } });
+      }
       head.querySelector("[data-tpl-naam]").onchange = (e)=>{ s.naam = e.target.value.trim() || s.naam; markDirty(); };
       head.querySelector("[data-tpl-type]").onchange = (e)=>{ s.type = e.target.value; markDirty(); refresh(); };
       head.querySelector("[data-tpl-del]").onclick = async ()=>{
@@ -20185,10 +20417,7 @@ function renderChecklistBeheerView(main){
     sjablonen.push({ id: uid(), naam: naam.trim(), type: isWeek ? "week" : "proces", taken: [] });
     markDirty(); refresh();
   };
-  document.getElementById("clImportTpl").onclick = ()=> openWerkinstructieImport((s)=>{
-    refresh();
-    listEl.querySelector(`[data-tpl="${CSS.escape(s.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  document.getElementById("clImportTpl").onclick = ()=> openWerkinstructieImport(naImport);
 }
 
 /* ====== Help & handleiding ======
@@ -20321,7 +20550,7 @@ const HELP_SECTIES = [
    "checklist-beheer"
   ],
   "nav": "checklist-beheer",
-  "tekst": "Bij Instellingen → **Weekstart & processen instellen** maak en onderhoud je de sjablonen.\n\n# Een sjabloon maken\n- **+ Nieuw sjabloon**: geef een naam en kies wekelijks (weekstart) of proces. Het type kun je later nog wijzigen.\n- Voeg taken toe met het invoerveld onderaan (Enter). Met ↑ en ↓ zet je ze in de goede volgorde; met × verwijder je een taak.\n\n# Een werkinstructie importeren\nHeb je al een werkinstructie in Word of als Markdown-bestand? Gebruik **Werkinstructie importeren…**:\n1. Plak de tekst (rechtstreeks uit Word kan ook) of kies een *.md*- of *.txt*-bestand.\n2. De titel wordt de naam van het proces en de tekst daaronder de omschrijving. Elke tussenkop wordt een stap, met de tekst eronder als werkinstructie.\n3. Controleer de voorvertoning, pas zo nodig de naam aan en klik op **Sjabloon aanmaken**.\n\n# Details per stap (alleen bij processen)\nKlik op **Details** bij een stap om in te vullen:\n- **Werkinstructie**: wat je bij deze stap doet, met opmaak, tabellen en links.\n- **Links**: één per regel, als *Naam | https://…* of alleen de URL. Ze verschijnen als knoppen in het stappenplan.\n- **Fase**: om stappen te groeperen, bijvoorbeeld *Voorbereiding*. Geef elke stap een fase; een stap zonder fase valt onder de fase van de stap ervoor.\n- **Rol**: wie het meestal doet, bijvoorbeeld *inkoop*. Dit wordt als hint getoond bij het kiezen van een uitvoerder.\n- **Termijn**: binnen hoeveel dagen na de start de stap klaar moet zijn. Daar wordt bij het starten een deadline van gemaakt.\n- **Vaste uitvoerder**: een contact dat standaard wordt voorgesteld. Bij het starten kun je dat nog wijzigen.\n\nEen ingeklapte stap toont een korte samenvatting van wat er is ingevuld.\n\n# Omschrijving, koppeling en export\n- Bij een proces vul je bovenaan een **omschrijving** in: wanneer gebruik je dit proces en wat heb je nodig om te starten. Die verschijnt in het startscherm en in het stappenplan.\n- Onder de omschrijving zie je aan welk **hoofdproces** van een afdeling het sjabloon gekoppeld is. Koppelen doe je bij de afdeling; zie **Afdelingen**.\n- **Exporteren** downloadt de werkinstructie als nette HTML-pagina, met inhoudsopgave en alle stappen, om te delen of als PDF af te drukken."
+  "tekst": "Bij Instellingen → **Weekstart & processen instellen** maak en onderhoud je de sjablonen.\n\n# Een sjabloon maken\n- **+ Nieuw sjabloon**: geef een naam en kies wekelijks (weekstart) of proces. Het type kun je later nog wijzigen.\n- Voeg taken toe met het invoerveld onderaan (Enter). Met ↑ en ↓ zet je ze in de goede volgorde; met × verwijder je een taak.\n\n# Een werkinstructie importeren\nHeb je al een werkinstructie in Word of als Markdown-bestand? Gebruik **Werkinstructie importeren…**:\n1. Plak de tekst (rechtstreeks uit Word kan ook) of kies een *.md*- of *.txt*-bestand.\n2. De titel wordt de naam van het proces en de tekst daaronder de omschrijving. Elke tussenkop wordt een stap, met de tekst eronder als werkinstructie.\n3. Controleer de voorvertoning, pas zo nodig de naam aan en klik op **Sjabloon aanmaken**.\n\n# Een proces bewerken als Markdown\nJe kunt een heel proces in één keer bewerken, in plaats van stap voor stap in de app.\n- **Direct**: klik bij het proces op **Openen in Markdown Studio**, pas de tekst aan en kies **Opslaan en terug**.\n- **Met een bestand**: kies **Exporteren** → **Markdown**, bewerk het bestand in een programma naar keuze en haal het terug met **Importeren**.\n\nJe ziet daarna eerst wat er verandert. Pas als je op **Proces bijwerken** klikt, wordt het doorgevoerd. Met **Ongedaan maken** in het berichtje rechtsonder zet je de vorige versie terug.\n- Elke kop met *##* is een stap. De volgorde in het bestand wordt de volgorde in het proces; de nummers hoef je niet bij te werken.\n- Onder de kop staan *Fase*, *Rol*, *Uitvoerder*, *Termijn* en *Link*. Laat een veld leeg om het te wissen. Voor meer links zet je meer regels met *Link* onder elkaar.\n- Als uitvoerder vul je een naam in die al bij je contacten staat.\n- Een stap die je uit het bestand haalt, verdwijnt ook uit het proces.\n- Laat de regels met *proces:* en *stap:* staan. Daaraan herkent de app de stappen, ook met een andere titel.\n- Is het proces na de export nog in de app gewijzigd, dan waarschuwt de app je.\n\n# Details per stap (alleen bij processen)\nKlik op **Details** bij een stap om in te vullen:\n- **Werkinstructie**: wat je bij deze stap doet, met opmaak, tabellen en links.\n- **Links**: één per regel, als *Naam | https://…* of alleen de URL. Ze verschijnen als knoppen in het stappenplan.\n- **Fase**: om stappen te groeperen, bijvoorbeeld *Voorbereiding*. Geef elke stap een fase; een stap zonder fase valt onder de fase van de stap ervoor.\n- **Rol**: wie het meestal doet, bijvoorbeeld *inkoop*. Dit wordt als hint getoond bij het kiezen van een uitvoerder.\n- **Termijn**: binnen hoeveel dagen na de start de stap klaar moet zijn. Daar wordt bij het starten een deadline van gemaakt.\n- **Vaste uitvoerder**: een contact dat standaard wordt voorgesteld. Bij het starten kun je dat nog wijzigen.\n\nEen ingeklapte stap toont een korte samenvatting van wat er is ingevuld.\n\n# Omschrijving, koppeling en export\n- Bij een proces vul je bovenaan een **omschrijving** in: wanneer gebruik je dit proces en wat heb je nodig om te starten. Die verschijnt in het startscherm en in het stappenplan.\n- Onder de omschrijving zie je aan welk **hoofdproces** van een afdeling het sjabloon gekoppeld is. Koppelen doe je bij de afdeling; zie **Afdelingen**.\n- **Exporteren** → **Webpagina** downloadt de werkinstructie als nette HTML-pagina, met inhoudsopgave en alle stappen, om te delen of als PDF af te drukken. **Markdown** is om te bewerken en weer te importeren."
  },
  {
   "id": "begroting",
@@ -25348,7 +25577,10 @@ function pdfToolActiviteit(s){
 // Let op: synchroon het venster openen (vóór de eerste await), anders blokkeert de browser de pop-up.
 function openInPdfTool(opts){ return openInBijlageTool("pdf", opts); }
 function openInMarkdownStudio(opts){ return openInBijlageTool("md", opts); }
-function openInBijlageTool(tool, { houder, afdNaam, p, filenames, onDone, modus }){
+// Zonder bijlage kan ook: tekst = { label, naam, inhoud, verwerk(tekst) } stuurt losse tekst mee en geeft de
+// bewerkte tekst aan verwerk(), in plaats van een bestand in de gekoppelde map te lezen en te schrijven.
+function openInBijlageTool(tool, { houder, afdNaam, p, filenames, onDone, modus, tekst }){
+  if (tekst){ houder = { label: tekst.label }; filenames = [tekst.naam]; modus = "bewerk"; }
   if (!houder) houder = houderActiviteit(afdNaam, p);
   const cfg = BIJLAGE_TOOLS[tool];
   const url = bijlageToolUrl(tool);
@@ -25358,8 +25590,9 @@ function openInBijlageTool(tool, { houder, afdNaam, p, filenames, onDone, modus 
   }
   const w = window.open(url + "#koppeling", "_blank");
   if (!w){ meldFout("De browser heeft het nieuwe tabblad tegengehouden. Sta pop-ups voor deze site toe en probeer het opnieuw."); return; }
-  const sessie = { id: uid(), tool, w, houder, label: houder.label, bron: filenames.length === 1 ? filenames[0] : null, modus: modus === "bewerk" ? "bewerk" : "nieuw", mtime: null, verstuurd: false, onDone };
+  const sessie = { id: uid(), tool, w, houder, label: houder.label, bron: filenames.length === 1 ? filenames[0] : null, modus: modus === "bewerk" ? "bewerk" : "nieuw", mtime: null, verstuurd: false, onDone, verwerk: tekst && tekst.verwerk };
   sessie.bestanden = (async ()=>{
+    if (tekst) return [{ naam: tekst.naam, bytes: new TextEncoder().encode(tekst.inhoud).buffer }];
     const dir = await houder.dir();
     if (!dir) throw new Error("De gekoppelde map is niet beschikbaar.");
     const lijst = [];
@@ -25399,6 +25632,11 @@ window.addEventListener("message", async (ev)=>{
     const cfg = BIJLAGE_TOOLS[s.tool];
     const antwoord = (extra)=> { try{ ev.source.postMessage(Object.assign({ type: "im:ontvangen", versie: 1, sessie: s.id }, extra), location.origin); }catch(_){} };
     if (!(d.bytes instanceof ArrayBuffer) || typeof d.naam !== "string"){ antwoord({ ok:false, fout:"Ongeldig bestand ontvangen." }); return; }
+    if (s.verwerk){
+      try{ s.verwerk(new TextDecoder().decode(d.bytes)); antwoord({ ok:true, bestandsnaam: s.bron, vervangen:true }); }
+      catch(e){ antwoord({ ok:false, fout: e.message || String(e) }); }
+      return;
+    }
     if (s.modus === "bewerk" && s.tool === "md" && s.bron){
       // Bewerkt .md terugschrijven naar het originele bestand (de naam die de tool meestuurt telt niet mee)
       try{

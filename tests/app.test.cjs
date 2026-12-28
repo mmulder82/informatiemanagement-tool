@@ -394,3 +394,87 @@ test('in Snel vastleggen en bij een losse actie is de nieuwe activiteit meteen g
     await klik('Opslaan');
     assert.equal(await page.evaluate(() => state.afdelingen.Inkoop.projects[0].acties[0].text), 'Leverancier bellen');
 });
+
+// ---- Proces als Markdown exporteren, bewerken en importeren ----
+const zetProces = () => page.evaluate(() => {
+    getContacts().push(Object.assign(newContact(), { id: 'c2', naam: 'Kim Voorbeeld' }));
+    getChecklistSjablonen().push({ id: 'p1', naam: 'Aanschaf software', type: 'proces', procesKoppeling: ['inkoop'], omschrijving: 'Wanneer?\n\n## Nodig\n- budget', taken: [
+        { id: 's1', text: '2. Intake', fase: 'Start', rol: 'inkoop', contactId: 'c1', termijnDagen: 5, links: [{ label: 'Formulier | A', url: 'https://x.nl/a_(b)' }, { label: 'https://y.nl', url: 'https://y.nl' }],
+            instructie: '- Rol: hoort bij de tekst\n\n# Kop\n## Kop 2\n#### vier\n##### vijf\n\n| a | b |\n|---|---|\n| 1 | 2 |' },
+        { id: 's2', text: 'Offerte' },
+        { id: 's3', text: 'Contract', instructie: '- Link: ook tekst\n1. een' }] });
+    navTo('checklist-beheer');
+});
+
+test('een proces verandert niet als je het exporteert en ongewijzigd importeert', async () => {
+    await zetProces();
+    const v = await page.evaluate(() => {
+        const s = getChecklistSjablonen()[0];
+        const v = clVergelijkProces(s, clLeesProcesMarkdown(clSjabloonNaarMarkdown(s).replace(/\n/g, '\r\n')));
+        return { verschil: v.verschil, letOp: v.let_op, na: v.naGewijzigd, gelijk: JSON.stringify(v.stappen.map((x) => x.t)) === JSON.stringify(s.taken) };
+    });
+    assert.deepEqual(v, { verschil: false, letOp: [], na: false, gelijk: true });
+});
+
+test('een bewerkt Markdown-bestand werkt het bestaande proces bij, en Ongedaan maken zet het terug', async () => {
+    await zetProces();
+    const voor = await page.evaluate(() => JSON.stringify(getChecklistSjablonen()));
+    await page.locator('[data-tpl="p1"] [data-tpl-export]').click();
+    const wacht = page.waitForEvent('download');
+    await klik('Markdown');
+    const dl = await wacht;
+    assert.equal(dl.suggestedFilename(), 'werkinstructie-aanschaf-software.md');
+    let md = require('node:fs').readFileSync(await dl.path(), 'utf8');
+    // Intake hernoemen en wijzigen, Offerte weg, Contract naar voren, nieuwe stap erbij
+    const [kop, een, , drie] = md.split(/^(?=## )/m);
+    md = kop + drie + een.replace('2. Intake', 'Kennismaking').replace('Robin Voorbeeld', 'kim voorbeeld').replace('5 dagen', '2 weken').replace('**Rol:** inkoop', '**Rol:**')
+        + '\n## Evaluatie\n- **Uitvoerder:** Onbekend Persoon\n- **Termijn:** ooit\n\nKijk terug.\n';
+    await page.locator('#clImportTpl').click();
+    await page.locator('#wiFile').setInputFiles({ name: 'x.md', mimeType: 'text/markdown', buffer: Buffer.from(md) });
+    await page.waitForFunction(() => document.querySelector('#wiDoel').value === 'p1');
+    assert.equal(await page.locator('#wiPreview [data-kop]').textContent(), '1 nieuwe stap, 1 gewijzigde stap, 1 stap verdwijnt, andere volgorde');
+    assert.equal(await page.locator('#wiPreview [data-let-op]').count(), 2);
+    await klik('Proces bijwerken');
+    const s = await page.evaluate(() => getChecklistSjablonen());
+    assert.equal(s.length, 1);
+    assert.deepEqual(s[0].procesKoppeling, ['inkoop']);
+    assert.deepEqual(s[0].taken.map((t) => t.text), ['Contract', 'Kennismaking', 'Evaluatie']);
+    const t = s[0].taken[1];
+    assert.deepEqual([t.id, t.contactId, t.termijnDagen, t.rol, t.fase, t.links.length], ['s1', 'c2', 14, '', 'Start', 2]);
+    assert.ok(t.instructie.startsWith('- Rol: hoort bij de tekst\n\n# Kop\n## Kop 2'));
+    assert.equal(s[0].taken[2].instructie, 'Kijk terug.');
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    assert.equal(await page.evaluate(() => JSON.stringify(getChecklistSjablonen())), voor);
+});
+
+test('importeren waarschuwt als het proces na de export is gewijzigd, en een gewone werkinstructie blijft een nieuw proces', async () => {
+    await zetProces();
+    const md = await page.evaluate(() => { const m = clSjabloonNaarMarkdown(getChecklistSjablonen()[0]); getChecklistSjablonen()[0].taken[1].instructie = 'later toegevoegd'; return m; });
+    await page.locator('[data-tpl="p1"] [data-tpl-import]').click();
+    await page.locator('#wiText').fill(md);
+    assert.match(await page.locator('#wiPreview [data-let-op]').textContent(), /na de export nog in de app gewijzigd/);
+    await page.locator('.modal-backdrop [data-close]').click();
+    await page.locator('#clImportTpl').click();
+    await page.locator('#wiText').fill('# Werkinstructie: verlof\n\nIntro\n\n## Stap 1 Aanvragen\nTekst\n### Let op\nx');
+    assert.equal(await page.locator('#wiDoel').inputValue(), '');
+    await klik('Sjabloon aanmaken');
+    const n = await page.evaluate(() => getChecklistSjablonen()[1]);
+    assert.deepEqual([n.naam, n.omschrijving, n.taken[0].text, n.taken[0].instructie], ['Verlof', 'Intro', 'Aanvragen', 'Tekst\n### Let op\nx']);
+});
+
+test('via Markdown Studio komt de bewerkte tekst terug als voorstel om bij te werken', async () => {
+    await zetProces();
+    // Nagebootste Markdown Studio met hetzelfde berichtenprotocol
+    await context.route('**/markdown-studio/', (r) => r.fulfill({ contentType: 'text/html', body: `<script>
+        addEventListener('message', (e) => { const d = e.data;
+            if (d.type === 'im:open') { const t = new TextDecoder().decode(d.bestanden[0].bytes).replace('Offerte', 'Offertes vergelijken');
+                opener.postMessage({ type: 'mdstudio:resultaat', versie: 1, sessie: d.sessie, naam: d.bestanden[0].naam, bytes: new TextEncoder().encode(t).buffer }, location.origin); }
+            if (d.type === 'im:ontvangen') document.title = d.ok ? 'ok' : d.fout; });
+        opener.postMessage({ type: 'mdstudio:klaar', versie: 1 }, location.origin);</script>` }));
+    const popup = page.waitForEvent('popup');
+    await page.locator('[data-tpl="p1"] [data-tpl-studio]').click();
+    await (await popup).waitForFunction(() => document.title === 'ok');
+    assert.equal(await page.locator('#wiPreview [data-kop]').textContent(), '1 gewijzigde stap');
+    await klik('Proces bijwerken');
+    assert.equal(await page.evaluate(() => getChecklistSjablonen()[0].taken[1].text), 'Offertes vergelijken');
+});
