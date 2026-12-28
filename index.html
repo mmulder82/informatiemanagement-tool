@@ -782,7 +782,8 @@
   .link-row.is-view{display:flex;align-items:center;gap:8px;padding:7px 4px 7px 10px;background:transparent;border:0;border-radius:0}
   .link-row .link-ic{display:inline-flex;color:var(--muted-2);font-size:var(--fs-2)}
   .link-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
-  .link-naam{font-size:var(--fs-2);font-weight:500;color:var(--accent);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .link-naam{font-size:var(--fs-2);font-weight:500;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+  .link-naam.is-url{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   a.link-naam:hover{text-decoration:underline}
   .link-naam.is-leeg{color:var(--text)}
   .link-url{font-size:var(--fs-1);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2658,8 +2659,11 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.69.0";
+const APP_VERSION = "4.69.1";
 const CHANGELOG = [
+  { version: "4.69.1", datum: "2026-12-28", items: [
+    "Een lange omschrijving bij een link wordt niet meer afgekapt, maar loopt door op de volgende regel. Het webadres blijft op één regel staan; het volledige adres zie je als je de muis erop houdt.",
+  ] },
   { version: "4.69.0", datum: "2026-12-23", items: [
     "Nieuw: een prullenbak. Wat je verwijdert, blijft 30 dagen staan bij Instellingen → Back-ups & prullenbak. Je zet het terug met alle koppelingen en bijlagen. Direct na het verwijderen kan het ook met Ongedaan maken.",
     "Nieuw: een kopie per dag. Heb je een map gekoppeld, dan bewaart de app van de laatste 30 werkdagen hoe je gegevens er aan het begin van de dag uitzagen. Je kunt al je gegevens terugzetten naar zo'n dag.",
@@ -24174,8 +24178,8 @@ ${isStd ? `
         const href = url ? linkHref(url) : "";
         row.innerHTML = `
           <span class="link-ic">${faIcon("link")}</span>
-          <div class="link-txt">
-            ${href ? `<a href="${escapeHTML(href)}" target="_blank" rel="noopener" class="link-naam" title="${escapeHTML(url)}">${escapeHTML(l.label || linkWeergave(url))}</a>`
+          <div class="link-txt"${url ? ` title="${escapeHTML(url)}"` : ""}>
+            ${href ? `<a href="${escapeHTML(href)}" target="_blank" rel="noopener" class="link-naam${l.label ? "" : " is-url"}">${escapeHTML(l.label || linkWeergave(url))}</a>`
                    : `<span class="link-naam is-leeg">${escapeHTML(l.label || "Naamloze link")}</span>`}
             <span class="link-url">${href ? escapeHTML(l.label ? linkWeergave(url) : "") : "Nog geen webadres"}</span>
           </div>
