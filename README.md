@@ -56,6 +56,7 @@ Deze tool brengt alles samen op één plek, ingedeeld zoals een gemeente werkt: 
 - **Meldingen.** Het belletje rechtsboven in de werkbalk waarschuwt voor acties die te laat zijn, aflopende contracten, komende bijeenkomsten en beleid dat herzien moet worden. Desgewenst krijg je ook een systeemmelding.
 - **Zoeken.** Eén zoekveld doorzoekt activiteiten, acties, mensen, software, processen, beleid, standaarden, eisen, begrotingsregels, weekstart- en processjablonen en de namen van bijlagen.
   - Activiteiten vind je ook op de naam van een contactpersoon.
+  - Vind je de juiste activiteit niet, dan maak je hem meteen aan met je zoekopdracht als titel. Dat kan ook in het Activiteiten-overzicht en in Snel vastleggen.
   - Bij een persoon in de zoekresultaten maak je met **+ Activiteit** meteen een activiteit aan. Die persoon is dan contactpersoon, en de afdeling waar hij of zij bij hoort staat al gekozen.
 
 ![Een afdeling met een opengeklapte activiteit: links de omschrijving en acties, rechts een zijpaneel met status, prioriteit, data, tags en contactpersonen](screenshots/afdeling.png)

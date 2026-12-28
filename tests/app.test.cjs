@@ -333,3 +333,64 @@ test('wie je met @ noemt, komt na een vraag bij de contactpersonen van de activi
     await page.waitForFunction(() => vindProject('a2').contacten.length === 1);
     assert.deepEqual(await ids('a2'), ['c2']);
 });
+
+test('vanuit de zoekresultaten maak je een activiteit aan die je niet vindt', async () => {
+    const zoek = page.locator('#search');
+    const venster = page.locator('.modal-backdrop').last();
+    // Niets gevonden: de zoekopdracht wordt de titel
+    await zoek.fill('glasvezel "west" <b>');
+    await page.locator('#main [data-nieuwe-act]').click();
+    assert.equal(await venster.locator('#naTitel').inputValue(), 'Glasvezel "west" <b>');
+    await venster.locator('#naBestemming').selectOption('afdeling|Wonen');
+    await klik('Aanmaken');
+    await page.getByText('Activiteit aangemaakt bij Wonen.').waitFor();
+    assert.equal(await page.evaluate(() => state.afdelingen.Wonen.projects[0].titel), 'Glasvezel "west" <b>');
+    assert.equal(await page.locator('.zr-titel').first().textContent(), 'Glasvezel "west" <b>', 'de nieuwe activiteit staat meteen in de resultaten');
+    // Wel treffers, maar niet de juiste: de knop staat onder de activiteiten, en de hoofdknop in de werkbalk doet hetzelfde
+    await zoek.fill('wifi');
+    assert.equal(await page.locator('.zr-groep', { hasText: 'Wifi vervangen' }).locator('[data-nieuwe-act]').count(), 1);
+    await page.locator('#hdrPrimary button').click();
+    await venster.locator('#naTitel').fill('Wifi uitbreiden');
+    await venster.locator('#naBestemming').selectOption('afdeling|ICT');
+    await klik('Aanmaken en openen');
+    assert.equal(await page.evaluate(() => activeView), 'ICT');
+    assert.equal(await page.evaluate(() => state.afdelingen.ICT.projects[0].titel), 'Wifi uitbreiden');
+    // Wel andere treffers maar geen activiteit: de knop staat er ook
+    await zoek.fill('offerte vragen');
+    assert.equal(await page.locator('#main [data-nieuwe-act]').count(), 1);
+});
+
+test('in het Activiteiten-overzicht maak je een activiteit aan die je niet vindt', async () => {
+    await page.evaluate(() => navTo('activiteiten'));
+    assert.equal(await page.locator('#main [data-nieuwe-act]').count(), 0, 'zonder zoekopdracht geen knop');
+    await page.locator('#actSearchInput').fill('zaaksysteem');
+    assert.equal(await page.locator('#main [data-nieuwe-act]').count(), 1);
+    await page.locator('#actSearchInput').fill('zaaksysteem fase 2');
+    await page.locator('#main [data-nieuwe-act]').click();
+    await page.locator('#naBestemming').selectOption('afdeling|ICT');
+    await klik('Aanmaken');
+    await page.locator('.ar-titel', { hasText: 'Zaaksysteem fase 2' }).waitFor();
+});
+
+test('in Snel vastleggen en bij een losse actie is de nieuwe activiteit meteen gekozen', async () => {
+    await page.evaluate(() => openQuickCaptureModal());
+    await page.locator('#qcNotitie').fill('Gebeld over de planning');
+    await page.locator('#qcActInput').fill('telefooncentrale');
+    await page.getByText('Nieuwe activiteit “telefooncentrale” aanmaken').click();
+    assert.equal(await page.locator('#naOpen').count(), 0);
+    await page.locator('#naBestemming').selectOption('afdeling|ICT');
+    await klik('Aanmaken');
+    await page.locator('#qcActChosen', { hasText: 'Telefooncentrale' }).waitFor();
+    await klik('Toevoegen aan logboek');
+    assert.equal(await page.evaluate(() => state.afdelingen.ICT.projects[0].logboek[0].text.includes('Gebeld over de planning')), true);
+
+    await page.evaluate(() => { addLosseActie('Leverancier bellen'); navTo('acties'); });
+    await page.getByText('Leverancier bellen').first().click();
+    await page.locator('#aeActInput').fill('nieuwe printers');
+    await page.getByText('Nieuwe activiteit “nieuwe printers” aanmaken').click();
+    await page.locator('#naBestemming').selectOption('afdeling|Inkoop');
+    await klik('Aanmaken');
+    await page.locator('#aeActChosen', { hasText: 'Nieuwe printers' }).waitFor();
+    await klik('Opslaan');
+    assert.equal(await page.evaluate(() => state.afdelingen.Inkoop.projects[0].acties[0].text), 'Leverancier bellen');
+});

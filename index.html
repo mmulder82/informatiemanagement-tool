@@ -1105,6 +1105,13 @@
   .zr-act .fa{font-size:10.5px;color:var(--accent)}
   .zr-act:hover, .zr-act:focus-visible{color:var(--accent);background:var(--accent-soft)}
   .zr-act:active{transform:scale(.97)}
+  .zr-nieuw{
+    display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:none;color:var(--accent);text-align:left;
+    font-size:var(--fs-3);font-weight:500;font-family:inherit;padding:9px 10px;border-radius:var(--r-row);cursor:pointer;transition:background .1s;
+  }
+  .zr-nieuw:hover, .zr-nieuw:focus-visible{background:var(--accent-soft)}
+  .zr-nieuw .zr-nieuw-tekst{min-width:0;overflow-wrap:anywhere}
+  .zr-lijst + .zr-nieuw, .zr-meer + .zr-nieuw{margin-top:4px}
   .na-contact{display:flex;align-items:center;gap:10px}
   .na-contact-naam{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-3);font-weight:500;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
   .na-contact-naam .fa{color:var(--accent);font-size:var(--fs-2)}
@@ -2659,8 +2666,12 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.70.0";
+const APP_VERSION = "4.71.0";
 const CHANGELOG = [
+  { version: "4.71.0", datum: "2026-12-28", items: [
+    "Vind je bij het zoeken niet de juiste activiteit, dan maak je hem meteen aan. Je zoekopdracht staat al als titel ingevuld; je kiest alleen nog de afdeling of het congres.",
+    "Dit werkt in de zoekresultaten, in het zoekveld van het Activiteiten-overzicht en bij het zoeken van een activiteit in Snel vastleggen en bij een losse actie. In die laatste twee is de nieuwe activiteit daarna meteen gekozen.",
+  ] },
   { version: "4.70.0", datum: "2026-12-28", items: [
     "Noem je in het logboek iemand met een @ die nog niet bij de contactpersonen van de activiteit staat, dan vraagt de app bij het opslaan of je die persoon wilt toevoegen. Noem je meer mensen, dan vink je aan wie erbij moet.",
     "Dit werkt bij een nieuwe notitie, bij het bewerken van een notitie en in Snel vastleggen, ook bij standaarden en beleid.",
@@ -8998,19 +9009,21 @@ function parseMailFromClipboard(clipboardData){
 }
 
 /* Zoek-en-kies popover voor een activiteit (afdeling of congres) — zelfde opzet als
-   attachContactAutocomplete hierboven, maar tegen collectActivities() in plaats van contacten. */
+   attachContactAutocomplete hierboven, maar tegen collectActivities() in plaats van contacten.
+   Onderaan staat altijd een regel om een nieuwe activiteit met het zoekwoord als titel te maken;
+   die is daarna meteen gekozen. */
 function attachActivitySearchPicker(inp, onSelect){
   let pop = null;
   function removePop(){ if (pop){ pop.remove(); pop = null; } }
   inp.addEventListener("input", ()=>{
-    const q = inp.value.trim().toLowerCase();
+    const titel = inp.value.trim();
+    const q = titel.toLowerCase();
     removePop();
     if (!q) return;
     const matches = collectActivities().filter(({p, afdNaam, congresNaam}) =>
       (p.titel||"").toLowerCase().includes(q) ||
       (afdNaam||congresNaam||"").toLowerCase().includes(q)
     ).slice(0, 8);
-    if (!matches.length) return;
     pop = document.createElement("div");
     pop.className = "contact-suggest";
     const rect = inp.getBoundingClientRect();
@@ -9027,6 +9040,15 @@ function attachActivitySearchPicker(inp, onSelect){
       });
       pop.appendChild(row);
     }
+    const nieuw = document.createElement("div");
+    nieuw.className = "contact-suggest-row";
+    nieuw.innerHTML = `<span class="cs-naam" style="color:var(--accent)">+ Nieuwe activiteit “${escapeHTML(titel)}” aanmaken</span>`;
+    nieuw.addEventListener("mousedown", (e)=>{
+      e.preventDefault();
+      removePop();
+      openNieuweActiviteitModal({ titel, onAangemaakt: onSelect });
+    });
+    pop.appendChild(nieuw);
     document.body.appendChild(pop);
   });
   inp.addEventListener("blur", ()=> setTimeout(removePop, 150));
@@ -11000,6 +11022,11 @@ function zoekNieuweAct(naam, contactId, afdelingen, rol, email, telefoon){
   const afds = [...new Set((afdelingen || []).filter(afdelingHeeftScherm))];
   return { naam, contactId: contactId || null, afdelingen: afds, rol: rol || "", email: email || "", telefoon: telefoon || "" };
 }
+/* Knop 'Nieuwe activiteit "<zoekwoord>" aanmaken' voor als de gezochte activiteit er niet bij staat.
+   Staat onder de treffers in de zoekresultaten en in het Activiteiten-overzicht. */
+function nieuweActKnopHTML(q){
+  return `<button type="button" class="zr-nieuw" data-nieuwe-act><span class="zr-ic">${faIcon("plus")}</span><span class="zr-nieuw-tekst">Nieuwe activiteit “${escapeHTML(q)}” aanmaken</span></button>`;
+}
 function statusPillHTML(st){
   const cls = { lopend:"lopend", afgerond:"afgerond", "on hold":"onhold", gearchiveerd:"gearchiveerd" }[st] || "lopend";
   return `<span class="pill ${cls}" style="font-size:var(--fs-1);padding:1px 7px">${escapeHTML(st || "lopend")}</span>`;
@@ -11300,18 +11327,27 @@ function renderZoekView(main){
     <div class="afd-header" style="margin-bottom:14px">
       <div>
         <h2>Zoekresultaten</h2>
-        <div class="sub">${totaal ? `${totaal} resultaat${totaal===1?"":"en"} voor <b>“${escapeHTML(q)}”</b> in ${groepen.length} categorie${groepen.length===1?"":"ën"}` : `Geen resultaten voor <b>“${escapeHTML(q)}”</b>`}</div>
+        <div class="sub">${totaal ? `${totaal} ${totaal===1?"resultaat":"resultaten"} voor <b>“${escapeHTML(q)}”</b> in ${groepen.length} categorie${groepen.length===1?"":"ën"}` : `Geen resultaten voor <b>“${escapeHTML(q)}”</b>`}</div>
       </div>
-      <div class="toolbar"><button type="button" class="ghost-btn" id="zrWis">Zoekopdracht wissen</button></div>
+      <div class="toolbar"><button type="button" class="ghost-btn" id="zrWis">Zoekopdracht wissen</button><button type="button" id="zrNieuweAct" title="Nieuwe activiteit met je zoekopdracht als titel">+ Nieuwe activiteit</button></div>
     </div>
     ${totaal ? `<div class="zr-chips" role="tablist">${chips}</div>` : `
-      <div class="empty" style="background:var(--fill-2);border-radius:var(--r-card);padding:28px;text-align:center">
+      <div class="empty" style="background:var(--fill-2);border-radius:var(--r-card);padding:28px;margin-bottom:14px;text-align:center">
         <h3 style="margin:0 0 6px">Niets gevonden</h3>
         <p style="margin:0;color:var(--muted)">Controleer de spelling of zoek op een deel van het woord. Er wordt gezocht in activiteiten (titel, omschrijving, tags, contactpersonen en logboek), acties, afdelingen, teams, mensen, bedrijven, software, processen, wetten, standaarden, congressen en apps.</p>
       </div>`}
     <div id="zrGroepen"></div>
   `;
   const host = main.querySelector("#zrGroepen");
+  // Geen enkele activiteit gevonden: dan staat de knop om er een te maken bovenaan
+  if (zoekFilter === "alle" && !groepen.some(g => g.key === "activiteiten")){
+    const card = document.createElement("section");
+    card.className = "card zr-groep";
+    card.innerHTML = `
+      <h4 class="zr-kop"><span class="h4t">${faIcon("activiteiten")}Activiteiten</span><span class="dash-count">0</span></h4>
+      ${nieuweActKnopHTML(q)}`;
+    host.appendChild(card);
+  }
   for (const g of zichtbaar){
     const toonAlles = zoekFilter !== "alle";
     const items = toonAlles ? g.items : g.items.slice(0, ZOEK_LIMIET);
@@ -11320,7 +11356,8 @@ function renderZoekView(main){
     card.innerHTML = `
       <h4 class="zr-kop"><span class="h4t">${faIcon(g.icon)}${escapeHTML(g.label)}</span><span class="dash-count">${g.items.length}</span></h4>
       <div class="zr-lijst"></div>
-      ${!toonAlles && g.items.length > ZOEK_LIMIET ? `<button type="button" class="zr-meer" data-zf="${g.key}">Toon alle ${g.items.length} ${escapeHTML(g.label.toLowerCase())} ${faIcon("chev")}</button>` : ``}`;
+      ${!toonAlles && g.items.length > ZOEK_LIMIET ? `<button type="button" class="zr-meer" data-zf="${g.key}">Toon alle ${g.items.length} ${escapeHTML(g.label.toLowerCase())} ${faIcon("chev")}</button>` : ``}
+      ${g.key === "activiteiten" ? nieuweActKnopHTML(q) : ``}`;
     const lijst = card.querySelector(".zr-lijst");
     for (const it of items){
       const row = document.createElement("div");
@@ -11351,6 +11388,7 @@ function renderZoekView(main){
   }
   main.querySelectorAll("[data-zf]").forEach(b => b.onclick = ()=>{ zoekFilter = b.dataset.zf; renderSidebar(); renderMain(); main.scrollTop = 0; main.parentElement && (main.parentElement.scrollTop = 0); });
   main.querySelector("#zrWis").onclick = ()=> zoekWissen();
+  main.querySelectorAll("#zrNieuweAct, [data-nieuwe-act]").forEach(b => b.onclick = ()=> openNieuweActiviteitModal({ titel: q }));
 }
 
 function zoekWissen(){
@@ -12593,8 +12631,16 @@ function renderActiviteitenView(main){
 
     // Lijst
     const listEl = main.querySelector("#actListBody");
+    // Staat wat je zoekt er niet bij, dan maak je de activiteit hier meteen aan
+    const zoekTitel = (actSearch||"").trim();
+    const nieuweActRij = zoekTitel ? nieuweActKnopHTML(zoekTitel) : "";
+    const koppelNieuweAct = ()=>{
+      const b = listEl.querySelector("[data-nieuwe-act]");
+      if (b) b.onclick = ()=> openNieuweActiviteitModal({ titel: zoekTitel });
+    };
     if (!acts.length){
-      listEl.innerHTML = `<div style="padding:30px 16px;text-align:center;color:var(--muted);font-size:var(--fs-3)">Geen activiteiten gevonden voor deze filters.</div>`;
+      listEl.innerHTML = `<div style="padding:30px 16px;text-align:center;color:var(--muted);font-size:var(--fs-3)">Geen activiteiten gevonden voor deze filters.</div>` + nieuweActRij;
+      koppelNieuweAct();
       return;
     }
     const vandaag = todayISO();
@@ -12622,7 +12668,8 @@ function renderActiviteitenView(main){
           <span class="ar-datum${teLaat ? " is-te-laat" : ""}" title="${x.p.einddatum ? (teLaat ? "Deadline verstreken: " : "Deadline: ") + escapeHTML(datumLang(x.p.einddatum)) : "Geen deadline"}">${escapeHTML(datumKort(x.p.einddatum))}</span>
           <span class="ar-chev" aria-hidden="true">${navIcon("chev")}</span>
         </div>`;
-    }).join("");
+    }).join("") + nieuweActRij;
+    koppelNieuweAct();
     listEl.querySelectorAll(".activity-row").forEach(el => {
       el.onclick = ()=>{
         const kind = el.dataset.kind;
@@ -13212,10 +13259,14 @@ function renderCongressenView(main, soort){
    De laatst gekozen bestemming wordt onthouden (alleen deze sessie).
    opts.persoon (vanuit de zoekresultaten, zie zoekNieuweAct): { naam, contactId, afdelingen, rol, email, telefoon }.
    De persoon wordt contactpersoon van de activiteit; de gekoppelde afdelingen staan bovenaan en de
-   eerste is al gekozen. Zonder gekoppelde afdeling is er nog niets gekozen. */
+   eerste is al gekozen. Zonder gekoppelde afdeling is er nog niets gekozen.
+   opts.titel (vanuit het zoeken): staat al ingevuld en geselecteerd, zodat je hem meteen kunt overtypen.
+   opts.onAangemaakt(ref): voor een venster dat de nieuwe activiteit meteen kiest; ref ziet eruit als
+   bij collectActivities. 'Aanmaken en openen' is er dan niet, want je blijft in dat venster. */
 let laatsteNieuweActBestemming = "";
 function openNieuweActiviteitModal(opts = {}){
   const persoon = opts.persoon || null;
+  const beginTitel = opts.titel ? hfdl(opts.titel.trim()) : "";
   const voorkeur = persoon ? persoon.afdelingen.map(n => "afdeling|" + n) : [];
   const gekozen = persoon ? (voorkeur[0] || "") : laatsteNieuweActBestemming;
   const groups = {};
@@ -13248,7 +13299,7 @@ function openNieuweActiviteitModal(opts = {}){
         : `Leg snel een activiteit vast. De rest (acties, contacten, logboek) vul je later aan op de activiteitskaart.`}</div>
       <div class="row">
         <label>Titel</label>
-        <input id="naTitel" placeholder="Waar gaat het over?" autocomplete="off">
+        <input id="naTitel" placeholder="Waar gaat het over?" value="${escapeHTML(beginTitel)}" autocomplete="off">
       </div>
       <div class="row">
         <label>Afdeling of congres</label>
@@ -13278,7 +13329,7 @@ function openNieuweActiviteitModal(opts = {}){
       <div id="naFout" style="display:none;color:var(--danger);font-size:var(--fs-2);margin:-4px 0 8px"></div>
       <div class="modal-actions">
         <button class="secondary" id="naCancel">Annuleren</button>
-        <button class="secondary" id="naOpen">Aanmaken en openen</button>
+        ${opts.onAangemaakt ? `` : `<button class="secondary" id="naOpen">Aanmaken en openen</button>`}
         <button class="primary" id="naSave">Aanmaken</button>
       </div>
     </div>
@@ -13333,12 +13384,15 @@ function openNieuweActiviteitModal(opts = {}){
       scrollToProject(p.id);
     } else {
       renderSidebar(); renderMain();
+      // Vanuit het zoeken staat de activiteit niet altijd in beeld (andere titel of filter): meld waar hij staat
+      if (beginTitel) meld(`Activiteit aangemaakt bij ${congres ? congresNaamOf(congres) : id}.`);
     }
+    if (opts.onAangemaakt) opts.onAangemaakt(collectActivities().find(x => x.p === p));
   }
   $("#naSave").onclick = ()=> aanmaken(false);
-  $("#naOpen").onclick = ()=> aanmaken(true);
+  if ($("#naOpen")) $("#naOpen").onclick = ()=> aanmaken(true);
   $("#naTitel").addEventListener("keydown", (e)=>{ if (e.key === "Enter"){ e.preventDefault(); aanmaken(false); } });
-  setTimeout(()=> $("#naTitel").focus(), 50);
+  setTimeout(()=>{ $("#naTitel").focus(); $("#naTitel").select(); }, 50);
 }
 
 /* ---------- Verplaats activiteit modal ---------- */
@@ -20163,7 +20217,7 @@ const HELP_SECTIES = [
    "zoeken"
   ],
   "nav": "",
-  "tekst": "Typ in het zoekveld bovenin. Je ziet meteen een resultatenpagina met alle treffers, gegroepeerd per soort: Activiteiten, Acties, Afdelingen, Teams, Mensen, Bedrijven, Software, Processen & wetten, Congressen, Standaarden, Beleid, Apps, Begroting, Sjablonen en Bijlagen.\n\n- **Begroting** vindt regels op naam, tag, IO-nummer, contractnummer, rekening of notitie. Klik erop om de regel te openen.\n- **Sjablonen** vindt weekstart- en processjablonen op naam en op de tekst van de stappen.\n- **Bijlagen** vindt bestanden op hun naam, bij activiteiten, standaarden, beleid en externe inhuur.\n\n- Bij elk resultaat staat waar het vandaan komt, bijvoorbeeld *Afdeling · Burgerzaken* of *Actie bij …*. Het zoekwoord is geel gemarkeerd.\n- Staat het woord in de omschrijving, een tag, de naam van een contactpersoon of het logboek van een activiteit, dan zie je dat stukje tekst erbij.\n- Je kunt op meerdere woorden tegelijk zoeken, bijvoorbeeld *contract jansen*.\n- Met de knoppen bovenaan, of in het menu links, filter je op één soort. Per soort zie je eerst zes resultaten. **Toon alle** laat de rest zien.\n- Bij **Mensen** staan ook e-mailadres en telefoonnummer, met een kopieerknop. Klik op het adres om te mailen of op het nummer om te bellen.\n\n# Activiteit aanmaken vanuit een persoon\nBij elke persoon onder **Mensen** staat de knop **+ Activiteit**. Daarmee maak je meteen een activiteit aan met die persoon als contactpersoon.\n- De afdeling waar de persoon bij hoort, staat al gekozen. Bij een functioneel beheerder of externe inhuur met meer afdelingen staan die bovenaan de keuzelijst en is de eerste gekozen.\n- Hoort de persoon nergens bij, zoals een contact van een ander bedrijf, dan kies je zelf de afdeling of het congres.\n- Bij **Rol in dit verband** staat al een voorstel, zoals *Functioneel beheerder*. Pas het aan of maak het leeg.\n- Geef een titel en klik op **Aanmaken**. De nieuwe activiteit staat dan direct in de zoekresultaten. **Aanmaken en openen** brengt je naar de activiteit.\n\n# Naar een resultaat gaan\nKlik op een resultaat en je gaat er direct naartoe. Een activiteit klapt open en wordt kort opgelicht, of het juiste tabblad van de afdeling opent.\n- Terug naar de resultaten: klik in het zoekveld of druk op Enter.\n- **Esc** of het kruisje wist de zoekopdracht. Je gaat dan terug naar waar je was.\n\n# Uiterlijk\nDe tool heeft twee lagen. De inhoud staat op witte kaarten op een lichtgrijze ondergrond en is altijd dekkend, zodat tekst goed leesbaar blijft. Alleen wat boven de inhoud zweeft is licht doorschijnend, als matglas: het menu links, de balk bovenin, meldingen, korte berichtjes en keuzelijstjes. De inhoud schuift onder de balk door.\n- Het onderdeel waar je bent, is in het menu blauw gevuld.\n- In Chrome en Edge buigt het glas aan de rand wat erachter ligt, zoals bij echt glas. In Safari en Firefox zie je gewoon matglas; verder werkt alles hetzelfde.\n- Liever dekkend? Zet op je computer **Verminder doorzichtigheid** aan (Mac) of **Transparantie-effecten** uit (Windows). In Chrome en Edge is al het glas dan dekkend en staat het buigeffect uit. Dat geldt ook als je op je computer voor meer contrast kiest.\n\n# Toetsenbord\nAlle menu-onderdelen zijn met Tab en Enter te bedienen. **⌘⇧L** (Windows: Ctrl+Shift+L) opent Snel vastleggen vanuit elk scherm."
+  "tekst": "Typ in het zoekveld bovenin. Je ziet meteen een resultatenpagina met alle treffers, gegroepeerd per soort: Activiteiten, Acties, Afdelingen, Teams, Mensen, Bedrijven, Software, Processen & wetten, Congressen, Standaarden, Beleid, Apps, Begroting, Sjablonen en Bijlagen.\n\n- **Begroting** vindt regels op naam, tag, IO-nummer, contractnummer, rekening of notitie. Klik erop om de regel te openen.\n- **Sjablonen** vindt weekstart- en processjablonen op naam en op de tekst van de stappen.\n- **Bijlagen** vindt bestanden op hun naam, bij activiteiten, standaarden, beleid en externe inhuur.\n\n- Bij elk resultaat staat waar het vandaan komt, bijvoorbeeld *Afdeling · Burgerzaken* of *Actie bij …*. Het zoekwoord is geel gemarkeerd.\n- Staat het woord in de omschrijving, een tag, de naam van een contactpersoon of het logboek van een activiteit, dan zie je dat stukje tekst erbij.\n- Je kunt op meerdere woorden tegelijk zoeken, bijvoorbeeld *contract jansen*.\n- Met de knoppen bovenaan, of in het menu links, filter je op één soort. Per soort zie je eerst zes resultaten. **Toon alle** laat de rest zien.\n- Bij **Mensen** staan ook e-mailadres en telefoonnummer, met een kopieerknop. Klik op het adres om te mailen of op het nummer om te bellen.\n\n# Activiteit aanmaken als je hem niet vindt\nStaat de activiteit die je zoekt er niet bij? Klik dan onder de gevonden activiteiten op **Nieuwe activiteit “…” aanmaken**, of gebruik **+ Nieuwe activiteit** in de werkbalk.\n- Je zoekopdracht staat al als titel ingevuld. Typ meteen door als je een andere titel wilt.\n- Kies de afdeling of het congres en klik op **Aanmaken**, of op **Aanmaken en openen** om er direct naartoe te gaan.\n\n# Activiteit aanmaken vanuit een persoon\nBij elke persoon onder **Mensen** staat de knop **+ Activiteit**. Daarmee maak je meteen een activiteit aan met die persoon als contactpersoon.\n- De afdeling waar de persoon bij hoort, staat al gekozen. Bij een functioneel beheerder of externe inhuur met meer afdelingen staan die bovenaan de keuzelijst en is de eerste gekozen.\n- Hoort de persoon nergens bij, zoals een contact van een ander bedrijf, dan kies je zelf de afdeling of het congres.\n- Bij **Rol in dit verband** staat al een voorstel, zoals *Functioneel beheerder*. Pas het aan of maak het leeg.\n- Geef een titel en klik op **Aanmaken**. De nieuwe activiteit staat dan direct in de zoekresultaten. **Aanmaken en openen** brengt je naar de activiteit.\n\n# Naar een resultaat gaan\nKlik op een resultaat en je gaat er direct naartoe. Een activiteit klapt open en wordt kort opgelicht, of het juiste tabblad van de afdeling opent.\n- Terug naar de resultaten: klik in het zoekveld of druk op Enter.\n- **Esc** of het kruisje wist de zoekopdracht. Je gaat dan terug naar waar je was.\n\n# Uiterlijk\nDe tool heeft twee lagen. De inhoud staat op witte kaarten op een lichtgrijze ondergrond en is altijd dekkend, zodat tekst goed leesbaar blijft. Alleen wat boven de inhoud zweeft is licht doorschijnend, als matglas: het menu links, de balk bovenin, meldingen, korte berichtjes en keuzelijstjes. De inhoud schuift onder de balk door.\n- Het onderdeel waar je bent, is in het menu blauw gevuld.\n- In Chrome en Edge buigt het glas aan de rand wat erachter ligt, zoals bij echt glas. In Safari en Firefox zie je gewoon matglas; verder werkt alles hetzelfde.\n- Liever dekkend? Zet op je computer **Verminder doorzichtigheid** aan (Mac) of **Transparantie-effecten** uit (Windows). In Chrome en Edge is al het glas dan dekkend en staat het buigeffect uit. Dat geldt ook als je op je computer voor meer contrast kiest.\n\n# Toetsenbord\nAlle menu-onderdelen zijn met Tab en Enter te bedienen. **⌘⇧L** (Windows: Ctrl+Shift+L) opent Snel vastleggen vanuit elk scherm."
  },
  {
   "id": "opslag",
@@ -20201,7 +20255,7 @@ const HELP_SECTIES = [
   "icon": "capture",
   "views": [],
   "nav": "",
-  "tekst": "# Een notitie toevoegen\nTyp in het notitieveld bovenaan het logboek en voeg de notitie toe. Wat je typt maar nog niet hebt toegevoegd, blijft bewaard als concept, ook als je wegklikt of de app sluit. Een bestaande notitie pas je aan met het potlood; hij krijgt dan het label *bewerkt*.\n\n# Iemand noemen met @\nTyp **@** in een notitie en daarna de eerste letters van een naam. Je ziet een lijst met mensen uit je contacten.\n- Zoek op voornaam, achternaam, rol of bedrijf. De contactpersonen van de activiteit staan bovenaan.\n- Kies met de pijltjes en bevestig met **Enter** of **Tab**, of klik op een naam. Met **Esc** sluit je de lijst.\n- In de notitie is de naam gemarkeerd. Klik erop om het contact te openen.\n- Mensen uit het organogram die nog geen contact zijn, staan ook in de lijst. Kies je er één, dan komt hij of zij in je contacten.\n- Staat iemand die je noemt nog niet bij de contactpersonen van de activiteit, dan vraagt de app bij het opslaan of je die persoon wilt toevoegen. Bij meer mensen vink je aan wie erbij moet.\n- Bij **Relaties → Contacten** zie je per contact in hoeveel notities hij of zij genoemd is. Klik op *genoemd in … notities* voor de lijst, en klik op een notitie om naar de activiteit te gaan.\n- Krijgt een contact een andere naam, of voeg je contacten samen, dan gaan de vermeldingen mee. Verwijder je een contact, dan blijft de naam als gewone tekst in de notitie staan.\n\nDit werkt in het notitieveld, bij het bewerken van een notitie en in **Snel vastleggen**.\n\n# Opmaak (Markdown)\nNotities, de dashboard-aantekeningen, werkinstructies en procesnotities ondersteunen eenvoudige opmaak:\n\n| Typ | Resultaat |\n|---|---|\n| `**vet**` | **vet** |\n| `*cursief*` | *cursief* |\n| `# Kop` aan het begin van een regel | een kop |\n| `- punt` | een opsomming |\n| `1. punt` | een genummerde lijst |\n| `> tekst` | een citaat |\n| `[tekst](https://…)` | een link |\n\nEen **tabel** typ je als regels met verticale strepen, met onder de kopregel een scheidingsregel van streepjes, bijvoorbeeld `| Naam | Rol |` en daaronder `|---|---|`.\n\nEen los geplakt webadres wordt vanzelf klikbaar.\n\n# Plakken uit Word, Outlook, OneNote of Excel\n- Plak je tekst met opmaak, dan zet de app die automatisch om: vet, cursief, koppen, lijsten, links en tabellen blijven behouden.\n- Regels die OneNote alleen om de kolombreedte heeft afgebroken, lopen weer door als één zin.\n- Tabellen die alleen voor de opmaak bestaan, zoals in mailhandtekeningen, blijven gewone tekst.\n\n# Mails vastleggen\n- Plak je een **doorgestuurde mail** met het Van/Verzonden/Aan/Onderwerp-blok erboven, dan herkent de app Van, Onderwerp en Datum en zet die netjes bovenaan de notitie. Dat werkt ook met Nederlandse datums uit Outlook.\n- De knop **Mail of gesprek vastleggen** bij het logboek opent het venster van Snel vastleggen, met deze activiteit al gekozen.\n\n# Snel vastleggen\nMet de knop **Snel vastleggen** (het potlood in de werkbalk), **⌘K** of **⌘⇧L** (Ctrl+Shift+L), zet je vanuit elk scherm een mail of gesprek in het logboek van een activiteit, zonder eerst te navigeren:\n1. Zoek de activiteit.\n2. Plak de mail of typ je notitie. Van, Onderwerp en Datum vullen zich vanzelf als je een doorgestuurde mail plakt.\n3. Sla op. De notitie staat direct in het logboek van die activiteit."
+  "tekst": "# Een notitie toevoegen\nTyp in het notitieveld bovenaan het logboek en voeg de notitie toe. Wat je typt maar nog niet hebt toegevoegd, blijft bewaard als concept, ook als je wegklikt of de app sluit. Een bestaande notitie pas je aan met het potlood; hij krijgt dan het label *bewerkt*.\n\n# Iemand noemen met @\nTyp **@** in een notitie en daarna de eerste letters van een naam. Je ziet een lijst met mensen uit je contacten.\n- Zoek op voornaam, achternaam, rol of bedrijf. De contactpersonen van de activiteit staan bovenaan.\n- Kies met de pijltjes en bevestig met **Enter** of **Tab**, of klik op een naam. Met **Esc** sluit je de lijst.\n- In de notitie is de naam gemarkeerd. Klik erop om het contact te openen.\n- Mensen uit het organogram die nog geen contact zijn, staan ook in de lijst. Kies je er één, dan komt hij of zij in je contacten.\n- Staat iemand die je noemt nog niet bij de contactpersonen van de activiteit, dan vraagt de app bij het opslaan of je die persoon wilt toevoegen. Bij meer mensen vink je aan wie erbij moet.\n- Bij **Relaties → Contacten** zie je per contact in hoeveel notities hij of zij genoemd is. Klik op *genoemd in … notities* voor de lijst, en klik op een notitie om naar de activiteit te gaan.\n- Krijgt een contact een andere naam, of voeg je contacten samen, dan gaan de vermeldingen mee. Verwijder je een contact, dan blijft de naam als gewone tekst in de notitie staan.\n\nDit werkt in het notitieveld, bij het bewerken van een notitie en in **Snel vastleggen**.\n\n# Opmaak (Markdown)\nNotities, de dashboard-aantekeningen, werkinstructies en procesnotities ondersteunen eenvoudige opmaak:\n\n| Typ | Resultaat |\n|---|---|\n| `**vet**` | **vet** |\n| `*cursief*` | *cursief* |\n| `# Kop` aan het begin van een regel | een kop |\n| `- punt` | een opsomming |\n| `1. punt` | een genummerde lijst |\n| `> tekst` | een citaat |\n| `[tekst](https://…)` | een link |\n\nEen **tabel** typ je als regels met verticale strepen, met onder de kopregel een scheidingsregel van streepjes, bijvoorbeeld `| Naam | Rol |` en daaronder `|---|---|`.\n\nEen los geplakt webadres wordt vanzelf klikbaar.\n\n# Plakken uit Word, Outlook, OneNote of Excel\n- Plak je tekst met opmaak, dan zet de app die automatisch om: vet, cursief, koppen, lijsten, links en tabellen blijven behouden.\n- Regels die OneNote alleen om de kolombreedte heeft afgebroken, lopen weer door als één zin.\n- Tabellen die alleen voor de opmaak bestaan, zoals in mailhandtekeningen, blijven gewone tekst.\n\n# Mails vastleggen\n- Plak je een **doorgestuurde mail** met het Van/Verzonden/Aan/Onderwerp-blok erboven, dan herkent de app Van, Onderwerp en Datum en zet die netjes bovenaan de notitie. Dat werkt ook met Nederlandse datums uit Outlook.\n- De knop **Mail of gesprek vastleggen** bij het logboek opent het venster van Snel vastleggen, met deze activiteit al gekozen.\n\n# Snel vastleggen\nMet de knop **Snel vastleggen** (het potlood in de werkbalk), **⌘K** of **⌘⇧L** (Ctrl+Shift+L), zet je vanuit elk scherm een mail of gesprek in het logboek van een activiteit, zonder eerst te navigeren:\n1. Zoek de activiteit. Bestaat hij nog niet, kies dan onderaan de lijst **Nieuwe activiteit “…” aanmaken**; hij is daarna meteen gekozen.\n2. Plak de mail of typ je notitie. Van, Onderwerp en Datum vullen zich vanzelf als je een doorgestuurde mail plakt.\n3. Sla op. De notitie staat direct in het logboek van die activiteit."
  },
  {
   "id": "activiteiten",
@@ -20212,7 +20266,7 @@ const HELP_SECTIES = [
    "activiteiten"
   ],
   "nav": "activiteiten",
-  "tekst": "Alle activiteiten van alle afdelingen, congressen en het College B&W in één lijst. Je vindt het onder **Werk → Activiteiten**.\n\n- **Zoeken** op titel, omschrijving of tag met het zoekveld bovenaan.\n- **Filters** op afdeling, manager, status en tag. Met de filterknoppen kies je één of meer waarden; **Alle filters wissen** zet alles terug.\n- Met **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke statussen zichtbaar zijn.\n- Klik op een activiteit om hem open te klappen en direct te bewerken, op dezelfde manier als bij de afdeling.\n- Met **Rapportage…** maak je een voortgangsrapportage voor je manager of directie. Zie **Voortgangsrapportage**.\n- Het overzicht volgt dezelfde vaste volgorde als overal: status, prioriteit, deadline en titel.\n\nVanuit het dashboard (Activiteiten per status) open je dit overzicht ook direct gefilterd op een afdeling of status."
+  "tekst": "Alle activiteiten van alle afdelingen, congressen en het College B&W in één lijst. Je vindt het onder **Werk → Activiteiten**.\n\n- **Zoeken** op titel, omschrijving of tag met het zoekveld bovenaan. Staat de activiteit er niet bij, dan maak je hem onder de lijst meteen aan met **Nieuwe activiteit “…” aanmaken**.\n- **Filters** op afdeling, manager, status en tag. Met de filterknoppen kies je één of meer waarden; **Alle filters wissen** zet alles terug.\n- Met **Lopend / On hold / Afgerond / Gearchiveerd / Alle** kies je welke statussen zichtbaar zijn.\n- Klik op een activiteit om hem open te klappen en direct te bewerken, op dezelfde manier als bij de afdeling.\n- Met **Rapportage…** maak je een voortgangsrapportage voor je manager of directie. Zie **Voortgangsrapportage**.\n- Het overzicht volgt dezelfde vaste volgorde als overal: status, prioriteit, deadline en titel.\n\nVanuit het dashboard (Activiteiten per status) open je dit overzicht ook direct gefilterd op een afdeling of status."
  },
  {
   "id": "acties",
