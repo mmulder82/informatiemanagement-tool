@@ -761,6 +761,7 @@
   .pb-row-btn.del:hover{background:rgba(197,15,31,.08);color:var(--danger)}
   /* Zijpaneel: contacten, links en bestanden als één witte lijst met haarlijnen */
   .pb-side .contacts,.pb-side .links{gap:0;background:var(--panel);border-radius:var(--r-row)}
+  .pb-side :is(.contacts,.links):has(> .pb-leeg){background:none}
   .pb-side .att-list{gap:0;background:var(--panel);border-radius:var(--r-row)}
   .pb-side .contact + .contact,.pb-side .links > .link-row + .link-row,.pb-side .att-list > .att-row + .att-row{border-top:.5px solid var(--border)}
   /* contactpersonen */
@@ -2666,8 +2667,11 @@
    Single-file HTML tool — data wordt opgeslagen als JSON.
    ============================================================ */
 
-const APP_VERSION = "4.72.0";
+const APP_VERSION = "4.72.1";
 const CHANGELOG = [
+  { version: "4.72.1", datum: "2026-12-28", items: [
+    "Staan er bij een activiteit nog geen contactpersonen of links, dan heeft die melding in het zijpaneel geen wit vlak meer. Ze ziet er nu net zo uit als de meldingen bij tags en processen.",
+  ] },
   { version: "4.72.0", datum: "2026-12-28", items: [
     "Een proces met werkinstructies kun je nu als Markdown exporteren, bewerken en weer importeren. De app herkent het proces en de stappen en werkt ze bij, ook als je stappen hernoemt, verplaatst, toevoegt of weghaalt.",
     "Voor het bijwerken zie je wat er verandert. Daarna kan het nog terug met Ongedaan maken.",
