@@ -466,14 +466,18 @@ test('via Markdown Studio komt de bewerkte tekst terug als voorstel om bij te we
     await zetProces();
     // Nagebootste Markdown Studio met hetzelfde berichtenprotocol
     await context.route('**/markdown-studio/', (r) => r.fulfill({ contentType: 'text/html', body: `<script>
-        addEventListener('message', (e) => { const d = e.data;
+        const kanaal = new BroadcastChannel('im-koppeling-' + location.hash.split('=')[1]);
+        kanaal.onmessage = async ({ data: d }) => {
             if (d.type === 'im:open') { const t = new TextDecoder().decode(d.bestanden[0].bytes).replace('Offerte', 'Offertes vergelijken');
-                opener.postMessage({ type: 'mdstudio:resultaat', versie: 1, sessie: d.sessie, naam: d.bestanden[0].naam, bytes: new TextEncoder().encode(t).buffer }, location.origin); }
-            if (d.type === 'im:ontvangen') document.title = d.ok ? 'ok' : d.fout; });
-        opener.postMessage({ type: 'mdstudio:klaar', versie: 1 }, location.origin);</script>` }));
-    const popup = page.waitForEvent('popup');
+                window.gesloten = !(await navigator.locks.query()).held.some((l) => l.name === kanaal.name);
+                kanaal.postMessage({ type: 'mdstudio:resultaat', versie: 1, sessie: d.sessie, naam: d.bestanden[0].naam, bytes: new TextEncoder().encode(t).buffer }); }
+            if (d.type === 'im:ontvangen') document.title = d.ok ? 'ok' : d.fout; };
+        kanaal.postMessage({ type: 'mdstudio:klaar', versie: 1 });</script>` }));
+    const popup = context.waitForEvent('page');
     await page.locator('[data-tpl="p1"] [data-tpl-studio]').click();
     await (await popup).waitForFunction(() => document.title === 'ok');
+    // Alleen zonder window.opener geeft Edge de link aan een geïnstalleerde app
+    assert.deepEqual(await (await popup).evaluate(() => [window.opener, window.gesloten]), [null, false]);
     assert.equal(await page.locator('#wiPreview [data-kop]').textContent(), '1 gewijzigde stap');
     await klik('Proces bijwerken');
     assert.equal(await page.evaluate(() => getChecklistSjablonen()[0].taken[1].text), 'Offertes vergelijken');
